@@ -32,6 +32,12 @@ UPLOAD_FILES = (
     "split_report.json",
     "split_assignment.json",
 )
+AUGMENTED_FILES = (
+    "train_plain.jsonl",
+    "train_augmented.jsonl",
+    "augment_report.md",
+    "augment_report.json",
+)
 AUGMENTATION_PENDING = "Not added yet. Augmented training sets are built in milestone M2."
 
 
@@ -92,14 +98,48 @@ def render_card(
     )
 
 
-def stage(cfg: DataConfig, processed_dir: Path, staging: Path) -> Path:
+def augmentation_section(augmented_dir: Path) -> str:
+    """Describe the plain and augmented training sets from augment_report.json."""
+    rep = json.loads((augmented_dir / "augment_report.json").read_text())
+    n = rep["train_size"]
+    generated, used = rep["available"], rep["used_in_augmented_set"]
+    rows: list[tuple[object, ...]] = [
+        (name, generated.get(name, n), used.get(name, 0))
+        for name in ("schema", "distractor", "values", "refusal", "original")
+    ]
+    sets: list[tuple[object, ...]] = [
+        (name, n, calls, n - calls) for name, calls in rep["with_calls"].items()
+    ]
+    return "\n\n".join(
+        [
+            "Two training sets of the same size as the train split, for the augmentation "
+            "ablation: `train_plain.jsonl` (the train split) and `train_augmented.jsonl` "
+            f"(half original examples, half augmented). Seed: {rep['seed']}. Augmentations: "
+            "schema perturbation (renamed functions and parameters, shuffled tools, reworded "
+            "descriptions), distractor tools (look-alike train tools), value swapping (numbers, "
+            "dates, places and names changed in both the message and the call), and refusals "
+            "(train requests paired with unrelated train tools, target `[]`).",
+            _table(("Augmentation", "Generated", "Used in the augmented set"), rows),
+            _table(("Set", "Examples", "With a call", "With `[]`"), sets),
+        ]
+    )
+
+
+def stage(
+    cfg: DataConfig, processed_dir: Path, staging: Path, augmented_dir: Path | None = None
+) -> Path:
     """Copy the files to upload, plus the rendered card as README.md, into ``staging``."""
     if staging.exists():
         shutil.rmtree(staging)
     staging.mkdir(parents=True)
     for name in UPLOAD_FILES:
         shutil.copy2(processed_dir / name, staging / name)
-    (staging / "README.md").write_text(render_card(cfg, processed_dir))
+    augmentation = AUGMENTATION_PENDING
+    if augmented_dir is not None and (augmented_dir / "augment_report.json").is_file():
+        for name in AUGMENTED_FILES:
+            shutil.copy2(augmented_dir / name, staging / name)
+        augmentation = augmentation_section(augmented_dir)
+    (staging / "README.md").write_text(render_card(cfg, processed_dir, augmentation))
     return staging
 
 
@@ -118,7 +158,7 @@ def publish(api: HubApi, cfg: DataConfig, staging: Path) -> str:
         repo_id=repo_id,
         repo_type="dataset",
         folder_path=str(staging),
-        commit_message=f"Processed splits from Glaive v2 @ {cfg.source.revision[:7]}",
+        commit_message=f"Processed data from Glaive v2 @ {cfg.source.revision[:7]}",
     )
     return repo_id
 
@@ -126,12 +166,13 @@ def publish(api: HubApi, cfg: DataConfig, staging: Path) -> str:
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/data.yaml"))
+    parser.add_argument("--augmented-dir", type=Path, default=Path("data/augmented"))
     parser.add_argument("--dry-run", action="store_true", help="stage files and card only")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
     cfg = load_config(args.config, DataConfig)
-    staging = stage(cfg, cfg.processed_dir, cfg.processed_dir / "hub")
+    staging = stage(cfg, cfg.processed_dir, cfg.processed_dir / "hub", args.augmented_dir)
     logger.info("staged %s", staging)
     if args.dry_run:
         return

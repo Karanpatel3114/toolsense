@@ -1,0 +1,46 @@
+# Augmentation config (M2). Loaded into toolsense.augment.config.AugmentConfig.
+# Every augmentation is deterministic for a given seed and example id.
+seed: 20261129
+schema_perturbation:
+  # Chance of renaming each function, of renaming each top-level parameter,
+  # and of rewording each tool description. Tool order is always shuffled.
+  rename_function_prob: 0.8
+  rename_param_prob: 0.4
+  reword_description_prob: 0.5
+  # When renaming: chance of swapping a word for a synonym (get -> fetch), otherwise the
+  # chance of adding a suffix to a function name (get_order -> get_order_api).
+  synonym_prob: 0.7
+  suffix_prob: 0.3
+distractors:
+  # Look-alike tools from the train split added to examples that make a call.
+  min_added: 1
+  max_added: 3
+  # Skip candidates whose description shares this much (Jaccard) with an existing tool's.
+  max_description_overlap: 0.5
+value_swap:
+  # Numbers found in both the message and the call are multiplied by a random factor
+  # in this range (and rounded like the original); ISO dates shift by up to this many days.
+  number_min_scale: 0.5
+  number_max_scale: 2.0
+  max_date_shift_days: 400
+refusals:
+  # A call request paired with this many unrelated train tools, target [].
+  min_tools: 1
+  max_tools: 3
+  max_description_overlap: 0.3
+# Building the ablation's two training sets (M2.6), both the same size as the train split.
+train_path: data/processed/train.jsonl
+out_dir: data/augmented
+# The token limit and tokenizer come from the data config, so augmented examples obey
+# the same length limit as the originals.
+data_config: configs/data.yaml
+mix:
+  # Share of the augmented set made of augmented examples; the rest are original train examples.
+  augmented_fraction: 0.5
+  # How the augmented share is divided between types. Chosen to keep the call/[] balance
+  # close to the train split's (about 56% calls).
+  weights:
+    schema: 0.40
+    distractor: 0.25
+    values: 0.15
+    refusal: 0.20

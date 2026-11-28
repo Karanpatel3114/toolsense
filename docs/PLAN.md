@@ -52,12 +52,12 @@ Done when: Glaive v2 is converted, filtered and split by tool name (D-020), with
 ## M2: Augmentation (branch `m2-augment`)
 Done when: four augmentations pass their invariant tests, and plain and augmented training sets of equal size exist.
 
-- [ ] M2.1 `feat(augment): add schema perturbation`
-- [ ] M2.2 `feat(augment): add distractor tools`
-- [ ] M2.3 `feat(augment): add consistent value swapping`
-- [ ] M2.4 `feat(augment): add refusal examples`
-- [ ] M2.5 `test(augment): add property tests for augmentation invariants`
-- [ ] M2.6 `chore(augment): build plain and augmented training sets of equal size with a report`
+- [x] M2.1 `feat(augment): add schema perturbation`
+- [x] M2.2 `feat(augment): add distractor tools`
+- [x] M2.3 `feat(augment): add consistent value swapping`
+- [x] M2.4 `feat(augment): add refusal examples`
+- [x] M2.5 `test(augment): add property tests for augmentation invariants`
+- [x] M2.6 `chore(augment): build plain and augmented training sets of equal size with a report`
 
 ## M3: Prompting, parsing, metrics and BFCL (branch `m3-eval-harness`)
 Done when: any predictions file can be scored on our splits and BFCL with all metrics and confidence intervals, and the golden set exists.

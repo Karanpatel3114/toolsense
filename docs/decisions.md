@@ -103,11 +103,34 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** keep everything (inflated refusal scores, and the model learns "pizza means refuse" instead of reading the tools); exact one-copy dedup in train too (9,319 examples, losing useful tool-list variety); a cap of 10 in train (20,551 examples, still dominated by a few prompts).
 - **Consequences:** train is 16,891 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
 
+## D-022: Distractors are real train tools, filtered against near-duplicates
+- **Context:** distractor tools must look similar to the right tool without also being a correct answer, or the label becomes wrong.
+- **Decision:** distractors are real tools from the train split (376 unique tools), preferring look-alikes that share a content word with an existing tool (verbs like get or calculate are ignored). Candidates are excluded if their content words are a subset or superset of an existing tool's (`save_contact` next to `create_contact`) or their description overlaps by 50% or more. 1 to 3 are added, only to examples that make a call. On train, 9,443 of 9,527 call examples get distractors.
+- **Alternatives:** synthesized copies of the target with a changed name (more confusable, but often a valid answer too, so labels would be wrong); random tools only (too easy to be useful); adding distractors to refusals (a new tool might fit the request and make `[]` wrong).
+- **Consequences:** harder tool selection with clean labels in almost all cases. Some semantic overlap can remain (for example `search_news_articles` next to `get_news_headlines`), which is a small, accepted source of label noise. Train-only sourcing keeps dev and test tools unseen.
+
+## D-023: Value swapping only touches values that appear in the request
+- **Context:** value swapping must change the user message and the target call together, or the label becomes wrong.
+- **Decision:** swap only argument values that appear verbatim in the message, at word boundaries: numbers (keeping formats like `75,000` and the schema's `minimum`/`maximum`, and keeping the order of numbers within a call), ISO dates (shifted up to 400 days), and cities, countries and first names from small built-in lists. Values with an `enum`, booleans and other strings are left alone. An example is skipped if an untouched argument contains swapped text. On train, 4,771 of 9,527 call examples get a swapped copy.
+- **Alternatives:** named-entity recognition with a model (heavier, adds a dependency, and less predictable); swapping any string (would break semantics like units or IDs).
+- **Consequences:** predictable, verifiable swaps. Coverage is about half of the call examples, which is enough for the mixing ratio in M2.6.
+
+## D-024: Refusals are real call requests paired with unrelated train tools
+- **Context:** refusal examples need a guarantee, checkable in code, that no listed tool can satisfy the request. Glaive's own refusals repeat a few generic requests.
+- **Decision:** take a train request that originally made a call, remove its tools, and add 1 to 3 train tools whose name words (verbs ignored, plural forms matched) appear neither in the request nor in the original tool's name, and whose description overlaps with the original's by less than 30%. Target `[]`.
+- **Alternatives:** keep only Glaive's refusals (repetitive, see D-021); hand-written unanswerable requests (small and artificial); an open model on Kaggle judging relevance (GPU cost, and still not guaranteed).
+- **Consequences:** diverse refusals built from realistic requests, with a word-level invariant tested by a property test. A tool could still be semantically related through a synonym the word check misses; the risk is low because candidates must also be unrelated to the original tool.
 ## D-026: Normalize tool names across naming styles, and keep dev and test prompts apart
 - **Context:** the M1 code review found that the tool key only lowercased names, so `calculate_tip` (train) and `calculatetip` (test) counted as different tools: 48 groups of style variants spanned splits, breaking the no-shared-tools rule. It also found 21 prompts in both dev and test.
 - **Decision:** the tool key splits names into words from any style (snake, camel, kebab, dotted, spaced), lowercases them, folds simple plurals and joins them (`toolsense.text.name_key`). Dev drops any prompt that is in test. A second, independently written normalization in the tests checks the real splits. The splits were rebuilt before any model saw the test set.
 - **Alternatives:** keep the old key (leaks tools); fuzzy matching on edit distance (merges genuinely different tools like `get_order` and `get_orders_report`).
 - **Consequences:** train 16,761, dev 779, test 794 examples; train now covers 370 distinct tools. All later numbers use these splits.
+
+## D-027: Augmentation fixes from the M2 review
+- **Context:** the code review checked augmented data against the real splits and found label and leakage problems: value swaps that rewrote a number in the message that also appeared inside a nested argument (12 examples), schema renames that produced dev or test tool names (28 names, for example `calculate_average` to `compute_average`), dates in one example shifted by different amounts (start after end), years and identifiers scaled like quantities (year 3517), and two cities swapped to the same city.
+- **Decision:** value swapping checks nested arguments, uses one date shift per example, never swaps years or identifiers (id, zip, phone, code, pin, ISBN, account), keeps percentages within 0 to 100, and never picks the same new word twice. Schema perturbation receives the normalized dev and test tool names and drops any rename that would produce one; the build fails if any augmented example contains a held-out tool. Rename probabilities moved to the config, and meaning-changing parameter synonyms were removed.
+- **Alternatives:** dropping value swapping (loses a useful augmentation); filtering bad outputs after the fact (hides the cause).
+- **Consequences:** every augmented output passes the invariants on the full train split (checked in a one-off run and on a sample in the tests), and an independently written check finds no held-out tool names in the augmented set.
 
 ---
 
