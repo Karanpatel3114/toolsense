@@ -91,7 +91,7 @@ Done when: base Phi-4-mini and Qwen3-8B have dev, test and BFCL results.
 ## M6: Supervised fine-tuning and the augmentation ablation (branch `m6-sft`)
 Done when: plain and augmented SFT models are trained with the same steps and compared on dev, and the better one is chosen.
 
-- [ ] M6.1 `feat(notebooks): add the SFT notebook with W&B logging, checkpoints and resume`
+- [x] M6.1 `feat(notebooks): add the SFT notebook with W&B logging, checkpoints and resume`
 - [ ] M6.2 `chore(train): train SFT on the plain set` **(Kaggle, ~2.5h)**
 - [ ] M6.3 `chore(train): train SFT on the augmented set with the same steps` **(Kaggle, ~2.5h)**
 - [ ] M6.4 `chore(eval): compare plain and augmented SFT on dev` **(Kaggle, ~1.5h)**
