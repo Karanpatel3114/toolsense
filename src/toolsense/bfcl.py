@@ -51,6 +51,7 @@ class BfclItem(BaseModel):
     category: Category
     example: Example
     ground_truth: GroundTruth  # empty for irrelevance: the right answer is no call
+    functions: list[dict[str, Any]]  # BFCL's original definitions, used by the checker
 
 
 class ChecksumError(ValueError):
@@ -131,7 +132,11 @@ def load_category(wheel: Path, cfg: BfclConfig, category: Category) -> list[Bfcl
             messages=[Message(role="user", content=m["content"]) for m in turns[0]],
             target_calls=[_first_call(a) for a in truth],
         )
-        items.append(BfclItem(category=category, example=example, ground_truth=truth))
+        items.append(
+            BfclItem(
+                category=category, example=example, ground_truth=truth, functions=q["function"]
+            )
+        )
     return items
 
 

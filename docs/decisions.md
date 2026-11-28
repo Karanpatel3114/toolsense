@@ -144,6 +144,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** install `bfcl-eval` (heavy, risks dependency conflicts on Kaggle); the Hugging Face dataset copy (same data, but a second source to keep in sync with the checker).
 - **Consequences:** light, reproducible loading in both places. The Java and JavaScript categories and the "live" categories are out of scope, which the README states.
 
+## D-029: A validated port of BFCL's AST checker, stricter on irrelevance
+- **Context:** the rules prefer BFCL's own AST checker, but importing it loads BFCL's whole model registry, which needs the OpenAI, Anthropic, Mistral and other client packages.
+- **Decision:** port the Python-language logic of `ast_checker.py` (bfcl-eval 2026.3.23, Apache 2.0, credited in the module header) into `toolsense.bfcl_checker`. `scripts/validate_bfcl_checker.py` runs BFCL's real checker (only its model registry stubbed) against the port on all 1,000 simple, multiple and parallel questions and 28,903 generated answers: **0 disagreements** (docs/notes/bfcl-checker-validation.md). On irrelevance, ToolSense requires a valid `[]`, while BFCL accepts any output without a call, including unparseable text.
+- **Alternatives:** install bfcl-eval with all its dependencies (heavy, and conflicts on Kaggle); write our own checker from scratch (scores wouldn't be comparable with the leaderboard).
+- **Consequences:** BFCL-equivalent scoring for the four AST categories, with evidence. Irrelevance scores can be lower than BFCL's official method for models that answer in prose; the README says so.
+
 ---
 
 ## Run log
