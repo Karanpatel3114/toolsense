@@ -56,7 +56,7 @@ Done when: four augmentations pass their invariant tests, and plain and augmente
 - [x] M2.2 `feat(augment): add distractor tools`
 - [x] M2.3 `feat(augment): add consistent value swapping`
 - [x] M2.4 `feat(augment): add refusal examples`
-- [ ] M2.5 `test(augment): add property tests for augmentation invariants`
+- [x] M2.5 `test(augment): add property tests for augmentation invariants`
 - [ ] M2.6 `chore(augment): build plain and augmented training sets of equal size with a report`
 
 ## M3: Prompting, parsing, metrics and BFCL (branch `m3-eval-harness`)
