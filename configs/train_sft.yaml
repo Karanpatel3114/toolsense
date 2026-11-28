@@ -32,7 +32,7 @@ chat_markers:
   response_part: "<|assistant|>"
 train_data:
   repo: toolsense-data  # the owner's private Hub dataset (M1.6)
-  revision: main  # pinned to the upload's commit once M1.6 is published
+  revision: c0871f1d7a5d1d0668d5b77b9a213b639b64e49c  # private dataset, published 2026-11-28 (M1.6)
   filename: train_plain.jsonl
 output_dir: /kaggle/working/checkpoints
 adapter_repo: toolsense-phi4mini-sft  # private Hub model repo
