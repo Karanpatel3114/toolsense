@@ -25,3 +25,30 @@ golden:
   call_with_distractor: 5  # dev has only 5 natural two-tool calls; dev is never augmented
   refusal: 15
   output: ci/golden.jsonl
+# Generation settings and models for the Kaggle evaluation notebooks (toolsense.generate).
+generation:
+  max_new_tokens: 256  # the longest gold answer is far shorter; long rambling counts as wrong
+  batch_size: 8
+  smoke_examples: 20
+models:
+  phi4mini_base:
+    repo_id: microsoft/Phi-4-mini-instruct  # MIT
+    revision: cfbefacb99257ffa30c83adab238a50856ac3083
+    load_in_4bit: true  # the same 4-bit base the adapters are trained on
+    max_seq_length: 2048
+  qwen3_8b:
+    repo_id: Qwen/Qwen3-8B  # Apache 2.0, evaluation-only reference
+    revision: b968826d9c46dd6066d109eabc6255188de91218
+    load_in_4bit: true
+    max_seq_length: 2048
+    template_kwargs:
+      enable_thinking: false  # answer directly, like the other models
+data:
+  dev:
+    repo: toolsense-data  # the owner's private Hub dataset (M1.6)
+    revision: main  # pinned to the upload's commit once M1.6 is published
+    filename: dev.jsonl
+  test:
+    repo: toolsense-data
+    revision: main
+    filename: test.jsonl
