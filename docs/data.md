@@ -76,3 +76,5 @@ Dropped: 1,677 examples whose tools span two splits, then repeated prompts (trai
 
 ## Storage
 Processed and augmented data lives in a **private** Hugging Face dataset repo, loaded by revision in notebooks, with a dataset card (`docs/dataset-card-template.md`). Nothing large goes in git.
+
+Published 2026-11-28 with `uv run python -m toolsense.data.publish` to the owner's private dataset `toolsense-data`, revision `c0871f1d7a5d1d0668d5b77b9a213b639b64e49c`: the train, dev and test splits, both ablation training sets, the filter, split and augmentation reports, the tool-to-split assignment and the dataset card. The publish command checks that the repo is private before uploading.
