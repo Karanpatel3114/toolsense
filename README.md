@@ -29,8 +29,8 @@ refusals.
    the model's own mistakes.
 4. **Evaluation:** the Berkeley Function Calling Leaderboard (BFCL) and a held-out test set,
    against the base model and Qwen3-8B, with 95% bootstrap confidence intervals.
-5. **Serving:** a 4-bit GGUF behind FastAPI with schema-constrained output, and a Streamlit
-   demo on a free Hugging Face Space.
+5. **Serving:** a 4-bit GGUF behind FastAPI with schema-constrained output, and a Gradio
+   demo on a free Hugging Face ZeroGPU Space.
 
 ## Results
 
@@ -63,7 +63,7 @@ ToolSense's own code is released under the [MIT License](LICENSE). It builds on:
 | [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) | Qwen team, Alibaba Cloud | Apache 2.0 | Evaluation-only reference |
 
 Tooling: Unsloth, Hugging Face transformers, PEFT, TRL and datasets, bitsandbytes,
-llama.cpp and llama-cpp-python, FastAPI, Streamlit, MLflow, Weights & Biases and Langfuse.
+llama.cpp and llama-cpp-python, FastAPI, Gradio, MLflow, Weights & Biases and Langfuse.
 
 Built with [Claude Code](https://claude.com/claude-code) as an AI pair programmer.
 No closed-model outputs are used as training data, labels or judges.

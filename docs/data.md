@@ -1,14 +1,16 @@
 # Data, splits, augmentation and licenses
 
 ## Sources
-| Item | Source | License | Use |
+| Item | Source and pinned revision | License (checked 2026-11-28) | Use |
 |---|---|---|---|
-| Training data | `glaiveai/glaive-function-calling-v2` (Hugging Face Hub), pinned revision | Apache 2.0 | Train, dev, test (after grouped splitting) |
-| Benchmark | Berkeley Function Calling Leaderboard (Gorilla project, UC Berkeley), pinned version | Apache 2.0 | Evaluation only |
-| Base model | `microsoft/Phi-4-mini-instruct`, pinned revision | MIT | Fine-tuning base |
-| Reference model | `Qwen/Qwen3-8B`, pinned revision | Apache 2.0 | Evaluation only (4-bit) |
+| Training data | `glaiveai/glaive-function-calling-v2` @ `e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac` | Apache 2.0 | Train, dev, test (after grouped splitting) |
+| Benchmark | BFCL (Gorilla project, UC Berkeley): `bfcl-eval==2026.3.23` on PyPI, HF dataset `gorilla-llm/Berkeley-Function-Calling-Leaderboard` @ `61fc0608cfd831fcfbbaa676ebdfef0ed963eeda` | Apache 2.0 | Evaluation only |
+| Base model | `microsoft/Phi-4-mini-instruct` @ `cfbefacb99257ffa30c83adab238a50856ac3083` | MIT; keep Microsoft's copyright notice and NOTICE.md | Fine-tuning base |
+| Reference model | `Qwen/Qwen3-8B` @ `b968826d9c46dd6066d109eabc6255188de91218` | Apache 2.0 | Evaluation only (4-bit) |
 
-Confirm each license on its official page in M0.6, and note the date checked. Credit all four in the README, the model card and the demo.
+Licenses were confirmed on each official page (Hugging Face cards, LICENSE files and API, the Gorilla repo LICENSE, PyPI) on 2026-11-28; see D-016. Credit all four in the README, the model card and the demo.
+
+**Provenance of the training data (D-017).** The Glaive v2 card is empty about how the data was made. In a public discussion on the dataset (discussion #7, 2024-07-08), Glaive stated: "We have built an in-house data generation pipeline which uses finetuned models (using open source models as the base) to generate all data. We don't use any hosted model API to build the datasets." We rely on that statement and the Apache 2.0 license, and disclose it in the dataset card and README.
 
 ## Unified format
 ```json
