@@ -27,9 +27,17 @@ class FilterConfig(StrictModel):
     max_tokens: int = Field(gt=0)
 
 
+class SplitConfig(StrictModel):
+    seed: int
+    dev_fraction: float = Field(gt=0, lt=0.5)
+    test_fraction: float = Field(gt=0, lt=0.5)
+    max_heldout_usage: int = Field(gt=0)
+
+
 class DataConfig(StrictModel):
     source: SourceConfig
     raw_dir: Path
     processed_dir: Path
     tokenizer: TokenizerConfig
     filter: FilterConfig
+    split: SplitConfig

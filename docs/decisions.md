@@ -91,6 +91,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** extracting every assistant turn with its history (about 2x more call examples, but multi-turn inputs, function responses in the prompt and a different task than BFCL's single-turn categories); using only call examples (would lose the refusal signal that the project targets).
 - **Consequences:** a simple, BFCL-aligned task. `[]` covers both "nothing fits" and "details are missing", which the README notes. Glaive has at most one call per turn, so parallel calls are learned only from augmentation or not at all, and BFCL's parallel categories are expected to stay weak.
 
+## D-020: Split by tool name, not by tool-set hash
+- **Context:** the plan said to group examples by a hash of their whole tool set. But sets overlap: {A} and {A, B} hash differently yet share tool A, so tool A would appear in both train and test. Linking every pair of examples that share a tool makes one connected group holding 94% of the data, which can't be split.
+- **Decision:** assign each normalized tool name to exactly one split (seeded shuffle; dev and test filled to at most 5% of examples each; tools used by more than 100 examples always go to train). An example goes to the split that owns all its tools; examples spanning two splits are dropped (1,690, about 3%).
+- **Alternatives:** tool-set hash (simple, but leaks tools across splits); connected components (no usable test split); random example-level split (memorized tools would inflate scores).
+- **Consequences:** a strictly unseen-tool test: no function name appears in two splits. Dev (1,664) and test (1,644) are about 3.3% each, large enough for confidence intervals of about plus or minus 2.4 points. Train covers only 413 distinct tool names, which schema perturbation (M2.1) helps compensate for.
+
 ---
 
 ## Run log

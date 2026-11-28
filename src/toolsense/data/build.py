@@ -3,7 +3,8 @@
 Usage: ``uv run python -m toolsense.data.build --config configs/data.yaml``
 
 Downloads the pinned raw data, converts and filters it, and writes the examples
-and the filter report to ``processed_dir`` (gitignored).
+the filter report, the train/dev/test splits, the tool-to-split assignment
+and the split report to ``processed_dir`` (gitignored).
 """
 
 import argparse
@@ -16,6 +17,7 @@ from toolsense.config import load_config
 from toolsense.data.config import DataConfig, TokenizerConfig
 from toolsense.data.filter import FilterReport, TokenCounter, filter_records
 from toolsense.data.load import load_raw
+from toolsense.data.split import SPLITS, Split, SplitReport, assign_tools, split_examples
 from toolsense.schema import Example
 
 logger = logging.getLogger(__name__)
@@ -52,6 +54,22 @@ def write_filter_outputs(out_dir: Path, examples: Sequence[Example], report: Fil
     (out_dir / "filter_report.md").write_text(report.to_markdown())
 
 
+def write_split_outputs(
+    out_dir: Path,
+    splits: dict[Split, list[Example]],
+    assignment: dict[str, Split],
+    report: SplitReport,
+) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for split in SPLITS:
+        write_jsonl(out_dir / f"{split}.jsonl", splits[split])
+    (out_dir / "split_assignment.json").write_text(
+        json.dumps(dict(sorted(assignment.items())), indent=1) + "\n"
+    )
+    (out_dir / "split_report.json").write_text(json.dumps(report.to_dict(), indent=2) + "\n")
+    (out_dir / "split_report.md").write_text(report.to_markdown())
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/data.yaml"))
@@ -64,6 +82,14 @@ def main(argv: Sequence[str] | None = None) -> None:
     examples, report = filter_records(records, count_tokens, cfg.filter.max_tokens)
     write_filter_outputs(cfg.processed_dir, examples, report)
     logger.info("kept %d of %d examples", report.kept, report.total)
+
+    s = cfg.split
+    assignment = assign_tools(
+        examples, s.dev_fraction, s.test_fraction, s.seed, s.max_heldout_usage
+    )
+    splits, split_report = split_examples(examples, assignment, s.seed)
+    write_split_outputs(cfg.processed_dir, splits, assignment, split_report)
+    logger.info("split sizes: %s", {k: len(v) for k, v in splits.items()})
 
 
 if __name__ == "__main__":

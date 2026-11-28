@@ -16,3 +16,12 @@ filter:
   # Tools + user message + target. The longest kept example is 551 tokens (2026-11-28),
   # so 1024 leaves room for the chat template and augmentation's extra tools.
   max_tokens: 1024
+split:
+  # Each tool name goes to exactly one split (D-020). Changing the seed changes the test set,
+  # so it is fixed for the whole project.
+  seed: 20261128
+  dev_fraction: 0.05
+  test_fraction: 0.05
+  # Tools used by more examples than this always go to train, so dev and test hold many
+  # distinct tools (about 345 and 313) instead of a few popular ones (D-020).
+  max_heldout_usage: 100

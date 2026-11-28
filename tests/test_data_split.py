@@ -1,0 +1,76 @@
+from toolsense.data.split import assign_tools, example_tool_keys, split_examples, tool_key
+from toolsense.schema import Example, Message, Tool, ToolCall
+
+
+def ex(i: int, *names: str, call: bool = True) -> Example:
+    return Example(
+        id=f"e{i}",
+        tools=[Tool(name=n) for n in names],
+        messages=[Message(role="user", content=f"request {i}")],
+        target_calls=[ToolCall(name=names[0])] if call else [],
+    )
+
+
+def corpus() -> list[Example]:
+    out = [ex(i, f"tool_{i % 40}", call=i % 3 != 0) for i in range(400)]
+    out += [ex(1000 + i, f"tool_{i % 40}", f"tool_{(i + 7) % 40}") for i in range(60)]
+    return out
+
+
+def test_tool_key_normalizes_case_and_whitespace() -> None:
+    assert tool_key("  Get_Order ") == tool_key("get_order")
+
+
+def test_every_tool_gets_exactly_one_split() -> None:
+    data = corpus()
+    assignment = assign_tools(data, 0.1, 0.1, seed=1, max_heldout_usage=1000)
+    names = {k for e in data for k in example_tool_keys(e)}
+    assert set(assignment) == names
+    assert set(assignment.values()) <= {"train", "dev", "test"}
+
+
+def test_assignment_is_deterministic_for_a_seed() -> None:
+    data = corpus()
+    a = assign_tools(data, 0.1, 0.1, seed=7, max_heldout_usage=1000)
+    assert a == assign_tools(data, 0.1, 0.1, seed=7, max_heldout_usage=1000)
+    assert a != assign_tools(data, 0.1, 0.1, seed=8, max_heldout_usage=1000)
+
+
+def test_common_tools_always_go_to_train() -> None:
+    data = [ex(i, "popular") for i in range(50)] + [ex(100 + i, f"rare_{i}") for i in range(50)]
+    assignment = assign_tools(data, 0.2, 0.2, seed=0, max_heldout_usage=5)
+    assert assignment["popular"] == "train"
+
+
+def test_heldout_splits_do_not_overshoot_budget() -> None:
+    data = corpus()
+    splits, _ = split_examples(data, assign_tools(data, 0.1, 0.1, 3, 1000), seed=3)
+    assert 0 < len(splits["dev"]) <= 0.1 * len(data) + 1
+    assert 0 < len(splits["test"]) <= 0.1 * len(data) + 1
+
+
+def test_examples_follow_their_tools_and_cross_split_is_dropped() -> None:
+    data = [ex(0, "a"), ex(1, "b"), ex(2, "a", "b"), ex(3, "a", "A ")]
+    assignment = {"a": "train", "b": "test"}
+    splits, report = split_examples(data, assignment, seed=0)  # type: ignore[arg-type]
+    assert [e.id for e in splits["train"]] == ["e0", "e3"]
+    assert [e.id for e in splits["test"]] == ["e1"]
+    assert report.cross_split == 1
+
+
+def test_no_tool_name_in_two_splits() -> None:
+    data = corpus()
+    splits, report = split_examples(data, assign_tools(data, 0.1, 0.1, 5, 1000), seed=5)
+    seen = {s: {k for e in splits[s] for k in example_tool_keys(e)} for s in splits}
+    assert not seen["train"] & seen["dev"]
+    assert not seen["train"] & seen["test"]
+    assert not seen["dev"] & seen["test"]
+    assert sum(len(v) for v in splits.values()) + report.cross_split == len(data)
+
+
+def test_report_markdown_lists_all_splits() -> None:
+    data = corpus()
+    _, report = split_examples(data, assign_tools(data, 0.1, 0.1, 5, 1000), seed=5)
+    md = report.to_markdown()
+    assert "| train |" in md and "| dev |" in md and "| test |" in md
+    assert report.to_dict()["seed"] == 5

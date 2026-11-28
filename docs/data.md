@@ -36,10 +36,22 @@ Drop examples with:
 
 `filter_report.md` (saved with the processed data) records the counts per reason. Result of the first build (2026-11-28): 112,960 raw records, **50,484 kept** (24,301 with a call, 26,183 with `[]`). Dropped: 34,598 with no tools, 27,038 exact duplicates (many conversations open with the same first message), 367 schema violations, 350 duplicate tool names, 93 unparseable tool definitions, 30 invalid tool schemas, 0 over 1,024 tokens (the longest kept example is 551 tokens).
 
-## Grouped splits (M1.4)
-- Each example gets a **tool-set hash** (from its sorted, normalized tool names and parameter names).
-- Hashes are assigned to train (about 90%), dev (about 5%) and test (about 5%) with a fixed seed. Every example follows its hash.
-- Result: no tool schema appears in more than one split. A test confirms this.
+## Grouped splits (M1.4, D-020)
+- Each **tool name** (lowercased, trimmed) belongs to exactly one split. Grouping by whole tool sets would still leak: {A} and {A, B} are different sets that share tool A.
+- Tool names are shuffled with a fixed seed, and dev and test are filled to at most 5% of examples each. Tools used by more than 100 examples always go to train, so dev and test hold many distinct tools.
+- An example goes to the split that owns all its tools. Examples whose tools span two splits are dropped and counted.
+- The seed, the tool-to-split assignment (`split_assignment.json`) and `split_report.md` are saved with the data.
+- Result: **no function name appears in more than one split**, tested in `tests/test_data_split.py`.
+
+First build (2026-11-28, seed 20261128):
+
+| Split | Examples | With a call | With `[]` | Tool names |
+|---|---|---|---|---|
+| train | 45,486 | 22,033 | 23,453 | 413 |
+| dev | 1,664 | 632 | 1,032 | 345 |
+| test | 1,644 | 546 | 1,098 | 313 |
+
+1,690 examples were dropped because their tools span two splits. Dev and test have a higher share of `[]` than train because rare tools come with more refusals; metrics are reported separately for calls and refusals.
 
 ## Augmentation (M2, train split only)
 | Augmentation | Purpose | Invariant checked |
