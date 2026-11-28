@@ -28,3 +28,6 @@ split:
   # Glaive repeats generic requests thousands of times (D-021). Train keeps at most this many
   # copies of a prompt; dev and test keep one copy and drop prompts that appear in train.
   train_max_per_prompt: 5
+hub:
+  # Private dataset repo under the logged-in owner's account (<user>/<dataset_repo>).
+  dataset_repo: toolsense-data

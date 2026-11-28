@@ -35,6 +35,10 @@ class SplitConfig(StrictModel):
     train_max_per_prompt: int = Field(gt=0)
 
 
+class HubConfig(StrictModel):
+    dataset_repo: str = Field(pattern=r"^[A-Za-z0-9._-]+$")
+
+
 class DataConfig(StrictModel):
     source: SourceConfig
     raw_dir: Path
@@ -42,3 +46,4 @@ class DataConfig(StrictModel):
     tokenizer: TokenizerConfig
     filter: FilterConfig
     split: SplitConfig
+    hub: HubConfig
