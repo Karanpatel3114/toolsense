@@ -121,6 +121,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** keep only Glaive's refusals (repetitive, see D-021); hand-written unanswerable requests (small and artificial); an open model on Kaggle judging relevance (GPU cost, and still not guaranteed).
 - **Consequences:** diverse refusals built from realistic requests, with a word-level invariant tested by a property test. A tool could still be semantically related through a synonym the word check misses; the risk is low because candidates must also be unrelated to the original tool.
 
+## D-025: A strict parser that tolerates only whitespace and one code fence
+- **Context:** the parser decides what counts as a valid answer for every model, so its leniency changes every number. Small models often wrap JSON in a Markdown fence, add chatter, or use their native tool-call format.
+- **Decision:** the output must be a JSON array of objects with `name` (string) and optional `arguments` (object), nothing else. Surrounding whitespace and one Markdown code fence are tolerated. Extra text, a single object, extra keys, arguments as a string, duplicate keys and NaN or Infinity are invalid. Unknown names and schema violations are reported separately (hallucinated-name rate, schema errors).
+- **Alternatives:** fully strict, no fence (penalizes a harmless habit, mostly measuring formatting); lenient extraction of the first JSON array found anywhere (hides failures and rewards chatter); per-model native-format parsers (more comparable to each model's best case, but breaks "one parser for every model").
+- **Consequences:** fair, simple and explainable. Base models that answer in their native format score as invalid, which the README states (as in D-004); constrained decoding (M8) measures how much of that gap is formatting.
+
 ---
 
 ## Run log
