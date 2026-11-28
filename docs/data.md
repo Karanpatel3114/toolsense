@@ -1,0 +1,59 @@
+# Data, splits, augmentation and licenses
+
+## Sources
+| Item | Source | License | Use |
+|---|---|---|---|
+| Training data | `glaiveai/glaive-function-calling-v2` (Hugging Face Hub), pinned revision | Apache 2.0 | Train, dev, test (after grouped splitting) |
+| Benchmark | Berkeley Function Calling Leaderboard (Gorilla project, UC Berkeley), pinned version | Apache 2.0 | Evaluation only |
+| Base model | `microsoft/Phi-4-mini-instruct`, pinned revision | MIT | Fine-tuning base |
+| Reference model | `Qwen/Qwen3-8B`, pinned revision | Apache 2.0 | Evaluation only (4-bit) |
+
+Confirm each license on its official page in M0.6, and note the date checked. Credit all four in the README, the model card and the demo.
+
+## Unified format
+```json
+{
+  "id": "glaive-000123",
+  "tools": [{"name": "get_order", "description": "...", "parameters": {"type": "object", "properties": {...}, "required": [...]}}],
+  "messages": [{"role": "user", "content": "Where is my order A123?"}],
+  "target_calls": [{"name": "get_order", "arguments": {"order_id": "A123"}}]
+}
+```
+`target_calls` is `[]` when the correct behavior is to call no tool.
+
+## Filtering (M1.3)
+Drop examples with:
+- unparseable function definitions or calls
+- calls to functions not in the tool list
+- arguments that violate the schema
+- exact duplicates
+- length over the configured token limit
+
+`data_report.md` records the counts per reason.
+
+## Grouped splits (M1.4)
+- Each example gets a **tool-set hash** (from its sorted, normalized tool names and parameter names).
+- Hashes are assigned to train (about 90%), dev (about 5%) and test (about 5%) with a fixed seed. Every example follows its hash.
+- Result: no tool schema appears in more than one split. A test confirms this.
+
+## Augmentation (M2, train split only)
+| Augmentation | Purpose | Invariant checked |
+|---|---|---|
+| Schema perturbation | Stop the model memorizing names (reduces hallucinated names) | Renamed calls still match the renamed tools |
+| Distractor tools | Pick the right tool among look-alikes | The target is still the original tool, and distractors are never targets |
+| Value swapping | Copy values from the request, not from training memory | Every swapped value appears in both the message and the call |
+| Refusal examples | Say no when nothing fits | No tool in the list can satisfy the request, and the target is `[]` |
+
+**The ablation:** plain and augmented training sets have the **same number of examples**. The augmented set mixes in augmented examples at the configured ratio.
+
+## Golden set (M3.7)
+50 fixed dev examples covering single calls, multiple calls, refusals and distractors, stored in `ci/golden.jsonl` for the CI evaluation gate.
+
+## DPO pairs (M10)
+- **Prompts:** train split only.
+- **Rejected:** the SFT model's wrong outputs (hallucinated name, wrong tool, wrong arguments, a missed refusal or a wrong refusal).
+- **Chosen:** the gold calls.
+- Prompts the SFT model already gets right are skipped. `dpo_report.md` records counts per error type.
+
+## Storage
+Processed and augmented data lives in a **private** Hugging Face dataset repo, loaded by revision in notebooks, with a dataset card (`docs/dataset-card-template.md`). Nothing large goes in git.
