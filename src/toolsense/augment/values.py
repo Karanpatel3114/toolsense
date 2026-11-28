@@ -47,8 +47,12 @@ def _occurs(text: str, token: str) -> bool:
     return re.search(rf"(?<![\w.,]){re.escape(token)}(?![\w]|[.,]\d)", text) is not None
 
 
-def _replace(text: str, old: str, new: str) -> str:
-    return re.sub(rf"(?<![\w.,]){re.escape(old)}(?![\w]|[.,]\d)", lambda _: new, text)
+def _replace_all(text: str, replacements: dict[str, str]) -> str:
+    """Replace every old text in one pass, so a new value is never replaced again."""
+    olds = sorted(replacements, key=len, reverse=True)
+    pattern = "|".join(re.escape(o) for o in olds)
+    regex = re.compile(rf"(?<![\w.,])(?:{pattern})(?![\w]|[.,]\d)")
+    return regex.sub(lambda m: replacements[m.group(0)], text)
 
 
 def _number_forms(value: int | float) -> list[str]:
@@ -59,7 +63,11 @@ def _number_forms(value: int | float) -> list[str]:
 
 
 def _new_number(
-    value: int | float, spec: dict[str, Any], cfg: ValueSwapConfig, rng: random.Random
+    value: int | float,
+    spec: dict[str, Any],
+    message: str,
+    cfg: ValueSwapConfig,
+    rng: random.Random,
 ) -> int | float | None:
     lo, hi = spec.get("minimum"), spec.get("maximum")
     for _ in range(10):
@@ -71,6 +79,8 @@ def _new_number(
             new = round(scaled, decimals)
         if new == value or (lo is not None and new < lo) or (hi is not None and new > hi):
             continue
+        if any(_occurs(message, form) for form in _number_forms(new)):
+            continue  # the new number is already in the message, which would be ambiguous
         return new
     return None
 
@@ -90,7 +100,7 @@ def _swap_value(
     if isinstance(value, int | float) and value != 0:
         for form in _number_forms(value):
             if _occurs(message, form):
-                new = _new_number(value, spec, cfg, rng)
+                new = _new_number(value, spec, message, cfg, rng)
                 if new is None:
                     return None
                 return new, form, _format_like(form, value, new)
@@ -170,8 +180,7 @@ def swap_values(ex: Example, cfg: ValueSwapConfig, seed: int) -> Example | None:
         return None
     if not _order_preserved(ex.target_calls, new_calls):
         return None
-    for old_text in sorted(replacements, key=len, reverse=True):
-        message = _replace(message, old_text, replacements[old_text])
+    message = _replace_all(message, replacements)
     out = Example(
         id=f"{ex.id}-{NAME}",
         tools=ex.tools,
