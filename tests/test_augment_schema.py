@@ -11,7 +11,11 @@ from toolsense.schema import Example, Message, Tool, ToolCall
 
 ROOT = Path(__file__).resolve().parents[1]
 ALWAYS = SchemaPerturbationConfig(
-    rename_function_prob=1.0, rename_param_prob=1.0, reword_description_prob=1.0
+    rename_function_prob=1.0,
+    rename_param_prob=1.0,
+    reword_description_prob=1.0,
+    synonym_prob=0.7,
+    suffix_prob=0.3,
 )
 
 ORDER = Example(
@@ -69,7 +73,11 @@ def test_deterministic_for_seed() -> None:
 
 def test_zero_probabilities_only_shuffle() -> None:
     never = SchemaPerturbationConfig(
-        rename_function_prob=0, rename_param_prob=0, reword_description_prob=0
+        rename_function_prob=0,
+        rename_param_prob=0,
+        reword_description_prob=0,
+        synonym_prob=0.7,
+        suffix_prob=0.3,
     )
     out = perturb_schema(ORDER, never, seed=3)
     assert sorted(t.name for t in out.tools) == ["get_order", "get_weather"]
@@ -83,3 +91,27 @@ def test_perturbed_examples_always_pass_invariants(ex: Example) -> None:
     assert len(out.tools) == len(ex.tools)
     assert len({t.name for t in out.tools}) == len(out.tools)
     assert len(out.target_calls) == len(ex.target_calls)
+
+
+def test_renames_never_produce_heldout_tool_names() -> None:
+    from toolsense.data.split import tool_key
+
+    forbidden = frozenset(
+        {
+            tool_key(n)
+            for n in (
+                "fetch_order",
+                "retrieve_order",
+                "lookup_order",
+                "obtain_order",
+                "get_order_fn",
+                "get_order_tool",
+                "get_order_api",
+                "get_order_v2",
+            )
+        }
+    )
+    for seed in range(40):
+        out = perturb_schema(ORDER, ALWAYS, seed, forbidden)
+        assert not {tool_key(t.name) for t in out.tools} & forbidden
+        assert out.target_calls[0].name in {t.name for t in out.tools}

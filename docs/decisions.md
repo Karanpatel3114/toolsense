@@ -126,6 +126,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** keep the old key (leaks tools); fuzzy matching on edit distance (merges genuinely different tools like `get_order` and `get_orders_report`).
 - **Consequences:** train 16,761, dev 779, test 794 examples; train now covers 370 distinct tools. All later numbers use these splits.
 
+## D-027: Augmentation fixes from the M2 review
+- **Context:** the code review checked augmented data against the real splits and found label and leakage problems: value swaps that rewrote a number in the message that also appeared inside a nested argument (12 examples), schema renames that produced dev or test tool names (28 names, for example `calculate_average` to `compute_average`), dates in one example shifted by different amounts (start after end), years and identifiers scaled like quantities (year 3517), and two cities swapped to the same city.
+- **Decision:** value swapping checks nested arguments, uses one date shift per example, never swaps years or identifiers (id, zip, phone, code, pin, ISBN, account), keeps percentages within 0 to 100, and never picks the same new word twice. Schema perturbation receives the normalized dev and test tool names and drops any rename that would produce one; the build fails if any augmented example contains a held-out tool. Rename probabilities moved to the config, and meaning-changing parameter synonyms were removed.
+- **Alternatives:** dropping value swapping (loses a useful augmentation); filtering bad outputs after the fact (hides the cause).
+- **Consequences:** every augmented output passes the invariants on the full train split (checked in a one-off run and on a sample in the tests), and an independently written check finds no held-out tool names in the augmented set.
+
 ---
 
 ## Run log

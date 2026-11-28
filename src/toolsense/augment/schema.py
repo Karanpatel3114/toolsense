@@ -11,6 +11,7 @@ from typing import Any
 
 from toolsense.augment.common import check_invariants, join_words, rng_for, split_words
 from toolsense.augment.config import SchemaPerturbationConfig
+from toolsense.data.split import tool_key
 from toolsense.schema import Example, Tool, ToolCall
 
 NAME = "schema"
@@ -45,11 +46,11 @@ PARAM_SYNONYMS: dict[str, list[str]] = {
     "date": ["day", "on_date"],
     "start": ["begin", "from"],
     "end": ["finish", "until"],
-    "length": ["size", "num_chars"],
+    "length": ["size"],
     "text": ["content", "input_text", "message"],
     "price": ["cost", "original_price"],
-    "weight": ["mass", "body_weight"],
-    "height": ["stature", "body_height"],
+    "weight": ["mass"],
+    "height": ["stature"],
     "email": ["email_address", "recipient_email"],
     "currency": ["currency_code"],
     "number": ["num", "value"],
@@ -73,16 +74,17 @@ def _rename(
     name: str,
     synonyms: dict[str, list[str]],
     rng: random.Random,
+    cfg: SchemaPerturbationConfig,
     styles: tuple[str, ...],
     suffixes: tuple[str, ...] = (),
 ) -> str:
     """Swap a word for a synonym (or add a suffix), then change the naming style."""
     words = split_words(name) or [name]
     swappable = [i for i, w in enumerate(words) if w in synonyms]
-    if swappable and rng.random() < 0.7:
+    if swappable and rng.random() < cfg.synonym_prob:
         i = rng.choice(swappable)
         words[i] = rng.choice(synonyms[words[i]])
-    elif suffixes and rng.random() < 0.3:
+    elif suffixes and rng.random() < cfg.suffix_prob:
         words = [*words, rng.choice(suffixes)]
     return join_words(words, rng.choice(styles))
 
@@ -108,7 +110,7 @@ def _reword(description: str, rng: random.Random) -> str:
 
 
 def _perturb_params(
-    params: dict[str, Any], prob: float, rng: random.Random
+    params: dict[str, Any], cfg: SchemaPerturbationConfig, rng: random.Random
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """Rename top-level properties; return the new schema and the old-to-new mapping."""
     props = params.get("properties")
@@ -117,8 +119,8 @@ def _perturb_params(
     mapping: dict[str, str] = {}
     taken = set(props)
     for old in props:
-        if rng.random() < prob:
-            new = _unique(_rename(old, PARAM_SYNONYMS, rng, PARAM_STYLES), taken, old)
+        if rng.random() < cfg.rename_param_prob:
+            new = _unique(_rename(old, PARAM_SYNONYMS, rng, cfg, PARAM_STYLES), taken, old)
             taken.add(new)
             mapping[old] = new
     if not mapping:
@@ -130,8 +132,17 @@ def _perturb_params(
     return new_params, mapping
 
 
-def perturb_schema(ex: Example, cfg: SchemaPerturbationConfig, seed: int) -> Example:
-    """Return a renamed, shuffled copy of ``ex`` whose target still matches its tools."""
+def perturb_schema(
+    ex: Example,
+    cfg: SchemaPerturbationConfig,
+    seed: int,
+    forbidden: frozenset[str] = frozenset(),
+) -> Example:
+    """Return a renamed, shuffled copy of ``ex`` whose target still matches its tools.
+
+    ``forbidden`` holds normalized names of dev and test tools (``tool_key``); a rename
+    that would produce one of them is dropped, so augmentation never leaks held-out tools.
+    """
     rng = rng_for(seed, ex.id, NAME)
     taken = {t.name for t in ex.tools}
     new_tools: list[Tool] = []
@@ -140,10 +151,14 @@ def perturb_schema(ex: Example, cfg: SchemaPerturbationConfig, seed: int) -> Exa
     for tool in ex.tools:
         name = tool.name
         if rng.random() < cfg.rename_function_prob:
-            new_name = _rename(tool.name, VERB_SYNONYMS, rng, FUNCTION_STYLES, FUNCTION_SUFFIXES)
-            name = _unique(new_name, taken, tool.name)
-            taken.add(name)
-        params, param_maps[tool.name] = _perturb_params(tool.parameters, cfg.rename_param_prob, rng)
+            new_name = _rename(
+                tool.name, VERB_SYNONYMS, rng, cfg, FUNCTION_STYLES, FUNCTION_SUFFIXES
+            )
+            candidate = _unique(new_name, taken, tool.name)
+            if tool_key(candidate) not in forbidden:
+                name = candidate
+                taken.add(name)
+        params, param_maps[tool.name] = _perturb_params(tool.parameters, cfg, rng)
         description = tool.description
         if rng.random() < cfg.reword_description_prob:
             description = _reword(description, rng)
