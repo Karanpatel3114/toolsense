@@ -85,6 +85,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** Hugging Face PRO (paid, violates golden rule 1); a Static Space with in-browser inference (a 2+ GB model in the browser is impractical); Streamlit Community Cloud, Render or Koyeb free tiers (about 1 GB of RAM or less, too small for a 3.8B model, and some need a card).
 - **Consequences:** the demo stays free. M7.4 to M7.6 and M11.3 in docs/PLAN.md, the spec and the serving rule were updated. The owner's Hugging Face account must be over 30 days old with a verified email by M7.
 
+## D-019: Convert each Glaive conversation into one single-turn example
+- **Context:** Glaive conversations are multi-turn (user, assistant, function response, ...). The spec is single-turn: tools plus one user message in, a JSON array of calls (or `[]`) out. Multi-turn agents are a non-goal.
+- **Decision:** each conversation becomes one example: its first user message, and as the target whatever the assistant did next. A `<functioncall>` becomes a one-call list; a text reply (a refusal, or a question asking for missing details) becomes `[]`. On the full file this gives 37,715 call examples and 40,549 no-call examples with tools, plus 34,598 conversations with no tools (dropped by the filter in M1.3).
+- **Alternatives:** extracting every assistant turn with its history (about 2x more call examples, but multi-turn inputs, function responses in the prompt and a different task than BFCL's single-turn categories); using only call examples (would lose the refusal signal that the project targets).
+- **Consequences:** a simple, BFCL-aligned task. `[]` covers both "nothing fits" and "details are missing", which the README notes. Glaive has at most one call per turn, so parallel calls are learned only from augmentation or not at all, and BFCL's parallel categories are expected to stay weak.
+
 ---
 
 ## Run log

@@ -43,7 +43,7 @@ M0.1 is the repository's first commit, made directly on `main`. Create `m0-boots
 Done when: Glaive v2 is converted, filtered and split by tool set, with tests and a private Hub dataset.
 
 - [x] M1.1 `feat(data): load Glaive function-calling v2 at a pinned revision`
-- [ ] M1.2 `feat(data): convert conversations to the unified tools, messages and calls format`
+- [x] M1.2 `feat(data): convert conversations to the unified tools, messages and calls format`
 - [ ] M1.3 `feat(data): filter invalid, duplicate and over-length examples with a report`
 - [ ] M1.4 `feat(data): split train, dev and test grouped by tool-set hash`
 - [ ] M1.5 `test(data): add conversion, filtering and split-leakage tests`
