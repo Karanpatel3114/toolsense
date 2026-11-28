@@ -432,6 +432,112 @@ print("BASELINES DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
+def sft_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 04 SFT: plain vs augmented (M6.2 to M6.4)
+
+**Purpose:** the augmentation ablation. Train Phi-4-mini with QLoRA twice, on the plain and
+on the augmented training set, with the same 1,000 steps, seed and settings (the two configs
+differ only in data and run name, which a test enforces). After each run, the new adapter is
+evaluated on dev and the BFCL dev subset in the same session. Test is not touched.
+
+- **Inputs:** the private dataset `toolsense-data` (pinned revision).
+- **Outputs:** adapters in private Hub repos `toolsense-phi4mini-sft-plain` and
+  `-sft-augmented` (checkpoints pushed every 200 steps, so a stopped run resumes), W&B runs,
+  and prediction folders uploaded to the private dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
+- **Smoke mode (default):** 20 steps per variant and 20 dev answers each. About 15 minutes,
+  about 0.3 GPU hours.
+- **Full mode:** about 1.8 hours of training plus about 20 minutes of evaluation per variant,
+  about 4.5 hours in total (under the 6-hour limit). Keep the tab open and the Mac awake.
+"""
+    config = """# Config: run smoke mode first, always. Set SMOKE = False only after smoke passes.
+SMOKE = True
+VARIANTS = {"sft_plain": "configs/train_sft.yaml",
+            "sft_augmented": "configs/train_sft_augmented.yaml"}
+EVAL_CONFIG = "configs/eval.yaml"
+EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+import logging
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", force=True)
+"""
+    work = """# Train each variant, then evaluate its adapter on dev and the BFCL dev subset.
+import gc, json, time, traceback
+import torch
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig, ModelSpec
+from toolsense.generate import run_spec_splits
+from toolsense.train.sft import run as train_sft
+
+cfg = load_config(EVAL_CONFIG, EvalConfig)
+t0 = time.time()
+results = {}
+for name, train_config in VARIANTS.items():
+    try:
+        train_summary = train_sft(train_config, smoke=SMOKE, git_commit=COMMIT)
+        gc.collect(); torch.cuda.empty_cache()
+        adapter = ModelSpec(repo_id=train_summary["adapter_dir"], revision="main",
+                            load_in_4bit=True, max_seq_length=2048)
+        dirs = run_spec_splits(cfg, name, adapter, EVAL_SPLITS, smoke=SMOKE,
+                               git_commit=COMMIT, hardware="Kaggle T4 (1 GPU)")
+        results[name] = {"train": train_summary, "runs": [str(d) for d in dirs]}
+    except Exception:
+        results[name] = {"error": traceback.format_exc()[-3000:]}
+        print(results[name]["error"])
+    gc.collect(); torch.cuda.empty_cache()
+    print(json.dumps({name: results[name]}, indent=2, default=str))
+"""
+    summary = """# Summary: report this back to Claude.
+import math
+from pathlib import Path
+from toolsense.generate import load_examples
+from toolsense.hub import upload_results
+from toolsense.parsing import parse_output
+
+Path("/kaggle/working/outputs").mkdir(parents=True, exist_ok=True)
+summary = {"smoke": SMOKE, "commit": COMMIT, "versions": versions, "variants": {},
+           "minutes_total": round((time.time() - t0) / 60, 1)}
+for name, result in results.items():
+    entry = {k: v for k, v in result.items() if k != "runs"}
+    for run_dir in map(Path, result.get("runs", [])):
+        split = json.loads((run_dir / "run.json").read_text())["split"]
+        tools = {e.id: e.tools for e in load_examples(split, cfg, Path("/kaggle/working/data"))}
+        preds = [json.loads(line) for line in open(run_dir / "predictions.jsonl")]
+        entry[split] = {"predictions": len(preds), "errors": sum(bool(p.get("error")) for p in preds),
+                        "valid_json": sum(parse_output(p["output"], tools[p["id"]]).valid_json
+                                          for p in preds if not p.get("error"))}
+    summary["variants"][name] = entry
+with open("/kaggle/working/outputs/sft_summary.json", "w") as f:
+    json.dump(summary, f, indent=2, default=str)
+print(json.dumps(summary, indent=2, default=str))
+results_path = f"{COMMIT[:7]}/04_sft{'-smoke' if SMOKE else ''}"
+upload_results(Path("/kaggle/working/outputs"), cfg.results_repo, results_path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", results_path)
+failed = [n for n, r in results.items() if "error" in r]
+assert not failed, f"These variants failed: {failed}; report this output."
+bad_loss = [n for n, r in results.items() if not math.isfinite(r["train"]["train_loss"])]
+assert not bad_loss, f"Training loss is not a number for {bad_loss}."
+print("SFT DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN", "WANDB_API_KEY"],
+                    need_dataset=True,
+                    min_disk_gb=20,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -441,6 +547,7 @@ BUILDERS = {
     "01_preflight": lambda commit: preflight_notebook(commit),
     "02_smoke": lambda commit: smoke_notebook(commit, PROVEN_LIBS),
     "03_baselines": lambda commit: baselines_notebook(commit, PROVEN_LIBS),
+    "04_sft": lambda commit: sft_notebook(commit, PROVEN_LIBS),
 }
 
 

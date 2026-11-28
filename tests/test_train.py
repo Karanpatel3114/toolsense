@@ -90,3 +90,12 @@ def test_resume_from_hub_needs_a_trainer_state(monkeypatch, tmp_path: Path) -> N
     assert checkpoint_to_resume(tmp_path, repo="someone/repo") is None  # no trainer_state.json
     (tmp_path / "last-checkpoint" / "trainer_state.json").write_text('{"global_step": 600}')
     assert checkpoint_to_resume(tmp_path, repo="someone/repo") == tmp_path / "last-checkpoint"
+
+
+def test_ablation_configs_differ_only_in_run_name_and_data() -> None:
+    plain = load_config(ROOT / "configs" / "train_sft.yaml", TrainConfig).model_dump()
+    augmented = load_config(ROOT / "configs" / "train_sft_augmented.yaml", TrainConfig).model_dump()
+    assert plain["train_data"].pop("filename") == "train_plain.jsonl"
+    assert augmented["train_data"].pop("filename") == "train_augmented.jsonl"
+    assert (plain.pop("run_name"), augmented.pop("run_name")) == ("sft-plain", "sft-augmented")
+    assert plain == augmented  # same model, LoRA, steps, seed, data revision
