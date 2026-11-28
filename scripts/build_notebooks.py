@@ -330,7 +330,7 @@ def baselines_notebook(commit: str, libs: list[str]) -> dict[str, object]:
 **Purpose:** measure the untouched models before any fine-tuning. Base Phi-4-mini and
 Qwen3-8B (the 2x larger reference) answer our dev and test splits and the full BFCL
 single-turn set, with the same prompt, greedy decoding and token limit. Each model is
-loaded once in 4-bit and answers all three sets. Scoring happens later on the Mac
+loaded once in 4-bit and answers every set in SPLITS. Scoring happens later on the Mac
 (`python -m toolsense.evaluate`).
 
 - **Inputs:** the private dataset `toolsense-data` (pinned revision) and the pinned BFCL wheel.
@@ -339,8 +339,9 @@ loaded once in 4-bit and answers all three sets. Scoring happens later on the Ma
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
 - **Smoke mode (default):** 20 examples per set and model. About 15-25 minutes (installing and
   downloading Qwen3-8B take most of it), about 0.4 GPU hours. Run it in the editor (Run All).
-- **Full mode:** 779 dev + 794 test + 1,240 BFCL per model. The smoke summary projects the full
-  time from measured speed (expected about 2.5-4.5 hours, under the 6-hour limit). Also run with
+- **Full mode:** 777 dev + 791 test per model, about 50 minutes in total. Full BFCL (1,240 per
+  model) was already run at commit 8a004cb and doesn't use our data, so it is not repeated after
+  the D-033 label fix (add "bfcl_full" to SPLITS to run it again, about 1 more hour). Also run with
   Run All in the editor: keep the tab open and the Mac awake (`caffeinate -d` in a terminal).
 - Outputs are uploaded to the owner's private dataset `toolsense-results` at the end, so they can
   be scored on the Mac.
@@ -350,7 +351,7 @@ loaded once in 4-bit and answers all three sets. Scoring happens later on the Ma
 SMOKE = True
 EVAL_CONFIG = "configs/eval.yaml"
 MODELS = ["phi4mini_base", "qwen3_8b"]
-SPLITS = ["dev", "test", "bfcl_full"]
+SPLITS = ["dev", "test"]  # full BFCL: done at 8a004cb (D-033)
 import logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", force=True)
 """
@@ -383,7 +384,7 @@ from toolsense.parsing import parse_output
 
 cfg = load_config(EVAL_CONFIG, EvalConfig)
 Path("/kaggle/working/outputs").mkdir(parents=True, exist_ok=True)
-FULL_SIZE = {"dev": 779, "test": 794, "bfcl_full": 1240}
+FULL_SIZE = {"dev": 777, "test": 791, "bfcl_full": 1240}
 summary = {"smoke": SMOKE, "commit": COMMIT, "versions": versions, "models": {},
            "minutes_total": round((time.time() - t0) / 60, 1)}
 for model, result in results.items():

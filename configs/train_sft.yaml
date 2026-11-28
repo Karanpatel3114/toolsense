@@ -15,7 +15,7 @@ lora:
   target_modules: [qkv_proj, o_proj, gate_up_proj, down_proj]
 training:
   learning_rate: 2.0e-4
-  # About one epoch of the 16,761-example train set at an effective batch of 16.
+  # About one epoch of the 16,723-example train set at an effective batch of 16.
   max_steps: 1000
   per_device_batch_size: 4
   gradient_accumulation_steps: 4
@@ -32,7 +32,7 @@ chat_markers:
   response_part: "<|assistant|>"
 train_data:
   repo: toolsense-data  # the owner's private Hub dataset (M1.6)
-  revision: c0871f1d7a5d1d0668d5b77b9a213b639b64e49c  # private dataset, published 2026-11-28 (M1.6)
+  revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3  # private dataset, republished 2026-11-28 with the D-033 label fix
   filename: train_plain.jsonl
 output_dir: /kaggle/working/checkpoints
 # Private Hub repo per run: <owner>/<prefix>-<run_name> (e.g. toolsense-phi4mini-sft-plain), so

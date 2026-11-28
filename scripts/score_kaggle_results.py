@@ -47,8 +47,13 @@ def main() -> None:
         local_dir=local,
     )
     rows = []
+    want_smoke = args.path.endswith("-smoke")
     for run_dir in sorted(p.parent for p in (local / args.path).glob("*/run.json")):
-        out = evaluate_run(run_dir, cfg, args.config)
+        # A Kaggle session keeps /kaggle/working between runs, so a full upload can also
+        # contain the earlier smoke folders; score only the runs of the requested mode.
+        if json.loads((run_dir / "run.json").read_text())["smoke"] != want_smoke:
+            continue
+        out = (ROOT / evaluate_run(run_dir, cfg, args.config)).resolve()
         metrics = json.loads((out / "metrics.json").read_text())["metrics"]
         rows.append((run_dir.name, {k: metrics[k] for k in HEADLINE if k in metrics}))
         print(f"scored {run_dir.name} -> {out.relative_to(ROOT)}")

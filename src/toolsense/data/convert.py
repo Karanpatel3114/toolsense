@@ -6,8 +6,9 @@ A call looks like ``<functioncall> {"name": "f", "arguments": '{"x": 1}'}``, whe
 the arguments are usually a JSON string in single quotes, sometimes a plain object.
 
 ToolSense is single-turn (D-019): each conversation becomes one example made of
-its first user message, and the target is what the assistant did next: one call,
-or ``[]`` if it answered in text (a refusal or a clarifying question).
+its first user message, and the target is what the assistant did next, across
+consecutive assistant turns: one call, or ``[]`` if it only answered in text (a refusal
+or a clarifying question).
 """
 
 import json
@@ -105,8 +106,16 @@ def convert_record(record: RawRecord, example_id: str) -> Example:
         raise ConversionError("no_user_turn")
     if len(turns) < 2 or turns[1][0] != "ASSISTANT":
         raise ConversionError("no_assistant_turn")
-    reply = turns[1][1]
-    target = [parse_call(reply)] if CALL_TAG in reply else []
+    # The target is everything the assistant says before the user or a function speaks.
+    # Glaive often splits one reply into two turns ("Sure, let me check." then the
+    # <functioncall>), so a call in any of those consecutive turns is the target.
+    replies = []
+    for role, text in turns[1:]:
+        if role != "ASSISTANT":
+            break
+        replies.append(text)
+    call = next((r for r in replies if CALL_TAG in r), None)
+    target = [parse_call(call)] if call is not None else []
     return Example(
         id=example_id,
         tools=tools,

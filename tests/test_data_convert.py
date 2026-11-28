@@ -51,6 +51,29 @@ def test_only_first_turn_is_used(records: list[RawRecord]) -> None:
     assert len(ex.target_calls) == 1
 
 
+def test_call_after_text_preamble_is_the_target() -> None:
+    # Glaive often says "Sure, let me check" in one turn and calls in the next (D-033).
+    rec = RawRecord(
+        system=PREFIX + '{"name": "get_flight_status", "parameters": {}}',
+        chat="USER: Status of BA 283?\n\n\nASSISTANT: Sure, let me check. <|endoftext|>\n\n\n"
+        'ASSISTANT: <functioncall> {"name": "get_flight_status", '
+        '"arguments": \'{"flight": "BA 283"}\'} <|endoftext|>\n\n\n'
+        "FUNCTION RESPONSE: {}",
+    )
+    ex = convert_record(rec, "x")
+    assert ex.target_calls == [ToolCall(name="get_flight_status", arguments={"flight": "BA 283"})]
+
+
+def test_call_after_the_user_speaks_again_is_not_the_target() -> None:
+    rec = RawRecord(
+        system=PREFIX + '{"name": "get_flight_status", "parameters": {}}',
+        chat="USER: Flight status?\n\n\nASSISTANT: Which flight? <|endoftext|>\n\n\n"
+        'USER: BA 283\n\n\nASSISTANT: <functioncall> {"name": "get_flight_status", '
+        '"arguments": {}} <|endoftext|>',
+    )
+    assert convert_record(rec, "x").target_calls == []
+
+
 def test_split_turns_strips_end_tokens() -> None:
     turns = split_turns("USER: hi\n\n\nASSISTANT: hello <|endoftext|>\n\n\n")
     assert turns == [("USER", "hi"), ("ASSISTANT", "hello")]
