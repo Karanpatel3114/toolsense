@@ -15,3 +15,6 @@ bfcl:
   # Fixed tuning subset: 60 questions per category (300 in total), chosen with this seed.
   dev_per_category: 60
   dev_seed: 20261130
+# Processed splits (built on the Mac by toolsense.data.build) and where results are written.
+splits_dir: data/processed
+results_dir: eval/results
