@@ -18,7 +18,7 @@ Owner: Karan Patel. A portfolio project for ML and AI engineering roles. It must
 
 1. **Free only, no hidden charges.** Kaggle, Hugging Face, Weights & Biases, Langfuse Hobby, GitHub Actions on a public repo. Never add a payment method, upgrade a plan, or use a paid API (.claude/rules/costs-and-licenses.md).
 2. **Legal peace of mind.** Only MIT, Apache 2.0 or similar permissive inputs, credited properly. No closed-model outputs anywhere (.claude/rules/costs-and-licenses.md).
-3. **No laptop compute, no wasted GPU.** The Mac runs Claude Code, git, tests and light data processing. All GPU work runs in Kaggle notebooks the owner runs in the browser, each one preflighted and smoke-tested first (.claude/rules/kaggle-notebooks.md).
+3. **No laptop compute, no wasted GPU.** The Mac runs Claude Code, git, tests and light data processing. All GPU work runs in Kaggle notebooks (run in the browser by the owner, or pushed by Claude with the official Kaggle CLI, D-030), each one preflighted and smoke-tested first (.claude/rules/kaggle-notebooks.md).
 
 ## Documents
 

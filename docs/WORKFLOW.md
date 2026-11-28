@@ -19,6 +19,8 @@
 4. Approve the commit. It's pushed straight away.
 
 ## Running a Kaggle notebook (the only GPU step)
+Claude can also push and run notebooks with the official Kaggle CLI (D-030): put your Kaggle API token at `~/.kaggle/kaggle.json` yourself, and attach the secrets once per notebook in the browser. Otherwise, follow these steps.
+
 1. Claude tells you which notebook to run, the expected time, and that the notebook-checker said READY.
 2. On kaggle.com: **Create → New Notebook → File → Import Notebook**, and upload the file from `notebooks/kaggle/` in your project folder.
 3. In the right panel: **Accelerator → GPU T4 x2**, **Internet → On**. Under **Add-ons → Secrets**, attach `HF_TOKEN` and `WANDB_API_KEY`.

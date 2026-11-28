@@ -150,6 +150,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** install bfcl-eval with all its dependencies (heavy, and conflicts on Kaggle); write our own checker from scratch (scores wouldn't be comparable with the leaderboard).
 - **Consequences:** BFCL-equivalent scoring for the four AST categories, with evidence. Irrelevance scores can be lower than BFCL's official method for models that answer in prose; the README says so. Reported summaries: `bfcl_ast_mean` (the unweighted mean of simple_python, multiple, parallel and parallel_multiple, like BFCL's AST summary) and `bfcl_overall` (all five categories, irrelevance included), each with a stratified bootstrap interval.
 
+## D-030: Claude may run Kaggle notebooks with the official CLI
+- **Context:** D-006 had the owner import each notebook and click Run All. On 2026-11-28 the owner asked Claude to run notebooks instead, to remove the back-and-forth.
+- **Decision:** Claude may push and run notebooks with the official `kaggle` CLI (`kernels push`, `status`, `output`), using the owner's API token at `~/.kaggle/kaggle.json`, placed by the owner and never read by Claude. Each kernel requests a T4 and internet. Secrets can't be attached from the CLI, so the owner attaches `HF_TOKEN` and `WANDB_API_KEY` once per notebook in the browser. The browser route stays available.
+- **Alternatives:** browser only (slower turnaround); passing tokens through a private Kaggle dataset (a token stored in a file, rejected for security).
+- **Consequences:** faster runs with the same free GPU quota and the same preflight and smoke-first rules. Every run still gets a line in docs/gpu-ledger.md.
+
 ---
 
 ## Run log
