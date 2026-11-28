@@ -89,3 +89,35 @@ def test_generated_run_is_scored_by_evaluate(tmp_path: Path) -> None:
     out = evaluate_run(run, cfg)
     metrics = json.loads((out / "metrics.json").read_text())["metrics"]
     assert metrics["exact_match"]["value"] == 1.0
+
+
+def test_model_loads_once_for_several_splits(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    from toolsense import generate
+
+    data = {"dev": [ex(1), ex(2)], "test": [ex(3)]}
+    loads: list[str] = []
+    model = FakeModel(data["dev"] + data["test"])
+
+    def fake_loader(spec, gen):  # type: ignore[no-untyped-def]
+        loads.append(spec.repo_id)
+        return model.render, model.generate
+
+    monkeypatch.setattr(generate, "load_generator", fake_loader)
+    monkeypatch.setattr(generate, "load_examples", lambda split, cfg, cache: data[split])
+    cfg = load_config(ROOT / "configs" / "eval.yaml", EvalConfig)
+    dirs = generate.run_spec_splits(
+        cfg,
+        "phi4mini_base",
+        cfg.models["phi4mini_base"],
+        ["dev", "test"],
+        smoke=False,
+        git_commit="abc1234",
+        hardware="test",
+        out_root=tmp_path,
+    )
+    assert loads == ["microsoft/Phi-4-mini-instruct"]
+    assert [d.name for d in dirs] == ["phi4mini_base-dev", "phi4mini_base-test"]
+    info = json.loads((dirs[1] / "run.json").read_text())
+    assert (
+        info["split"] == "test" and info["model_revision"] == cfg.models["phi4mini_base"].revision
+    )

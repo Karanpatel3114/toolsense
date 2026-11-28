@@ -3,8 +3,8 @@
 Called from an evaluation notebook::
 
     from toolsense.generate import run
-    out = run("configs/eval.yaml", model="phi4mini_base", split="dev", smoke=SMOKE,
-              git_commit=COMMIT, hardware="Kaggle T4")
+    dirs = run("configs/eval.yaml", model="phi4mini_base", splits=["dev", "test"],
+               smoke=SMOKE, git_commit=COMMIT, hardware="Kaggle T4")
 
 Every model gets the same prompt (``toolsense.prompting``), greedy decoding and
 ``max_new_tokens``. Output is a run folder (``run.json`` + ``predictions.jsonl``) that
@@ -129,7 +129,7 @@ def load_examples(split: SplitName, cfg: EvalConfig, cache: Path) -> list[Exampl
     return read_jsonl(fetch(file, cache))
 
 
-def run_spec(
+def _run_info(
     cfg: EvalConfig,
     name: str,
     spec: ModelSpec,
@@ -137,15 +137,8 @@ def run_spec(
     smoke: bool,
     git_commit: str,
     hardware: str,
-    out_root: Path = Path("/kaggle/working/outputs"),
-) -> Path:
-    """Generate predictions with any model spec (e.g. a freshly trained local adapter)."""
-    examples = load_examples(split, cfg, out_root.parent / "data")
-    if smoke:
-        examples = examples[: cfg.generation.smoke_examples]
-    render, generate_batch = load_generator(spec, cfg.generation)
-    preds = generate_predictions(examples, render, generate_batch, cfg.generation.batch_size)
-    info = RunInfo.model_validate(
+) -> RunInfo:
+    return RunInfo.model_validate(
         {
             "model": name,
             "split": split,
@@ -162,18 +155,57 @@ def run_spec(
             "latency_mode": "batched (batch time / batch size)",
         }
     )
-    return write_run(out_root / f"{name}-{split}{'-smoke' if smoke else ''}", info, preds)
 
 
-def run(
-    config_path: str | Path,
-    model: str,
+def run_spec_splits(
+    cfg: EvalConfig,
+    name: str,
+    spec: ModelSpec,
+    splits: list[SplitName],
+    smoke: bool,
+    git_commit: str,
+    hardware: str,
+    out_root: Path = Path("/kaggle/working/outputs"),
+) -> list[Path]:
+    """Load the model once, then generate predictions for each split; return run folders."""
+    render, generate_batch = load_generator(spec, cfg.generation)
+    run_dirs = []
+    for split in splits:
+        examples = load_examples(split, cfg, out_root.parent / "data")
+        if smoke:
+            examples = examples[: cfg.generation.smoke_examples]
+        preds = generate_predictions(examples, render, generate_batch, cfg.generation.batch_size)
+        info = _run_info(cfg, name, spec, split, smoke, git_commit, hardware)
+        folder = out_root / f"{name}-{split}{'-smoke' if smoke else ''}"
+        run_dirs.append(write_run(folder, info, preds))
+        logger.info("%s on %s: %d predictions -> %s", name, split, len(preds), folder)
+    return run_dirs
+
+
+def run_spec(
+    cfg: EvalConfig,
+    name: str,
+    spec: ModelSpec,
     split: SplitName,
     smoke: bool,
     git_commit: str,
     hardware: str,
     out_root: Path = Path("/kaggle/working/outputs"),
 ) -> Path:
-    """Generate predictions for one configured model on one split; return the run folder."""
+    """Generate predictions with any model spec (e.g. a freshly trained local adapter)."""
+    return run_spec_splits(cfg, name, spec, [split], smoke, git_commit, hardware, out_root)[0]
+
+
+def run(
+    config_path: str | Path,
+    model: str,
+    splits: list[SplitName],
+    smoke: bool,
+    git_commit: str,
+    hardware: str,
+    out_root: Path = Path("/kaggle/working/outputs"),
+) -> list[Path]:
+    """Generate predictions for one configured model on several splits (loaded once)."""
     cfg = load_config(config_path, EvalConfig)
-    return run_spec(cfg, model, cfg.models[model], split, smoke, git_commit, hardware, out_root)
+    spec = cfg.models[model]
+    return run_spec_splits(cfg, model, spec, splits, smoke, git_commit, hardware, out_root)

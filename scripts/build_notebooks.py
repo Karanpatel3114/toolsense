@@ -18,7 +18,9 @@ OUT = ROOT / "notebooks" / "kaggle"
 REPO = "https://github.com/Karanpatel3114/toolsense.git"
 
 
-def preflight(secrets: list[str], need_dataset: bool, min_disk_gb: int) -> str:
+def preflight(
+    secrets: list[str], need_dataset: bool, min_disk_gb: int, min_cache_gb: int = 0
+) -> str:
     return f"""# Preflight: fails fast (under 2 minutes) with a plain-English message.
 import importlib.metadata, os, shutil, subprocess, sys
 
@@ -87,6 +89,10 @@ free_gb = shutil.disk_usage("/kaggle/working").free / 1e9
 if free_gb < {min_disk_gb}:
     fail(f"only {{free_gb:.0f}} GB free in /kaggle/working; need {min_disk_gb} GB.")
 print(f"free disk: {{free_gb:.0f}} GB")
+cache_gb = shutil.disk_usage(os.path.expanduser("~")).free / 1e9
+if cache_gb < {min_cache_gb}:
+    fail(f"only {{cache_gb:.0f}} GB free for model downloads; need {min_cache_gb} GB.")
+print(f"free space for model downloads: {{cache_gb:.0f}} GB")
 print("PREFLIGHT PASSED")
 """
 
@@ -298,6 +304,93 @@ print("SMOKE TEST PASSED")
     )
 
 
+def baselines_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 03 Baselines (M5.1 to M5.3)
+
+**Purpose:** measure the untouched models before any fine-tuning. Base Phi-4-mini and
+Qwen3-8B (the 2x larger reference) answer our dev and test splits and the full BFCL
+single-turn set, with the same prompt, greedy decoding and token limit. Each model is
+loaded once in 4-bit and answers all three sets. Scoring happens later on the Mac
+(`python -m toolsense.evaluate`).
+
+- **Inputs:** the private dataset `toolsense-data` (pinned revision) and the pinned BFCL wheel.
+- **Outputs:** `/kaggle/working/outputs/<model>-<split>[-smoke]/` with `run.json` and
+  `predictions.jsonl`, plus `baselines_summary.json`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
+- **Smoke mode (default):** 20 examples per set and model. About 15 minutes, about 0.3 GPU hours.
+- **Full mode:** 779 dev + 794 test + 1,240 BFCL per model. About 2.5-3.5 hours, about 3-3.5 GPU
+  hours. Run it as a background version (Save Version -> Save & Run All).
+- The test split and full BFCL are used here (baseline) and at the final evaluation only.
+"""
+    config = """# Config: run smoke mode first, always. Set SMOKE = False only after smoke passes.
+SMOKE = True
+EVAL_CONFIG = "configs/eval.yaml"
+MODELS = ["phi4mini_base", "qwen3_8b"]
+SPLITS = ["dev", "test", "bfcl_full"]
+"""
+    work = """# Generate: each model is loaded once, answers every split, then is freed.
+import gc, json, time, traceback
+import torch
+from toolsense.generate import run
+
+t0 = time.time()
+results = {}
+for model in MODELS:
+    start = time.time()
+    try:
+        dirs = run(EVAL_CONFIG, model=model, splits=SPLITS, smoke=SMOKE,
+                   git_commit=COMMIT, hardware="Kaggle T4 (1 GPU)")
+        results[model] = {"runs": [str(d) for d in dirs], "minutes": round((time.time() - start) / 60, 1)}
+    except Exception:
+        results[model] = {"error": traceback.format_exc()[-3000:]}
+        print(results[model]["error"])
+    gc.collect()
+    torch.cuda.empty_cache()
+"""
+    summary = """# Summary: report this back to Claude.
+from pathlib import Path
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.generate import load_examples
+from toolsense.parsing import parse_output
+
+cfg = load_config(EVAL_CONFIG, EvalConfig)
+summary = {"smoke": SMOKE, "commit": COMMIT, "versions": versions, "models": {},
+           "minutes_total": round((time.time() - t0) / 60, 1)}
+for model, result in results.items():
+    entry = dict(result)
+    for run_dir in map(Path, result.get("runs", [])):
+        split = json.loads((run_dir / "run.json").read_text())["split"]
+        tools = {e.id: e.tools for e in load_examples(split, cfg, Path("/kaggle/working/data"))}
+        preds = [json.loads(line) for line in open(run_dir / "predictions.jsonl")]
+        valid = sum(parse_output(p["output"], tools[p["id"]]).valid_json for p in preds if not p.get("error"))
+        entry[split] = {"predictions": len(preds), "errors": sum(bool(p.get("error")) for p in preds),
+                        "valid_json": valid}
+    summary["models"][model] = entry
+with open("/kaggle/working/outputs/baselines_summary.json", "w") as f:
+    json.dump(summary, f, indent=2)
+print(json.dumps(summary, indent=2))
+failed = [m for m, r in results.items() if "error" in r]
+assert not failed, f"These models failed: {failed}; report this output."
+print("BASELINES DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN", "WANDB_API_KEY"], need_dataset=True, min_disk_gb=5, min_cache_gb=35
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -306,6 +399,7 @@ IMAGE_LIBS: dict[str, str] = dict(PINS["image"])
 BUILDERS = {
     "01_preflight": lambda commit: preflight_notebook(commit),
     "02_smoke": lambda commit: smoke_notebook(commit, PROVEN_LIBS),
+    "03_baselines": lambda commit: baselines_notebook(commit, PROVEN_LIBS),
 }
 
 
