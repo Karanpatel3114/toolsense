@@ -23,7 +23,14 @@ class DistractorConfig(StrictModel):
         return self
 
 
+class ValueSwapConfig(StrictModel):
+    number_min_scale: float = Field(gt=0)
+    number_max_scale: float = Field(gt=0)
+    max_date_shift_days: int = Field(ge=1)
+
+
 class AugmentConfig(StrictModel):
     seed: int
     schema_perturbation: SchemaPerturbationConfig
     distractors: DistractorConfig
+    value_swap: ValueSwapConfig

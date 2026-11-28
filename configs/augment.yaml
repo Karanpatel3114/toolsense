@@ -13,3 +13,9 @@ distractors:
   max_added: 3
   # Skip candidates whose description shares this much (Jaccard) with an existing tool's.
   max_description_overlap: 0.5
+value_swap:
+  # Numbers found in both the message and the call are multiplied by a random factor
+  # in this range (and rounded like the original); ISO dates shift by up to this many days.
+  number_min_scale: 0.5
+  number_max_scale: 2.0
+  max_date_shift_days: 400

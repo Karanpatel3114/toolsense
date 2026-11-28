@@ -54,7 +54,7 @@ Done when: four augmentations pass their invariant tests, and plain and augmente
 
 - [x] M2.1 `feat(augment): add schema perturbation`
 - [x] M2.2 `feat(augment): add distractor tools`
-- [ ] M2.3 `feat(augment): add consistent value swapping`
+- [x] M2.3 `feat(augment): add consistent value swapping`
 - [ ] M2.4 `feat(augment): add refusal examples`
 - [ ] M2.5 `test(augment): add property tests for augmentation invariants`
 - [ ] M2.6 `chore(augment): build plain and augmented training sets of equal size with a report`

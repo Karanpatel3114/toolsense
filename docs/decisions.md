@@ -109,6 +109,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** synthesized copies of the target with a changed name (more confusable, but often a valid answer too, so labels would be wrong); random tools only (too easy to be useful); adding distractors to refusals (a new tool might fit the request and make `[]` wrong).
 - **Consequences:** harder tool selection with clean labels in almost all cases. Some semantic overlap can remain (for example `search_news_articles` next to `get_news_headlines`), which is a small, accepted source of label noise. Train-only sourcing keeps dev and test tools unseen.
 
+## D-023: Value swapping only touches values that appear in the request
+- **Context:** value swapping must change the user message and the target call together, or the label becomes wrong.
+- **Decision:** swap only argument values that appear verbatim in the message, at word boundaries: numbers (keeping formats like `75,000` and the schema's `minimum`/`maximum`, and keeping the order of numbers within a call), ISO dates (shifted up to 400 days), and cities, countries and first names from small built-in lists. Values with an `enum`, booleans and other strings are left alone. An example is skipped if an untouched argument contains swapped text. On train, 4,771 of 9,527 call examples get a swapped copy.
+- **Alternatives:** named-entity recognition with a model (heavier, adds a dependency, and less predictable); swapping any string (would break semantics like units or IDs).
+- **Consequences:** predictable, verifiable swaps. Coverage is about half of the call examples, which is enough for the mixing ratio in M2.6.
+
 ---
 
 ## Run log
