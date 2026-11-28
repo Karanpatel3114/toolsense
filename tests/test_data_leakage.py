@@ -88,3 +88,27 @@ def test_real_processed_splits_share_no_tools_or_examples() -> None:
     prompts = {s: {e.messages[0].content for e in ex} for s, ex in splits.items()}
     overlap = len(prompts["train"] & prompts["test"]) / max(1, len(prompts["test"]))
     assert overlap < 0.01, f"{overlap:.1%} of test prompts also appear in train"
+
+
+def independent_key(name: str) -> str:
+    """A second, separately written normalization: letters and digits only, no plural s."""
+    import re
+
+    key = re.sub(r"[^a-z0-9]", "", name.lower())
+    return key[:-1] if len(key) > 3 and key.endswith("s") and not key.endswith("ss") else key
+
+
+@pytest.mark.skipif(
+    not (PROCESSED / "test.jsonl").is_file(), reason="processed data not built on this machine"
+)
+def test_real_splits_share_no_tools_under_an_independent_normalization() -> None:
+    names = {
+        s: {independent_key(t.name) for e in read_jsonl(PROCESSED / f"{s}.jsonl") for t in e.tools}
+        for s in SPLITS
+    }
+    assert not names["train"] & names["dev"]
+    assert not names["train"] & names["test"]
+    assert not names["dev"] & names["test"]
+    dev_prompts = {e.messages[0].content.lower() for e in read_jsonl(PROCESSED / "dev.jsonl")}
+    test_prompts = {e.messages[0].content.lower() for e in read_jsonl(PROCESSED / "test.jsonl")}
+    assert not dev_prompts & test_prompts

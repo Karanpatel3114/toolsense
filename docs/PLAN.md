@@ -40,7 +40,7 @@ M0.1 is the repository's first commit, made directly on `main`. Create `m0-boots
 - [x] M0.6 `docs(decisions): confirm licenses and free-tier terms for every dependency and service`
 
 ## M1: Data (branch `m1-data`)
-Done when: Glaive v2 is converted, filtered and split by tool set, with tests and a private Hub dataset.
+Done when: Glaive v2 is converted, filtered and split by tool name (D-020), with tests and a private Hub dataset.
 
 - [x] M1.1 `feat(data): load Glaive function-calling v2 at a pinned revision`
 - [x] M1.2 `feat(data): convert conversations to the unified tools, messages and calls format`

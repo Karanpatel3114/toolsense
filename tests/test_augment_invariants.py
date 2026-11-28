@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 from augment_strategies import call_with_values_in_message, tools_and_call
@@ -32,6 +33,24 @@ def augment_all(ex: Example, pool: DistractorPool, seed: int) -> dict[str, Examp
     }
 
 
+def leaves(value: Any, path: str = "") -> dict[str, Any]:
+    """Scalar values inside nested arguments, keyed by their path."""
+    if isinstance(value, dict):
+        return {p: v for k, x in value.items() for p, v in leaves(x, f"{path}.{k}").items()}
+    if isinstance(value, list):
+        return {p: v for i, x in enumerate(value) for p, v in leaves(x, f"{path}[{i}]").items()}
+    return {path: value}
+
+
+def mentioned(text: str, value: Any) -> bool:
+    if isinstance(value, bool) or value is None or value == "":
+        return False
+    forms = {str(value)}
+    if isinstance(value, int | float):
+        forms.add(f"{value:,}")
+    return any(re.search(rf"(?<![\w.,]){re.escape(f)}(?![\w]|[.,]\d)", text) for f in forms)
+
+
 def assert_invariants(kind: str, ex: Example, out: Example) -> None:
     # Shared: valid tools, every call names a listed tool, arguments satisfy its schema.
     assert content_problem(out) is None, (kind, out.id)
@@ -44,12 +63,14 @@ def assert_invariants(kind: str, ex: Example, out: Example) -> None:
         original = {tool_key(t.name) for t in ex.tools}
         assert original <= {tool_key(t.name) for t in out.tools}
     elif kind == "values":
-        msg = out.messages[0].content
+        before, after = ex.messages[0].content, out.messages[0].content
         for old, new in zip(ex.target_calls, out.target_calls, strict=True):
-            for key, value in new.arguments.items():
-                if value != old.arguments[key]:
-                    shown = f"{value:,}" if isinstance(value, int) else str(value)
-                    assert shown in msg or str(value) in msg, (key, value, msg)
+            old_leaves, new_leaves = leaves(old.arguments), leaves(new.arguments)
+            assert old_leaves.keys() == new_leaves.keys()
+            for path, old_value in old_leaves.items():
+                # Anything the request mentioned, at any depth, is still mentioned.
+                if mentioned(before, old_value):
+                    assert mentioned(after, new_leaves[path]), (path, new_leaves[path], after)
     elif kind == "refusal":
         assert out.target_calls == []
         blocked = request_words(ex) | forms(w for t in ex.tools for w in content_words(t.name))

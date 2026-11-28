@@ -77,9 +77,11 @@ def test_main_writes_both_sets_and_report(monkeypatch: pytest.MonkeyPatch, tmp_p
     text = (ROOT / "configs" / "augment.yaml").read_text()
     text = text.replace("train_path: data/processed/train.jsonl", f"train_path: {train_path}")
     text = text.replace("out_dir: data/augmented", f"out_dir: {tmp_path / 'out'}")
-    text = text.replace(
-        "data_config: configs/data.yaml", f"data_config: {ROOT / 'configs/data.yaml'}"
-    )
+    data_text = (ROOT / "configs" / "data.yaml").read_text()
+    data_text = data_text.replace("processed_dir: data/processed", f"processed_dir: {tmp_path}")
+    (tmp_path / "data.yaml").write_text(data_text)
+    (tmp_path / "split_assignment.json").write_text('{"get_secret_tool": "test"}')
+    text = text.replace("data_config: configs/data.yaml", f"data_config: {tmp_path / 'data.yaml'}")
     cfg_path = tmp_path / "augment.yaml"
     cfg_path.write_text(text)
     monkeypatch.setattr(build, "load_token_counter", lambda cfg, d: words)
@@ -101,3 +103,16 @@ def test_main_refuses_non_train_input(monkeypatch: pytest.MonkeyPatch, tmp_path:
     cfg_path.write_text(text)
     with pytest.raises(ValueError, match="train split only"):
         build.main(["--config", str(cfg_path)])
+
+
+def test_heldout_tools_are_loaded_and_rejected(tmp_path: Path) -> None:
+    from toolsense.augment.build import HeldoutToolError, assert_no_heldout_tools, heldout_tool_keys
+
+    path = tmp_path / "split_assignment.json"
+    path.write_text('{"getorder": "train", "calculatetip": "dev", "getweather": "test"}')
+    heldout = heldout_tool_keys(path)
+    assert heldout == {"calculatetip", "getweather"}
+    leaky = corpus(1)[0].model_copy(update={"tools": [Tool(name="calculateTip")]})
+    with pytest.raises(HeldoutToolError):
+        assert_no_heldout_tools([leaky], heldout)
+    assert_no_heldout_tools(corpus(5), heldout)

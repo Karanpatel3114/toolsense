@@ -1,10 +1,12 @@
 """Helpers shared by all augmentations: seeded randomness and the invariant check."""
 
 import random
-import re
 
 from toolsense.data.filter import content_problem
 from toolsense.schema import Example
+from toolsense.text import split_words
+
+__all__ = ["InvariantError", "check_invariants", "join_words", "rng_for", "split_words"]
 
 
 class InvariantError(ValueError):
@@ -22,12 +24,6 @@ def check_invariants(ex: Example) -> Example:
     if problem is not None:
         raise InvariantError(f"{ex.id}: {problem}")
     return ex
-
-
-def split_words(name: str) -> list[str]:
-    """Split snake_case, camelCase, kebab-case or PascalCase into lowercase words."""
-    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", name)
-    return [w.lower() for w in re.split(r"[\s_\-.]+", spaced) if w]
 
 
 def join_words(words: list[str], style: str) -> str:

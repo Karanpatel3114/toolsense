@@ -7,6 +7,10 @@ schema_perturbation:
   rename_function_prob: 0.8
   rename_param_prob: 0.4
   reword_description_prob: 0.5
+  # When renaming: chance of swapping a word for a synonym (get -> fetch), otherwise the
+  # chance of adding a suffix to a function name (get_order -> get_order_api).
+  synonym_prob: 0.7
+  suffix_prob: 0.3
 distractors:
   # Look-alike tools from the train split added to examples that make a call.
   min_added: 1

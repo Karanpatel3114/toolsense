@@ -12,6 +12,8 @@ class SchemaPerturbationConfig(StrictModel):
     rename_function_prob: float = Field(ge=0, le=1)
     rename_param_prob: float = Field(ge=0, le=1)
     reword_description_prob: float = Field(ge=0, le=1)
+    synonym_prob: float = Field(ge=0, le=1)
+    suffix_prob: float = Field(ge=0, le=1)
 
 
 class DistractorConfig(StrictModel):

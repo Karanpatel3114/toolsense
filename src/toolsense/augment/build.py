@@ -26,6 +26,7 @@ from toolsense.config import load_config
 from toolsense.data.build import load_token_counter, read_jsonl, write_jsonl
 from toolsense.data.config import DataConfig
 from toolsense.data.filter import TokenCounter, example_text
+from toolsense.data.split import tool_key
 from toolsense.schema import Example
 
 logger = logging.getLogger(__name__)
@@ -73,17 +74,35 @@ class AugmentReport:
         return "\n".join(lines) + "\n"
 
 
+def heldout_tool_keys(assignment_path: Path) -> frozenset[str]:
+    """Normalized names of every dev and test tool, from the saved split assignment."""
+    assignment: dict[str, str] = json.loads(assignment_path.read_text())
+    return frozenset(name for name, split in assignment.items() if split != "train")
+
+
+class HeldoutToolError(ValueError):
+    """An augmented example contains a dev or test tool."""
+
+
+def assert_no_heldout_tools(examples: Sequence[Example], heldout: frozenset[str]) -> None:
+    for ex in examples:
+        leaked = {t.name for t in ex.tools if tool_key(t.name) in heldout}
+        if leaked:
+            raise HeldoutToolError(f"{ex.id} uses held-out tools {sorted(leaked)}")
+
+
 def generate(
     train: Sequence[Example],
     cfg: AugmentConfig,
     count_tokens: TokenCounter,
     max_tokens: int,
     report: AugmentReport,
+    heldout: frozenset[str] = frozenset(),
 ) -> dict[AugmentationName, list[Example]]:
     """Run every augmentation over the train split and keep outputs within the token limit."""
     pool = DistractorPool(train)
     makers: dict[AugmentationName, Callable[[Example], Example | None]] = {
-        "schema": lambda e: perturb_schema(e, cfg.schema_perturbation, cfg.seed),
+        "schema": lambda e: perturb_schema(e, cfg.schema_perturbation, cfg.seed, heldout),
         "distractor": lambda e: add_distractors(e, pool, cfg.distractors, cfg.seed),
         "values": lambda e: swap_values(e, cfg.value_swap, cfg.seed),
         "refusal": lambda e: make_refusal(e, pool, cfg.refusals, cfg.seed),
@@ -147,8 +166,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     count_tokens = load_token_counter(data_cfg.tokenizer, data_cfg.raw_dir.parent / "tokenizer")
     train = read_jsonl(cfg.train_path)
     report = AugmentReport(seed=cfg.seed, train_size=len(train), config=cfg.model_dump(mode="json"))
-    generated = generate(train, cfg, count_tokens, data_cfg.filter.max_tokens, report)
+    heldout = heldout_tool_keys(data_cfg.processed_dir / "split_assignment.json")
+    generated = generate(train, cfg, count_tokens, data_cfg.filter.max_tokens, report, heldout)
     plain, augmented = mix(train, generated, cfg, report)
+    assert_no_heldout_tools(augmented, heldout)
 
     cfg.out_dir.mkdir(parents=True, exist_ok=True)
     write_jsonl(cfg.out_dir / "train_plain.jsonl", plain)
