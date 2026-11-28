@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from toolsense.config import StrictModel, load_config
+from toolsense.config import read_yaml
 from toolsense.metrics import (
     BootstrapConfig,
     ExampleScore,
@@ -18,10 +18,6 @@ CFG = BootstrapConfig(resamples=300, confidence=0.95, seed=1)
 TOOLS = [Tool(name="get_order"), Tool(name="get_time")]
 
 
-class _Eval(StrictModel):
-    bootstrap: BootstrapConfig
-
-
 def gold(i: int, calls: list[ToolCall]) -> Example:
     return Example(
         id=f"g{i}", tools=TOOLS, messages=[Message(role="user", content="q")], target_calls=calls
@@ -32,7 +28,8 @@ ORDER = [ToolCall(name="get_order", arguments={"id": 5, "tags": ["a"]})]
 
 
 def test_eval_config_loads() -> None:
-    assert load_config(ROOT / "configs" / "eval.yaml", _Eval).bootstrap.confidence == 0.95
+    section = read_yaml(ROOT / "configs" / "eval.yaml")["bootstrap"]
+    assert BootstrapConfig.model_validate(section).confidence == 0.95
 
 
 def test_calls_match_ignores_order_and_int_float() -> None:
