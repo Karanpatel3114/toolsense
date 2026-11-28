@@ -57,6 +57,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 ## D-014: Free services and permissive licenses only
 - **Decision:** see .claude/rules/costs-and-licenses.md. No payment methods, no upgrades, no paid APIs, no closed-model outputs.
 
+## D-015: Develop on Python 3.12, but let the package install on 3.11 and newer
+- **Context:** the Mac uses Python 3.12 through uv, but Kaggle's notebook image may run a different Python version, and the package must install there from GitHub.
+- **Decision:** `requires-python = ">=3.11"`, ruff and mypy target 3.11, and no 3.12-only syntax. Runtime dependency minimums are kept loose (for example `pydantic>=2.7`) so installing toolsense on Kaggle doesn't force upgrades of its preinstalled libraries. `uv.lock` still pins exact versions for the Mac and CI.
+- **Alternatives:** require exactly 3.12 (simpler, but installs could fail on Kaggle); support 3.10 too (no need, extra friction).
+- **Consequences:** one package runs in both places. Exact Kaggle library versions are pinned separately in `configs/pins.yaml` after M4.
+
 ---
 
 ## Run log
