@@ -103,6 +103,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** keep everything (inflated refusal scores, and the model learns "pizza means refuse" instead of reading the tools); exact one-copy dedup in train too (9,319 examples, losing useful tool-list variety); a cap of 10 in train (20,551 examples, still dominated by a few prompts).
 - **Consequences:** train is 16,891 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
 
+## D-026: Normalize tool names across naming styles, and keep dev and test prompts apart
+- **Context:** the M1 code review found that the tool key only lowercased names, so `calculate_tip` (train) and `calculatetip` (test) counted as different tools: 48 groups of style variants spanned splits, breaking the no-shared-tools rule. It also found 21 prompts in both dev and test.
+- **Decision:** the tool key splits names into words from any style (snake, camel, kebab, dotted, spaced), lowercases them, folds simple plurals and joins them (`toolsense.text.name_key`). Dev drops any prompt that is in test. A second, independently written normalization in the tests checks the real splits. The splits were rebuilt before any model saw the test set.
+- **Alternatives:** keep the old key (leaks tools); fuzzy matching on edit distance (merges genuinely different tools like `get_order` and `get_orders_report`).
+- **Consequences:** train 16,761, dev 779, test 794 examples; train now covers 370 distinct tools. All later numbers use these splits.
+
 ---
 
 ## Run log
