@@ -11,6 +11,8 @@ import argparse
 import json
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "notebooks" / "kaggle"
 REPO = "https://github.com/Karanpatel3114/toolsense.git"
@@ -296,22 +298,10 @@ print("SMOKE TEST PASSED")
     )
 
 
-# Library versions proven by the preflight run on a Kaggle T4 (2026-11-28, docs/gpu-ledger.md).
-# torch and xformers come with the Kaggle image and Unsloth; they are checked, not reinstalled.
-PROVEN_LIBS = [
-    "unsloth==2026.11.12",
-    "unsloth_zoo==2026.11.12",
-    "transformers==5.17.0",
-    "trl==1.15.0",
-    "peft==0.21.2",
-    "bitsandbytes==0.50.2",
-    "accelerate==1.15.0",
-    "datasets==4.8.5",
-]
-
-# Versions that come with the Kaggle image (2026-11-18 environment) and Unsloth's install,
-# checked after installing but not reinstalled.
-IMAGE_LIBS = {"torch": "2.11.0+cu130", "xformers": "0.0.36", "huggingface_hub": "1.33.0"}
+# Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
+PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
+PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
+IMAGE_LIBS: dict[str, str] = dict(PINS["image"])
 
 BUILDERS = {
     "01_preflight": lambda commit: preflight_notebook(commit),

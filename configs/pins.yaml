@@ -1,0 +1,19 @@
+# Library versions proven on a Kaggle T4 by the smoke run (M4.3, 2026-11-28, docs/gpu-ledger.md).
+# Every notebook installs `install` exactly and checks `image` (shipped with the Kaggle
+# 2026-11-18 environment and Unsloth) without reinstalling. Change only after a new smoke run.
+kaggle_environment: "2026-11-18"
+python: "3.13.16"
+cuda: "13.0"
+install:
+  unsloth: "2026.11.12"
+  unsloth_zoo: "2026.11.12"
+  transformers: "5.17.0"
+  trl: "1.15.0"
+  peft: "0.21.2"
+  bitsandbytes: "0.50.2"
+  accelerate: "1.15.0"
+  datasets: "4.8.5"
+image:
+  torch: "2.11.0+cu130"
+  xformers: "0.0.36"
+  huggingface_hub: "1.33.0"

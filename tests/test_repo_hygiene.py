@@ -17,3 +17,15 @@ def test_env_example_has_only_dummy_values() -> None:
     for ln in lines:
         value = ln.split("=", 1)[1]
         assert "dummy" in value or value in ALLOWED_NON_DUMMY, ln
+
+
+def test_pins_are_exact_versions() -> None:
+    import yaml
+
+    pins = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
+    assert {"install", "image"} <= set(pins)
+    for section in ("install", "image"):
+        for name, version in pins[section].items():
+            assert isinstance(version, str) and version[0].isdigit(), (name, version)
+            assert not any(c in version for c in "<>=~^*"), (name, version)
+    assert {"unsloth", "transformers", "trl", "peft", "bitsandbytes"} <= set(pins["install"])
