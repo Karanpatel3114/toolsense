@@ -46,11 +46,11 @@ models:
 data:
   dev:
     repo: toolsense-data  # the owner's private Hub dataset (M1.6)
-    revision: c0871f1d7a5d1d0668d5b77b9a213b639b64e49c  # private dataset, published 2026-11-28 (M1.6)
+    revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3  # private dataset, republished 2026-11-28 with the D-033 label fix
     filename: dev.jsonl
   test:
     repo: toolsense-data
-    revision: c0871f1d7a5d1d0668d5b77b9a213b639b64e49c
+    revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3
     filename: test.jsonl
 # Private Hub dataset where notebooks upload their outputs (run.json, predictions), so the Mac
 # can download and score runs started with Run All in the Kaggle editor.

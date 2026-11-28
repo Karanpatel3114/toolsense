@@ -34,7 +34,7 @@ Drop examples with:
 - conversations with no tools (plain chat, nothing to learn about tool calling)
 - tool lists with duplicate names or invalid JSON schemas
 
-`filter_report.md` (saved with the processed data) records the counts per reason. Result of the first build (2026-11-28): 112,960 raw records, **50,483 kept** (24,300 with a call, 26,183 with `[]`). Dropped: 34,598 with no tools, 27,038 exact duplicates (many conversations open with the same first message), 367 schema violations, 350 duplicate tool names, 93 unparseable tool definitions, 30 invalid tool schemas, 1 with a non-finite number (Infinity, which strict JSON cannot store), 0 over 1,024 tokens (the longest kept example is 551 tokens).
+`filter_report.md` (saved with the processed data) records the counts per reason. Result of the build after the label fix (D-033, 2026-11-28): 112,960 raw records, **49,994 kept** (29,408 with a call, 20,586 with `[]`). Dropped: 34,598 with no tools, 27,481 exact duplicates (many conversations open with the same first message), 409 schema violations, 4 unparseable calls, 350 duplicate tool names, 93 unparseable tool definitions, 30 invalid tool schemas, 1 with a non-finite number (Infinity, which strict JSON cannot store), 0 over 1,024 tokens (the longest kept example is 551 tokens).
 
 ## Grouped splits (M1.4, D-020)
 - Each **tool name** belongs to exactly one split. Names are normalized across naming styles (`calculate_tip`, `calculateTip` and `calculatetip` are one tool; simple plurals are folded; D-026). Grouping by whole tool sets would still leak: {A} and {A, B} are different sets that share tool A.
@@ -45,15 +45,15 @@ Drop examples with:
 
 - **Repeated prompts are limited (D-021).** Glaive repeats generic requests thousands of times ("Can you please book a flight for me from New York to London?" appears 1,987 times in train). Train keeps at most 5 copies of a prompt, each with different tools. Dev and test keep one example per prompt and drop any prompt that also appears in train (and dev drops prompts that are in test), so held-out scores measure unseen requests as well as unseen tools.
 
-First build (2026-11-28, seed 20261128):
+Build after the label fix (D-033, 2026-11-28, seed 20261128):
 
 | Split | Examples | With a call | With `[]` | Tool names |
 |---|---|---|---|---|
-| train | 16,761 | 9,364 | 7,397 | 370 |
-| dev | 779 | 418 | 361 | 315 |
-| test | 794 | 428 | 366 | 301 |
+| train | 16,723 | 12,856 | 3,867 | 371 |
+| dev | 777 | 574 | 203 | 313 |
+| test | 791 | 565 | 226 | 302 |
 
-Dropped: 1,677 examples whose tools span two splits, then repeated prompts (train 28,724, dev 869, test 879; dev also drops any prompt that is in test). With about 780 held-out examples, 95% confidence intervals are about plus or minus 3.5 points; BFCL is the second, independent benchmark.
+Dropped: 1,677 examples whose tools span two splits, then repeated prompts (train 28,322, dev 846, test 858; dev also drops any prompt that is in test). With about 780 held-out examples, 95% confidence intervals are about plus or minus 3.5 points; BFCL is the second, independent benchmark.
 
 ## Augmentation (M2, train split only)
 | Augmentation | Purpose | Invariant checked |
@@ -65,7 +65,7 @@ Dropped: 1,677 examples whose tools span two splits, then repeated prompts (trai
 
 **The ablation:** plain and augmented training sets have the **same number of examples**. The augmented set mixes in augmented examples at the configured ratio.
 
-Build after the review fixes (2026-11-28, seed 20261129, `uv run python -m toolsense.augment`): both sets have 16,761 examples. The augmented set is half original train examples (8,381) and half augmented: schema 3,352, distractor 2,095, values 1,257, refusal 1,676, sampled from 16,761 / 9,278 / 4,421 / 9,364 generated (none over the token limit). Calls vs `[]`: plain 9,364 / 7,397, augmented 9,884 / 6,877. No augmented tool name matches a dev or test tool. Details in D-022 to D-024 and D-027.
+Build after the label fix (D-033, 2026-11-28, seed 20261129, `uv run python -m toolsense.augment`): both sets have 16,723 examples. The augmented set is half original train examples (8,361) and half augmented: schema 3,346, distractor 2,090, values 1,254, refusal 1,672, sampled from 16,723 / 12,726 / 6,334 / 12,856 generated (none over the token limit). Calls vs `[]`: plain 12,856 / 3,867, augmented 12,297 / 4,426. No augmented tool name matches a dev or test tool. Details in D-022 to D-024 and D-027.
 
 ## Golden set (M3.7)
 50 fixed dev examples (seeded, `uv run python -m toolsense.golden`), stored in `ci/golden.jsonl` for the CI evaluation gate: 30 single calls, 5 calls whose tool list also holds another tool (all such examples in dev), and 15 refusals. Glaive has no multi-call examples, and dev is never augmented, so the golden set has no multi-call or synthetic distractor examples.
@@ -79,4 +79,4 @@ Build after the review fixes (2026-11-28, seed 20261129, `uv run python -m tools
 ## Storage
 Processed and augmented data lives in a **private** Hugging Face dataset repo, loaded by revision in notebooks, with a dataset card (`docs/dataset-card-template.md`). Nothing large goes in git.
 
-Published 2026-11-28 with `uv run python -m toolsense.data.publish` to the owner's private dataset `toolsense-data`, revision `c0871f1d7a5d1d0668d5b77b9a213b639b64e49c`: the train, dev and test splits, both ablation training sets, the filter, split and augmentation reports, the tool-to-split assignment and the dataset card. The publish command checks that the repo is private before uploading.
+Published 2026-11-28 with `uv run python -m toolsense.data.publish` to the owner's private dataset `toolsense-data`, revision `d80dd40dc1208cdf92f2988d868cce1fc6f11ab3` (republished after the D-033 label fix; the first upload was `c0871f1d`): the train, dev and test splits, both ablation training sets, the filter, split and augmentation reports, the tool-to-split assignment and the dataset card. The publish command checks that the repo is private before uploading.
