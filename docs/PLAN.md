@@ -47,7 +47,7 @@ Done when: Glaive v2 is converted, filtered and split by tool name (D-020), with
 - [x] M1.3 `feat(data): filter invalid, duplicate and over-length examples with a report`
 - [x] M1.4 `feat(data): split train, dev and test grouped by tool name`
 - [x] M1.5 `test(data): add conversion, filtering and split-leakage tests`
-- [ ] M1.6 `chore(data): publish processed splits to a private Hub dataset with a draft dataset card`
+- [x] M1.6 `chore(data): publish processed splits to a private Hub dataset with a draft dataset card`
 
 ## M2: Augmentation (branch `m2-augment`)
 Done when: four augmentations pass their invariant tests, and plain and augmented training sets of equal size exist.
