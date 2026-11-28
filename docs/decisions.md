@@ -120,6 +120,11 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Decision:** take a train request that originally made a call, remove its tools, and add 1 to 3 train tools whose name words (verbs ignored, plural forms matched) appear neither in the request nor in the original tool's name, and whose description overlaps with the original's by less than 30%. Target `[]`.
 - **Alternatives:** keep only Glaive's refusals (repetitive, see D-021); hand-written unanswerable requests (small and artificial); an open model on Kaggle judging relevance (GPU cost, and still not guaranteed).
 - **Consequences:** diverse refusals built from realistic requests, with a word-level invariant tested by a property test. A tool could still be semantically related through a synonym the word check misses; the risk is low because candidates must also be unrelated to the original tool.
+## D-026: Normalize tool names across naming styles, and keep dev and test prompts apart
+- **Context:** the M1 code review found that the tool key only lowercased names, so `calculate_tip` (train) and `calculatetip` (test) counted as different tools: 48 groups of style variants spanned splits, breaking the no-shared-tools rule. It also found 21 prompts in both dev and test.
+- **Decision:** the tool key splits names into words from any style (snake, camel, kebab, dotted, spaced), lowercases them, folds simple plurals and joins them (`toolsense.text.name_key`). Dev drops any prompt that is in test. A second, independently written normalization in the tests checks the real splits. The splits were rebuilt before any model saw the test set.
+- **Alternatives:** keep the old key (leaks tools); fuzzy matching on edit distance (merges genuinely different tools like `get_order` and `get_orders_report`).
+- **Consequences:** train 16,761, dev 779, test 794 examples; train now covers 370 distinct tools. All later numbers use these splits.
 
 ---
 

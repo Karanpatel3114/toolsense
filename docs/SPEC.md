@@ -14,7 +14,7 @@ Teams building agents who want a small, private, low-cost tool-calling model, an
 3. Every output is checked: valid JSON, the function exists, and the arguments match the schema.
 
 ## Training pipeline
-1. **Data:** Glaive function-calling v2 (Apache 2.0), converted, filtered and split by tool set into train, dev and test.
+1. **Data:** Glaive function-calling v2 (Apache 2.0), converted, filtered and split by tool name into train, dev and test.
 2. **Augmentation (train only, code only):** schema perturbation, distractor tools, value swapping and refusal examples.
 3. **SFT:** QLoRA (4-bit NF4) on Phi-4-mini with Unsloth on a Kaggle T4, trained twice (plain and augmented) for the ablation.
 4. **Hyperparameter study:** LoRA rank 8, 16 and 32, tracked in Weights & Biases.

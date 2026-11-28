@@ -109,7 +109,34 @@ def test_deduplicate_prompts_removes_train_prompts_from_heldout() -> None:
     report = SplitReport(seed=0)
     out = deduplicate_prompts(splits, train_max_per_prompt=3, report=report)
     assert len(out["train"]) == 3
-    assert [e.id for e in out["dev"]] == ["p11"]
+    assert [e.id for e in out["dev"]] == []  # one prompt is in train, the other in test
     assert [e.id for e in out["test"]] == ["p20"]
-    assert report.prompt_repeats_dropped == {"train": 1, "dev": 1, "test": 1}
+    assert report.prompt_repeats_dropped == {"train": 1, "dev": 2, "test": 1}
     assert report.examples["test"] == 1
+
+
+def test_style_variants_are_one_tool() -> None:
+    names = ["calculate_tip", "calculateTip", "calculatetip", "calculate tip", "Calculate-Tips"]
+    assert len({tool_key(n) for n in names}) == 1
+    assert tool_key("get_order") != tool_key("get_orders_report")
+
+
+def test_style_variants_always_share_a_split() -> None:
+    data = [ex(i, n) for i, n in enumerate(["get_order", "getOrder", "get-orders", "GetOrder"])]
+    data += [ex(10 + i, f"tool_{i}") for i in range(40)]
+    for seed in range(20):
+        assignment = assign_tools(data, 0.2, 0.2, seed, max_heldout_usage=10)
+        splits, _ = split_examples(data, assignment, seed)
+        homes = {s for s, exs in splits.items() for e in exs if e.id in {"e0", "e1", "e2", "e3"}}
+        assert len(homes) == 1
+
+
+def test_dev_drops_prompts_that_are_in_test() -> None:
+    splits: dict[Split, list[Example]] = {
+        "train": [],
+        "dev": [prompted(1, "b", "find a movie"), prompted(2, "b", "book a table")],
+        "test": [prompted(3, "c", "Find a  movie")],
+    }
+    out = deduplicate_prompts(splits, train_max_per_prompt=3, report=SplitReport(seed=0))
+    assert [e.id for e in out["test"]] == ["p3"]
+    assert [e.id for e in out["dev"]] == ["p2"]

@@ -22,14 +22,19 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from toolsense.schema import Example
+from toolsense.text import name_key
 
 Split = Literal["train", "dev", "test"]
 SPLITS: tuple[Split, ...] = ("train", "dev", "test")
 
 
 def tool_key(name: str) -> str:
-    """Normalize a function name so trivial variants count as the same tool."""
-    return name.strip().lower()
+    """Normalize a function name so style variants count as the same tool.
+
+    ``calculate_tip``, ``calculateTip`` and ``calculatetip`` are one tool (see
+    :func:`toolsense.text.name_key`), so they can never land in different splits.
+    """
+    return name_key(name)
 
 
 def example_tool_keys(ex: Example) -> set[str]:
@@ -144,16 +149,20 @@ def deduplicate_prompts(
     """Limit prompt repeats (D-021).
 
     Train keeps up to ``train_max_per_prompt`` copies of a prompt (each with different
-    tools). Dev and test keep one example per prompt and drop prompts seen in train,
-    so held-out scores measure unseen requests as well as unseen tools.
+    tools). Test keeps one example per prompt and drops prompts seen in train; dev does
+    the same and also drops prompts that are in test, so tuning on dev never sees a
+    test request. Held-out scores measure unseen requests as well as unseen tools.
     """
     train_prompts = {prompt_key(ex) for ex in splits["train"]}
     out: dict[Split, list[Example]] = {
         "train": limit_prompt_repeats(splits["train"], train_max_per_prompt)
     }
-    for split in ("dev", "test"):
-        unseen = [ex for ex in splits[split] if prompt_key(ex) not in train_prompts]
-        out[split] = limit_prompt_repeats(unseen, 1)
+    test = [ex for ex in splits["test"] if prompt_key(ex) not in train_prompts]
+    out["test"] = limit_prompt_repeats(test, 1)
+    blocked = train_prompts | {prompt_key(ex) for ex in out["test"]}
+    out["dev"] = limit_prompt_repeats(
+        [ex for ex in splits["dev"] if prompt_key(ex) not in blocked], 1
+    )
     for split in SPLITS:
         report.prompt_repeats_dropped[split] = len(splits[split]) - len(out[split])
         report.examples[split] = len(out[split])
