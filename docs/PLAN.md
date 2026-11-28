@@ -62,7 +62,7 @@ Done when: four augmentations pass their invariant tests, and plain and augmente
 ## M3: Prompting, parsing, metrics and BFCL (branch `m3-eval-harness`)
 Done when: any predictions file can be scored on our splits and BFCL with all metrics and confidence intervals, and the golden set exists.
 
-- [ ] M3.1 `feat(prompting): build prompts with the chat template and a tools system message`
+- [x] M3.1 `feat(prompting): build prompts with the chat template and a tools system message`
 - [ ] M3.2 `feat(parsing): parse model output into calls with strict JSON and schema checks`
 - [ ] M3.3 `feat(metrics): add exact match, hallucinated-name, valid-JSON and refusal metrics with confidence intervals`
 - [ ] M3.4 `feat(bfcl): load pinned BFCL single-turn categories into our format`
