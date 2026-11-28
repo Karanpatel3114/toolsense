@@ -132,6 +132,24 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** dropping value swapping (loses a useful augmentation); filtering bad outputs after the fact (hides the cause).
 - **Consequences:** every augmented output passes the invariants on the full train split (checked in a one-off run and on a sample in the tests), and an independently written check finds no held-out tool names in the augmented set.
 
+## D-025: A strict parser that tolerates only whitespace and one code fence
+- **Context:** the parser decides what counts as a valid answer for every model, so its leniency changes every number. Small models often wrap JSON in a Markdown fence, add chatter, or use their native tool-call format.
+- **Decision:** the output must be a JSON array of objects with `name` (string) and optional `arguments` (object), nothing else. Surrounding whitespace and one Markdown code fence are tolerated. Extra text, a single object, extra keys, arguments as a string, duplicate keys and NaN or Infinity are invalid. Unknown names and schema violations are reported separately (hallucinated-name rate, schema errors).
+- **Alternatives:** fully strict, no fence (penalizes a harmless habit, mostly measuring formatting); lenient extraction of the first JSON array found anywhere (hides failures and rewards chatter); per-model native-format parsers (more comparable to each model's best case, but breaks "one parser for every model").
+- **Consequences:** fair, simple and explainable. Base models that answer in their native format score as invalid, which the README states (as in D-004); constrained decoding (M8) measures how much of that gap is formatting.
+
+## D-028: Read BFCL from the pinned wheel, with a fixed 300-question dev subset
+- **Context:** BFCL's data ships inside the `bfcl-eval` package (version 2026.3.23, Apache 2.0), but installing it pulls in dozens of heavy, unrelated dependencies (OpenAI, Anthropic, vLLM, FAISS, sentence-transformers).
+- **Decision:** download the pinned wheel once, check its SHA-256, and read the five single-turn Python categories (simple_python 400, multiple 200, parallel 200, parallel_multiple 200, irrelevance 240 = 1,240 questions) straight from the zip. Parameter types are converted to JSON Schema as BFCL does for open models. A fixed, seeded subset of 60 questions per category (300) is used for all tuning; the full set runs only at M5 and M12.
+- **Alternatives:** install `bfcl-eval` (heavy, risks dependency conflicts on Kaggle); the Hugging Face dataset copy (same data, but a second source to keep in sync with the checker).
+- **Consequences:** light, reproducible loading in both places. The Java and JavaScript categories and the "live" categories are out of scope, which the README states. Every model sees BFCL questions in **our** prompt format (tools as JSON Schema, D-004), not BFCL's prompt, so scores are BFCL-checker-equivalent but not directly comparable with leaderboard numbers; the README says so. (Review note, M3: BFCL's function-calling path maps `any` to `string`; we leave the type out. Four questions are affected.)
+
+## D-029: A validated port of BFCL's AST checker, stricter on irrelevance
+- **Context:** the rules prefer BFCL's own AST checker, but importing it loads BFCL's whole model registry, which needs the OpenAI, Anthropic, Mistral and other client packages.
+- **Decision:** port the Python-language logic of `ast_checker.py` (bfcl-eval 2026.3.23, Apache 2.0, credited in the module header) into `toolsense.bfcl_checker`. `scripts/validate_bfcl_checker.py` runs BFCL's real checker (only its model registry stubbed) against the port on all 1,000 simple, multiple and parallel questions and 28,903 generated answers: **0 disagreements** (docs/notes/bfcl-checker-validation.md). On irrelevance, ToolSense requires a valid `[]`, while BFCL accepts any output without a call, including unparseable text.
+- **Alternatives:** install bfcl-eval with all its dependencies (heavy, and conflicts on Kaggle); write our own checker from scratch (scores wouldn't be comparable with the leaderboard).
+- **Consequences:** BFCL-equivalent scoring for the four AST categories, with evidence. Irrelevance scores can be lower than BFCL's official method for models that answer in prose; the README says so. Reported summaries: `bfcl_ast_mean` (the unweighted mean of simple_python, multiple, parallel and parallel_multiple, like BFCL's AST summary) and `bfcl_overall` (all five categories, irrelevance included), each with a stratified bootstrap interval.
+
 ---
 
 ## Run log
