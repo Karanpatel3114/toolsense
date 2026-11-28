@@ -1,0 +1,6 @@
+# Evaluation config (M3). Loaded into toolsense.evaluate.EvalConfig.
+bootstrap:
+  # 95% percentile bootstrap over examples for every headline number.
+  resamples: 1000
+  confidence: 0.95
+  seed: 20261130
