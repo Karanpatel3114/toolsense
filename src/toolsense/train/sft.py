@@ -11,6 +11,7 @@ if one exists. The adapter is pushed to a private Hub repo. Heavy libraries are 
 inside the functions so the package stays importable on the Mac.
 """
 
+import json
 import logging
 import os
 import time
@@ -20,7 +21,7 @@ from typing import Any
 from toolsense.config import load_config
 from toolsense.data.build import read_jsonl
 from toolsense.hub import fetch, owner_repo
-from toolsense.train.config import TrainConfig
+from toolsense.train.config import TrainConfig, adapter_repo_name
 from toolsense.train.data import sft_texts, smoke_subset
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,12 @@ def latest_checkpoint(output_dir: Path) -> Path | None:
     return checkpoints[-1] if checkpoints else None
 
 
+def checkpoint_step(checkpoint: Path) -> int:
+    """The training step a checkpoint was saved at (from the Trainer's state file)."""
+    state = json.loads((checkpoint / "trainer_state.json").read_text())
+    return int(state["global_step"])
+
+
 def checkpoint_to_resume(output_dir: Path, repo: str | None) -> Path | None:
     """The newest local checkpoint, else the last one pushed to the Hub by a stopped session."""
     local = latest_checkpoint(output_dir)
@@ -94,7 +101,9 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         max_steps = cfg.smoke.max_steps
     model, tokenizer = load_model(cfg)
     dataset = Dataset.from_list(sft_texts(examples, tokenizer))
-    repo = None if smoke else owner_repo(cfg.adapter_repo)
+    repo = None if smoke else owner_repo(adapter_repo_name(cfg))
+    # Smoke runs get their own folder and never resume, so they can't mix with full runs.
+    output_dir = cfg.output_dir / ("smoke" if smoke else cfg.run_name)
     use_wandb = bool(os.environ.get("WANDB_API_KEY")) and not smoke
     if use_wandb:
         os.environ.setdefault("WANDB_PROJECT", cfg.wandb_project)
@@ -103,7 +112,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         processing_class=tokenizer,
         train_dataset=dataset,
         args=SFTConfig(
-            output_dir=str(cfg.output_dir),
+            output_dir=str(output_dir),
             dataset_text_field="text",
             max_length=cfg.base_model.max_seq_length,
             packing=False,
@@ -135,10 +144,10 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         instruction_part=cfg.chat_markers.instruction_part,
         response_part=cfg.chat_markers.response_part,
     )
-    resume = checkpoint_to_resume(cfg.output_dir, repo)
+    resume = None if smoke else checkpoint_to_resume(output_dir, repo)
     start = time.time()
     stats = trainer.train(resume_from_checkpoint=str(resume) if resume else None)
-    adapter_dir = cfg.output_dir / "adapter"
+    adapter_dir = output_dir / "adapter"
     model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
     if repo is not None:
@@ -150,6 +159,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         "examples": len(examples),
         "steps": max_steps,
         "resumed_from": str(resume) if resume else None,
+        "resumed_from_step": checkpoint_step(resume) if resume else None,
         "train_loss": stats.training_loss,
         "minutes": round((time.time() - start) / 60, 1),
         "adapter_dir": str(adapter_dir),
