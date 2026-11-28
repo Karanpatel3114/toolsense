@@ -68,7 +68,7 @@ Done when: any predictions file can be scored on our splits and BFCL with all me
 - [x] M3.4 `feat(bfcl): load pinned BFCL single-turn categories into our format`
 - [x] M3.5 `feat(bfcl): score predictions with BFCL's AST checker or a validated equivalent`
 - [x] M3.6 `feat(evaluate): add an entry point that scores any predictions folder`
-- [ ] M3.7 `feat(ci): create the 50-example golden set from dev`
+- [x] M3.7 `feat(ci): create the 50-example golden set from dev`
 - [ ] M3.8 `test(metrics): add property tests for parsing and metrics`
 
 ## M4: Kaggle foundation (branch `m4-kaggle`)

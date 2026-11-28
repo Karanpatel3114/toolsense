@@ -18,3 +18,10 @@ bfcl:
 # Processed splits (built on the Mac by toolsense.data.build) and where results are written.
 splits_dir: data/processed
 results_dir: eval/results
+golden:
+  # The CI gate's fixed 50 examples, drawn from dev only (never test) with this seed.
+  seed: 20261131
+  single_call: 30
+  call_with_distractor: 5  # dev has only 5 natural two-tool calls; dev is never augmented
+  refusal: 15
+  output: ci/golden.jsonl

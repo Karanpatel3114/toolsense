@@ -68,7 +68,7 @@ Dropped: 1,677 examples whose tools span two splits, then repeated prompts (trai
 Build after the review fixes (2026-11-28, seed 20261129, `uv run python -m toolsense.augment`): both sets have 16,761 examples. The augmented set is half original train examples (8,381) and half augmented: schema 3,352, distractor 2,095, values 1,257, refusal 1,676, sampled from 16,761 / 9,278 / 4,421 / 9,364 generated (none over the token limit). Calls vs `[]`: plain 9,364 / 7,397, augmented 9,884 / 6,877. No augmented tool name matches a dev or test tool. Details in D-022 to D-024 and D-027.
 
 ## Golden set (M3.7)
-50 fixed dev examples covering single calls, multiple calls, refusals and distractors, stored in `ci/golden.jsonl` for the CI evaluation gate.
+50 fixed dev examples (seeded, `uv run python -m toolsense.golden`), stored in `ci/golden.jsonl` for the CI evaluation gate: 30 single calls, 5 calls whose tool list also holds another tool (all such examples in dev), and 15 refusals. Glaive has no multi-call examples, and dev is never augmented, so the golden set has no multi-call or synthetic distractor examples.
 
 ## DPO pairs (M10)
 - **Prompts:** train split only.

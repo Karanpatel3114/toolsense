@@ -29,6 +29,7 @@ from toolsense.bfcl import BfclConfig, BfclItem, load_bfcl
 from toolsense.bfcl_checker import BfclResult, check_bfcl
 from toolsense.config import StrictModel, load_config
 from toolsense.data.build import read_jsonl
+from toolsense.golden import GoldenConfig
 from toolsense.metrics import (
     BootstrapConfig,
     ExampleScore,
@@ -50,6 +51,7 @@ class EvalConfig(StrictModel):
     bfcl: BfclConfig
     splits_dir: Path
     results_dir: Path
+    golden: GoldenConfig
 
 
 class RunInfo(BaseModel):
