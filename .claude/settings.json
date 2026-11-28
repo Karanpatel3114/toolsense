@@ -32,7 +32,8 @@
       "Bash(git rebase:*)",
       "Read(~/.kaggle/access_token)",
       "Read(~/.cache/huggingface/token)",
-      "Read(~/.cache/huggingface/stored_tokens)"
+      "Read(~/.cache/huggingface/stored_tokens)",
+      "Read(~/.kaggle/credentials.json)"
     ]
   }
 }
