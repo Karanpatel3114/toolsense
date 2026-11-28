@@ -32,6 +32,7 @@ class SplitConfig(StrictModel):
     dev_fraction: float = Field(gt=0, lt=0.5)
     test_fraction: float = Field(gt=0, lt=0.5)
     max_heldout_usage: int = Field(gt=0)
+    train_max_per_prompt: int = Field(gt=0)
 
 
 class DataConfig(StrictModel):

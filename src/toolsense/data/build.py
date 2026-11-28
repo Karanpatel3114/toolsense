@@ -17,7 +17,14 @@ from toolsense.config import load_config
 from toolsense.data.config import DataConfig, TokenizerConfig
 from toolsense.data.filter import FilterReport, TokenCounter, filter_records
 from toolsense.data.load import load_raw
-from toolsense.data.split import SPLITS, Split, SplitReport, assign_tools, split_examples
+from toolsense.data.split import (
+    SPLITS,
+    Split,
+    SplitReport,
+    assign_tools,
+    deduplicate_prompts,
+    split_examples,
+)
 from toolsense.schema import Example
 
 logger = logging.getLogger(__name__)
@@ -88,6 +95,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         examples, s.dev_fraction, s.test_fraction, s.seed, s.max_heldout_usage
     )
     splits, split_report = split_examples(examples, assignment, s.seed)
+    splits = deduplicate_prompts(splits, s.train_max_per_prompt, split_report)
     write_split_outputs(cfg.processed_dir, splits, assignment, split_report)
     logger.info("split sizes: %s", {k: len(v) for k, v in splits.items()})
 

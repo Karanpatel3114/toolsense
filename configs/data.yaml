@@ -25,3 +25,6 @@ split:
   # Tools used by more examples than this always go to train, so dev and test hold many
   # distinct tools (about 345 and 313) instead of a few popular ones (D-020).
   max_heldout_usage: 100
+  # Glaive repeats generic requests thousands of times (D-021). Train keeps at most this many
+  # copies of a prompt; dev and test keep one copy and drop prompts that appear in train.
+  train_max_per_prompt: 5

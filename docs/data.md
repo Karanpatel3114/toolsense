@@ -43,15 +43,17 @@ Drop examples with:
 - The seed, the tool-to-split assignment (`split_assignment.json`) and `split_report.md` are saved with the data.
 - Result: **no function name appears in more than one split**, tested in `tests/test_data_split.py`.
 
+- **Repeated prompts are limited (D-021).** Glaive repeats generic requests thousands of times ("Can you please book a flight for me from New York to London?" appears 1,987 times in train). Train keeps at most 5 copies of a prompt, each with different tools. Dev and test keep one example per prompt and drop any prompt that also appears in train, so held-out scores measure unseen requests as well as unseen tools.
+
 First build (2026-11-28, seed 20261128):
 
 | Split | Examples | With a call | With `[]` | Tool names |
 |---|---|---|---|---|
-| train | 45,486 | 22,033 | 23,453 | 413 |
-| dev | 1,664 | 632 | 1,032 | 345 |
-| test | 1,644 | 546 | 1,098 | 313 |
+| train | 16,892 | 9,528 | 7,364 | 413 |
+| dev | 744 | 392 | 352 | 345 |
+| test | 733 | 353 | 380 | 313 |
 
-1,690 examples were dropped because their tools span two splits. Dev and test have a higher share of `[]` than train because rare tools come with more refusals; metrics are reported separately for calls and refusals.
+Dropped: 1,690 examples whose tools span two splits, then repeated prompts (train 28,594, dev 920, test 911). With about 740 held-out examples, 95% confidence intervals are about plus or minus 3.6 points; BFCL is the second, independent benchmark.
 
 ## Augmentation (M2, train split only)
 | Augmentation | Purpose | Invariant checked |

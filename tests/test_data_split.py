@@ -1,4 +1,13 @@
-from toolsense.data.split import assign_tools, example_tool_keys, split_examples, tool_key
+from toolsense.data.split import (
+    Split,
+    SplitReport,
+    assign_tools,
+    deduplicate_prompts,
+    example_tool_keys,
+    limit_prompt_repeats,
+    split_examples,
+    tool_key,
+)
 from toolsense.schema import Example, Message, Tool, ToolCall
 
 
@@ -74,3 +83,33 @@ def test_report_markdown_lists_all_splits() -> None:
     md = report.to_markdown()
     assert "| train |" in md and "| dev |" in md and "| test |" in md
     assert report.to_dict()["seed"] == 5
+
+
+def prompted(i: int, tool: str, prompt: str) -> Example:
+    return Example(
+        id=f"p{i}",
+        tools=[Tool(name=tool)],
+        messages=[Message(role="user", content=prompt)],
+        target_calls=[],
+    )
+
+
+def test_limit_prompt_repeats_keeps_first_copies() -> None:
+    data = [prompted(i, f"t{i}", "Order a pizza") for i in range(5)]
+    data.append(prompted(9, "t9", "  order A PIZZA "))
+    assert [e.id for e in limit_prompt_repeats(data, 2)] == ["p0", "p1"]
+
+
+def test_deduplicate_prompts_removes_train_prompts_from_heldout() -> None:
+    splits: dict[Split, list[Example]] = {
+        "train": [prompted(i, "a", "order a pizza") for i in range(4)],
+        "dev": [prompted(10, "b", "Order a pizza"), prompted(11, "b", "find a movie")],
+        "test": [prompted(20, "c", "find a movie"), prompted(21, "c", "find a movie")],
+    }
+    report = SplitReport(seed=0)
+    out = deduplicate_prompts(splits, train_max_per_prompt=3, report=report)
+    assert len(out["train"]) == 3
+    assert [e.id for e in out["dev"]] == ["p11"]
+    assert [e.id for e in out["test"]] == ["p20"]
+    assert report.prompt_repeats_dropped == {"train": 1, "dev": 1, "test": 1}
+    assert report.examples["test"] == 1

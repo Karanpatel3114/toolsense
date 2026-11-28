@@ -12,6 +12,7 @@ tool *name* is assigned to exactly one split:
    train, so a few popular tools can't fill dev or test on their own.
 3. An example goes to the split that owns all of its tools. Examples whose tools
    belong to different splits are dropped and counted as ``cross_split``.
+4. Repeated prompts are limited (D-021, :func:`deduplicate_prompts`).
 """
 
 import random
@@ -71,6 +72,7 @@ class SplitReport:
     with_calls: Counter[str] = field(default_factory=Counter)
     tools: Counter[str] = field(default_factory=Counter)
     cross_split: int = 0
+    prompt_repeats_dropped: Counter[str] = field(default_factory=Counter)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -79,6 +81,7 @@ class SplitReport:
             "with_calls": {s: self.with_calls[s] for s in SPLITS},
             "tools": {s: self.tools[s] for s in SPLITS},
             "dropped_cross_split": self.cross_split,
+            "dropped_prompt_repeats": {s: self.prompt_repeats_dropped[s] for s in SPLITS},
         }
 
     def to_markdown(self) -> str:
@@ -94,6 +97,8 @@ class SplitReport:
             n, c = self.examples[s], self.with_calls[s]
             lines.append(f"| {s} | {n} | {c} | {n - c} | {self.tools[s]} |")
         lines += ["", f"Dropped because their tools span two splits: {self.cross_split}"]
+        repeats = ", ".join(f"{s} {self.prompt_repeats_dropped[s]}" for s in SPLITS)
+        lines += [f"Dropped as repeated prompts (D-021): {repeats}"]
         return "\n".join(lines) + "\n"
 
 
@@ -114,3 +119,43 @@ def split_examples(
         report.with_calls[split] += bool(ex.target_calls)
     report.tools.update(assignment.values())
     return out, report
+
+
+def prompt_key(ex: Example) -> str:
+    """Normalize the user request so case and spacing differences count as the same prompt."""
+    return " ".join(" ".join(m.content for m in ex.messages).lower().split())
+
+
+def limit_prompt_repeats(examples: Iterable[Example], max_per_prompt: int) -> list[Example]:
+    """Keep at most ``max_per_prompt`` examples per normalized prompt, in input order."""
+    seen: Counter[str] = Counter()
+    kept = []
+    for ex in examples:
+        key = prompt_key(ex)
+        if seen[key] < max_per_prompt:
+            seen[key] += 1
+            kept.append(ex)
+    return kept
+
+
+def deduplicate_prompts(
+    splits: dict[Split, list[Example]], train_max_per_prompt: int, report: SplitReport
+) -> dict[Split, list[Example]]:
+    """Limit prompt repeats (D-021).
+
+    Train keeps up to ``train_max_per_prompt`` copies of a prompt (each with different
+    tools). Dev and test keep one example per prompt and drop prompts seen in train,
+    so held-out scores measure unseen requests as well as unseen tools.
+    """
+    train_prompts = {prompt_key(ex) for ex in splits["train"]}
+    out: dict[Split, list[Example]] = {
+        "train": limit_prompt_repeats(splits["train"], train_max_per_prompt)
+    }
+    for split in ("dev", "test"):
+        unseen = [ex for ex in splits[split] if prompt_key(ex) not in train_prompts]
+        out[split] = limit_prompt_repeats(unseen, 1)
+    for split in SPLITS:
+        report.prompt_repeats_dropped[split] = len(splits[split]) - len(out[split])
+        report.examples[split] = len(out[split])
+        report.with_calls[split] = sum(bool(ex.target_calls) for ex in out[split])
+    return out

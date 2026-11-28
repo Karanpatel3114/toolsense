@@ -97,6 +97,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** tool-set hash (simple, but leaks tools across splits); connected components (no usable test split); random example-level split (memorized tools would inflate scores).
 - **Consequences:** a strictly unseen-tool test: no function name appears in two splits. Dev (1,664) and test (1,644) are about 3.3% each, large enough for confidence intervals of about plus or minus 2.4 points. Train covers only 413 distinct tool names, which schema perturbation (M2.1) helps compensate for.
 
+## D-021: Limit repeated prompts, and keep held-out prompts unseen
+- **Context:** the M1.5 leakage test found that 18.6% of test prompts also appear word for word in train, mostly generic refusals ("Can you order a pizza for me?") paired with different tools. Train's 45,486 examples held only 9,319 distinct prompts; one prompt appeared 1,987 times.
+- **Decision:** train keeps at most 5 copies of a normalized prompt (each with different tools). Dev and test keep one example per prompt and drop prompts that appear anywhere in train (before the cap).
+- **Alternatives:** keep everything (inflated refusal scores, and the model learns "pizza means refuse" instead of reading the tools); exact one-copy dedup in train too (9,319 examples, losing useful tool-list variety); a cap of 10 in train (20,551 examples, still dominated by a few prompts).
+- **Consequences:** train is 16,892 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
+
 ---
 
 ## Run log
