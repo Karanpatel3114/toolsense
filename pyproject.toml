@@ -2,6 +2,7 @@
 name = "toolsense"
 version = "0.0.1"
 description = "QLoRA fine-tuning of Phi-4-mini for reliable, cheap tool calling."
+readme = "README.md"
 license = "MIT"
 authors = [{ name = "Karan Patel" }]
 requires-python = ">=3.11"
