@@ -6,7 +6,7 @@ The owner wants zero cost and zero legal risk.
 | Service | Plan | Rule |
 |---|---|---|
 | Kaggle | Free GPUs (about 30 hours a week on T4s) | Track every run in docs/gpu-ledger.md |
-| Hugging Face | Free account, free CPU Space | No paid hardware, and no payment method on the account |
+| Hugging Face | Free account: 100 GB private storage, up to 2 free ZeroGPU Gradio Spaces | No paid hardware, no PRO, and no payment method on the account. Docker and CPU Gradio Spaces now need PRO, so don't use them (D-018) |
 | Weights & Biases | Free personal tier | No paid plan |
 | Langfuse | Free Hobby cloud tier (no card) | If usage nears the limit, sample traces instead of upgrading |
 | GitHub and Actions | Free for public repositories | Keep the repo public |
@@ -21,7 +21,9 @@ The owner wants zero cost and zero legal risk.
 | Qwen3-8B (Alibaba) | Apache 2.0 | Evaluation-only reference |
 | Glaive function-calling v2 | Apache 2.0 | Training data |
 | BFCL data and code (Gorilla, UC Berkeley) | Apache 2.0 | Evaluation |
-| Unsloth, TRL, transformers, PEFT, llama.cpp / llama-cpp-python, MLflow, Streamlit, FastAPI | Open source (Apache 2.0 or MIT) | Tooling |
+| Unsloth, TRL, transformers, PEFT, datasets, bitsandbytes, llama.cpp / llama-cpp-python, MLflow, Gradio, FastAPI | Open source (Apache 2.0 or MIT) | Tooling |
+| unsloth-zoo (installed by Unsloth) | LGPL-3.0 | Used unmodified at runtime on Kaggle only, never vendored or redistributed |
+| Hypothesis | MPL-2.0 | Test-only dependency, used unmodified |
 | Langfuse SDK | MIT | Monitoring |
 
 - Confirm each license on its official page in M0, and record it in docs/data.md and docs/decisions.md.

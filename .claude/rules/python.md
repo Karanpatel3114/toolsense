@@ -7,7 +7,7 @@ paths:
 ---
 # Python rules
 
-- Python 3.12 with uv. Type hints everywhere. mypy passes on `src/toolsense`. ruff for lint and format.
+- Develop on Python 3.12 with uv, but stay compatible with Python >=3.11 (no 3.12-only syntax), because Kaggle may run 3.11 (docs/decisions.md D-015). Type hints everywhere. mypy passes on `src/toolsense`. ruff for lint and format.
 - Pydantic v2 models for configs, tool schemas, examples, predictions, metrics and every API input and output.
 - Configs are YAML in `configs/`, loaded into Pydantic models. No hyperparameters, thresholds, model IDs or paths inline.
 - `pathlib` for paths; the logging module, never `print`, in package code.

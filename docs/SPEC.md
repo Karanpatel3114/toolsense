@@ -36,11 +36,12 @@ Teams building agents who want a small, private, low-cost tool-calling model, an
    │                                   Hugging Face Hub                          Weights & Biases
    ▼                                          │ pinned GGUF revision
  GitHub Actions: tests + golden-set gate      ▼
-                                   Hugging Face Space (free CPU, Docker):
-                                   Streamlit demo → FastAPI → llama.cpp (Q4_K_M, schema-constrained)
+                                   Hugging Face ZeroGPU Space (free, Gradio):
+                                   Gradio demo → toolsense.serve → llama.cpp (Q4_K_M, schema-constrained)
+                                   (FastAPI + Docker image for local runs and the CI gate)
                                           │ masked traces (OpenTelemetry)
                                           ▼
-                                   Langfuse (free Hobby) → PSI drift page in Streamlit
+                                   Langfuse (free Hobby) → PSI drift tab in Gradio
 ```
 
 ## Stack
@@ -54,7 +55,7 @@ Teams building agents who want a small, private, low-cost tool-calling model, an
 | Tracking | Weights & Biases (free), MLflow model registry (local) |
 | Packaging | GGUF (Q8_0, Q4_K_M) through Unsloth or llama.cpp, Hugging Face Hub |
 | Serving | FastAPI, llama-cpp-python with JSON-schema-constrained decoding |
-| Demo | Streamlit on a Hugging Face Space (Docker, free CPU) |
+| Demo | Gradio on a free Hugging Face ZeroGPU Space (Docker and Streamlit Spaces now need a paid plan, see D-018) |
 | Monitoring | Langfuse (Hobby) through OpenTelemetry, a PSI drift monitor |
 | Quality | pytest, Hypothesis, ruff, mypy, GitHub Actions with a golden-set evaluation gate |
 

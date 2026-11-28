@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews a milestone branch or a diff for correctness, clarity, security, test coverage and compliance with JoinPilot's rules before a pull request. Use proactively when the last task of a milestone is committed, or when the owner asks for a review.
+description: Reviews a milestone branch or a diff for correctness, clarity, security, test coverage and compliance with ToolSense's rules before a pull request. Use proactively when the last task of a milestone is committed, or when the owner asks for a review.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

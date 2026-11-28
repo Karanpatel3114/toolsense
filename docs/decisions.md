@@ -37,8 +37,9 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Decision:** a Q4_K_M GGUF on CPU through llama-cpp-python, with JSON-schema-constrained generation and validation.
 - **Consequences:** a free, always-on demo. The constrained-decoding study uses the same engine.
 
-## D-009: Streamlit and FastAPI on one free Hugging Face Space
+## D-009: Streamlit and FastAPI on one free Hugging Face Space (superseded by D-018)
 - **Decision:** a Docker Space on free CPU, with Streamlit public and FastAPI internal.
+- **Update 2026-11-28:** Docker Spaces now need a paid plan, so the demo moves to a free ZeroGPU Gradio Space (D-018).
 
 ## D-010: Langfuse and a PSI drift monitor instead of Evidently
 - **Decision:** Langfuse (MIT, free Hobby tier with no card) for tracing through OpenTelemetry, plus our own Population Stability Index drift report on a Streamlit page.
@@ -56,6 +57,33 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 
 ## D-014: Free services and permissive licenses only
 - **Decision:** see .claude/rules/costs-and-licenses.md. No payment methods, no upgrades, no paid APIs, no closed-model outputs.
+
+## D-015: Develop on Python 3.12, but let the package install on 3.11 and newer
+- **Context:** the Mac uses Python 3.12 through uv, but Kaggle's notebook image may run a different Python version, and the package must install there from GitHub.
+- **Decision:** `requires-python = ">=3.11"`, ruff and mypy target 3.11, and no 3.12-only syntax. Runtime dependency minimums are kept loose (for example `pydantic>=2.7`) so installing toolsense on Kaggle doesn't force upgrades of its preinstalled libraries. `uv.lock` still pins exact versions for the Mac and CI.
+- **Alternatives:** require exactly 3.12 (simpler, but installs could fail on Kaggle); support 3.10 too (no need, extra friction).
+- **Consequences:** one package runs in both places. Exact Kaggle library versions are pinned separately in `configs/pins.yaml` after M4.
+
+## D-016: Licenses and free-tier terms confirmed (M0.6, checked 2026-11-28)
+- **Context:** golden rules 1 and 2 require zero cost and permissive licenses, confirmed on official pages before any data or model is used.
+- **Decision:** confirmed on each official page:
+  - **Models and data:** Phi-4-mini-instruct is MIT (keep the copyright notice and NOTICE.md); Qwen3-8B is Apache 2.0; Glaive function-calling v2 is Apache 2.0; BFCL code, data and the `bfcl-eval` package are Apache 2.0. Pinned revisions are in docs/data.md.
+  - **Libraries (PyPI metadata and GitHub):** unsloth, trl, transformers, peft, datasets, accelerate, huggingface-hub, torch, gradio, spaces (ZeroGPU helper), mlflow and opentelemetry are Apache 2.0; bitsandbytes, llama.cpp, llama-cpp-python, fastapi, pydantic, pyyaml, jsonschema, wandb, langfuse and gitleaks are MIT; uvicorn is BSD-3. Two exceptions, both acceptable: `unsloth-zoo` (installed by Unsloth) is LGPL-3.0, used unmodified at runtime on Kaggle and never vendored or redistributed; `hypothesis` is MPL-2.0, test-only and unmodified.
+  - **Services:** GitHub Actions standard runners are free for public repos. Langfuse Hobby is free with no card (50k units a month, 30 days of data, no overage). W&B (now CoreWeave) has a $0 Free plan for personal development (5 GB storage a month). Hugging Face free accounts get 100 GB of private storage. Kaggle GPUs are free with phone verification (about 30 hours a week, 12-hour sessions); Kaggle's own docs pages couldn't be read automatically, so the quota is checked again in the account settings at M4.
+- **Alternatives:** none; this is a check, not a choice.
+- **Consequences:** the project stays free and legally clean. Two findings changed plans: the training-data provenance note (D-017) and the demo host (D-018).
+
+## D-017: Keep Glaive v2 as training data, with its provenance disclosed
+- **Context:** our rule bans closed-model outputs. The Glaive v2 card doesn't say how the data was generated. Glaive stated publicly (dataset discussion #7, 2024-07-08) that it uses an in-house pipeline of fine-tuned open-source models and no hosted model APIs. A user in the same thread noted some answers resemble GPT-4 style, which Glaive didn't address further.
+- **Decision:** keep Glaive v2. It is Apache 2.0, and its publisher states in writing that no hosted model API was used. Disclose this provenance statement in docs/data.md, the dataset card and the README.
+- **Alternatives:** `Salesforce/xlam-function-calling-60k` (CC-BY-4.0, generated with open-weight DeepSeek-V2-Chat and Mixtral-8x22B, but gated and its card says "for research purposes only", which is legally murkier for a public release); building our own data with an open model on Kaggle (much more GPU time and effort).
+- **Consequences:** a large, Apache-licensed source with a documented provenance statement. If stronger evidence of closed-model generation ever appears, switch to xLAM or self-generated data and retrain. Phi-4-mini itself was trained partly on synthetic data, which is Microsoft's responsibility under its MIT release; the README notes this as a limitation.
+
+## D-018: Host the demo on a free ZeroGPU Gradio Space (replaces the Space part of D-009)
+- **Context:** Hugging Face's docs (checked 2026-11-28) now say Gradio and Docker Spaces "require a paid plan to create: PRO for personal accounts". Free personal accounts in good standing (verified email, older than 30 days) can still host up to 2 Gradio Spaces on ZeroGPU. Static Spaces stay free.
+- **Decision:** the live demo is a Gradio app on a free ZeroGPU Space. It runs the Q4_K_M GGUF with llama.cpp on the Space's CPU and the same validation code, or the model on ZeroGPU if CPU latency is too high (decided in M7). The FastAPI service and its Dockerfile stay for local runs, latency measurement and the CI gate. Streamlit is dropped.
+- **Alternatives:** Hugging Face PRO (paid, violates golden rule 1); a Static Space with in-browser inference (a 2+ GB model in the browser is impractical); Streamlit Community Cloud, Render or Koyeb free tiers (about 1 GB of RAM or less, too small for a 3.8B model, and some need a card).
+- **Consequences:** the demo stays free. M7.4 to M7.6 and M11.3 in docs/PLAN.md, the spec and the serving rule were updated. The owner's Hugging Face account must be over 30 days old with a verified email by M7.
 
 ---
 

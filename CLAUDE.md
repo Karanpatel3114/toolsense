@@ -9,7 +9,7 @@ Every AI agent depends on one skill: turning a request into the right tool call,
 Technically:
 - **Training:** supervised fine-tuning with QLoRA (Unsloth) on filtered Glaive function-calling v2 data, with four code-based augmentations, then DPO on the model's own mistakes.
 - **Evaluation:** the Berkeley Function Calling Leaderboard (BFCL) and our own held-out test set, against the base model and a 2× larger model (Qwen3-8B), with confidence intervals.
-- **Serving:** a 4-bit GGUF behind FastAPI with schema-constrained output, and a Streamlit demo on a free Hugging Face Space.
+- **Serving:** a 4-bit GGUF behind FastAPI with schema-constrained output, and a Gradio demo on a free Hugging Face ZeroGPU Space.
 - **MLOps:** Langfuse tracing over OpenTelemetry, a PSI drift monitor, a CI evaluation gate, Weights & Biases, an MLflow model registry, and dataset and model cards.
 
 Owner: Karan Patel. A portfolio project for ML and AI engineering roles. It must be finished end to end, so **core milestones come first and extras come after**. A finished core beats an unfinished everything.
@@ -56,7 +56,7 @@ src/toolsense/    Python package: data, augment, prompting, parsing, metrics, bf
 tests/            pytest, one test file per module
 configs/          YAML configs for data, augmentation, training, DPO and evaluation
 notebooks/kaggle/ one notebook per GPU job (preflight, smoke, baseline, SFT, DPO, eval, GGUF, quantization)
-app/              FastAPI service, Streamlit demo, Dockerfile for the Hugging Face Space
+app/              FastAPI service, Gradio demo (the Space), Dockerfile for running the API locally
 ci/               golden set and the CI evaluation-gate script
 eval/             results/ written by the run-eval skill
 docs/             spec, plan, data, eval plan, decisions, workflow, ledger, cards
@@ -72,7 +72,7 @@ Fill these in during M0 and keep them accurate.
 - Build data (Mac): `uv run python -m toolsense.data.build --config configs/data.yaml`
 - Augment (Mac): `uv run python -m toolsense.augment --config configs/augment.yaml`
 - Score downloaded predictions (Mac): `uv run python -m toolsense.evaluate --run eval/results/tmp/<run>`
-- Run the demo locally (light; uses the fake model unless a GGUF path is set): `uv run streamlit run app/streamlit_app.py`
+- Run the demo locally (light; uses the fake model unless a GGUF path is set): `uv run python app/app.py`
 
 ## Git
 
