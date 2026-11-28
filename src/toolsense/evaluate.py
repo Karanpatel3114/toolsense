@@ -30,6 +30,7 @@ from toolsense.bfcl import BfclItem, load_bfcl
 from toolsense.bfcl_checker import BfclResult, check_bfcl
 from toolsense.config import load_config
 from toolsense.data.build import read_jsonl
+from toolsense.data.load import sha256_of
 from toolsense.eval_config import EvalConfig
 from toolsense.metrics import (
     BootstrapConfig,
@@ -65,6 +66,10 @@ class Prediction(BaseModel):
     output: str = ""
     latency_s: float | None = None
     error: str | None = None
+
+
+class DataMismatchError(ValueError):
+    """The local split file differs from the one the run used (by SHA-256)."""
 
 
 class DuplicatePredictionError(ValueError):
@@ -239,12 +244,22 @@ def evaluate_run(run_dir: Path, cfg: EvalConfig, config_path: Path | None = None
     info = RunInfo.model_validate_json((run_dir / "run.json").read_text())
     preds = read_predictions(run_dir / "predictions.jsonl")
     if info.split.startswith("bfcl"):
+        recorded = getattr(info, "data_sha256", None)
+        if recorded is not None and recorded != cfg.bfcl.wheel_sha256:
+            raise DataMismatchError("the run used a different BFCL wheel than configs/eval.yaml")
         subset: Literal["dev", "full"] = "dev" if info.split == "bfcl_dev" else "full"
         items = load_bfcl(cfg.bfcl, subset)
         summary, rows = score_bfcl(items, preds, cfg.bootstrap)
         known = {i.example.id for i in items}
     else:
-        examples = read_jsonl(cfg.splits_dir / f"{info.split}.jsonl")
+        split_file = cfg.splits_dir / f"{info.split}.jsonl"
+        recorded = getattr(info, "data_sha256", None)
+        if recorded is not None and recorded != sha256_of(split_file):
+            raise DataMismatchError(
+                f"{split_file} differs from the {info.split} file the run used on Kaggle; "
+                "rebuild or download the pinned dataset revision before scoring"
+            )
+        examples = read_jsonl(split_file)
         summary, rows = score_split(examples, preds, cfg.bootstrap)
         known = {e.id for e in examples}
     unknown = set(preds) - known

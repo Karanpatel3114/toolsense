@@ -208,3 +208,14 @@ def test_predictions_for_the_full_set_are_rejected_on_the_dev_subset(
     )
     with pytest.raises(ValueError, match="not in bfcl_dev"):
         evaluate_run(run, cfg(tmp_path))
+
+
+def test_scoring_refuses_a_changed_split_file(tmp_path: Path) -> None:
+    from toolsense.evaluate import DataMismatchError
+
+    write_jsonl(tmp_path / "splits" / "dev.jsonl", [ex(0, ORDER)])
+    run = write_run(tmp_path, "dev", [{"id": "d0", "output": "[]"}])
+    info = json.loads((run / "run.json").read_text())
+    (run / "run.json").write_text(json.dumps({**info, "data_sha256": "0" * 64}))
+    with pytest.raises(DataMismatchError):
+        evaluate_run(run, cfg(tmp_path))

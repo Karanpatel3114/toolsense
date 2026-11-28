@@ -19,11 +19,12 @@ import logging
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from toolsense.bfcl import load_bfcl
 from toolsense.config import load_config
 from toolsense.data.build import read_jsonl
+from toolsense.data.load import sha256_of
 from toolsense.eval_config import EvalConfig, GenerationConfig, ModelSpec
 from toolsense.evaluate import Prediction, RunInfo, SplitName
 from toolsense.hub import fetch, owner_repo
@@ -80,12 +81,15 @@ def write_run(out_dir: Path, info: RunInfo, preds: Sequence[Prediction]) -> Path
     return out_dir
 
 
-def load_generator(
-    spec: ModelSpec, gen: GenerationConfig
-) -> tuple[Callable[[Example], str], GenerateBatch]:
-    """Load a model with Unsloth (4-bit) and return (render, generate_batch)."""
+LoadedModel = tuple[Callable[[Example], str], GenerateBatch, dict[str, Any]]
+LIBRARIES = ("torch", "transformers", "unsloth", "peft", "bitsandbytes", "trl")
+HELD_OUT_SPLITS = frozenset({"test", "bfcl_full"})
+
+
+def load_generator(spec: ModelSpec, gen: GenerationConfig) -> LoadedModel:
+    """Load a model with Unsloth (4-bit); return (render, generate_batch, loaded-model info)."""
     import torch
-    from unsloth import FastLanguageModel  # before torch/transformers, so its patches apply
+    from unsloth import FastLanguageModel  # before transformers/TRL/PEFT so its patches apply
 
     name = owner_repo(spec.repo_id) if spec.adapter else spec.repo_id
     model, tokenizer = FastLanguageModel.from_pretrained(
@@ -101,6 +105,10 @@ def load_generator(
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     chat: ChatTokenizer = tokenizer
+    info: dict[str, Any] = {}
+    peft_config = getattr(model, "peft_config", None)
+    if peft_config:  # an adapter: record the base model it actually loaded
+        info["adapter_base_model"] = next(iter(peft_config.values())).base_model_name_or_path
 
     def render(ex: Example) -> str:
         return render_prompt(example_messages(ex), chat, spec.template_kwargs)
@@ -118,7 +126,7 @@ def load_generator(
         new_tokens = out[:, enc["input_ids"].shape[1] :]
         return [t.strip() for t in tokenizer.batch_decode(new_tokens, skip_special_tokens=True)]
 
-    return render, generate_batch
+    return render, generate_batch, info
 
 
 def load_examples(split: SplitName, cfg: EvalConfig, cache: Path) -> list[Example]:
@@ -129,6 +137,29 @@ def load_examples(split: SplitName, cfg: EvalConfig, cache: Path) -> list[Exampl
     return read_jsonl(fetch(file, cache))
 
 
+def data_fingerprint(split: SplitName, cfg: EvalConfig, cache: Path) -> dict[str, str]:
+    """Which exact data a run used, so scoring on the Mac can refuse a mismatch."""
+    if split.startswith("bfcl"):
+        return {
+            "data_source": f"bfcl-eval {cfg.bfcl.version}",
+            "data_sha256": cfg.bfcl.wheel_sha256,
+        }
+    file = cfg.data.dev if split == "dev" else cfg.data.test
+    return {"data_revision": file.revision, "data_sha256": sha256_of(fetch(file, cache))}
+
+
+def _library_versions() -> dict[str, str | None]:
+    import importlib.metadata
+
+    versions: dict[str, str | None] = {}
+    for lib in LIBRARIES:
+        try:
+            versions[lib] = importlib.metadata.version(lib)
+        except importlib.metadata.PackageNotFoundError:
+            versions[lib] = None
+    return versions
+
+
 def _run_info(
     cfg: EvalConfig,
     name: str,
@@ -137,6 +168,7 @@ def _run_info(
     smoke: bool,
     git_commit: str,
     hardware: str,
+    extra: dict[str, Any],
 ) -> RunInfo:
     return RunInfo.model_validate(
         {
@@ -149,12 +181,21 @@ def _run_info(
             "model_repo": spec.repo_id,
             "model_revision": spec.revision,
             "load_in_4bit": spec.load_in_4bit,
+            "max_seq_length": spec.max_seq_length,
+            "template_kwargs": spec.template_kwargs,
             "prompt_version": PROMPT_VERSION,
+            "do_sample": False,
             "max_new_tokens": cfg.generation.max_new_tokens,
             "batch_size": cfg.generation.batch_size,
             "latency_mode": "batched (batch time / batch size)",
+            "libraries": _library_versions(),
+            **extra,
         }
     )
+
+
+class HeldOutSplitError(ValueError):
+    """Test and full BFCL are run only at the baseline (M5) and final (M12) evaluations."""
 
 
 def run_spec_splits(
@@ -166,16 +207,26 @@ def run_spec_splits(
     git_commit: str,
     hardware: str,
     out_root: Path = Path("/kaggle/working/outputs"),
+    allow_test: bool = False,
 ) -> list[Path]:
-    """Load the model once, then generate predictions for each split; return run folders."""
-    render, generate_batch = load_generator(spec, cfg.generation)
+    """Load the model once, then generate predictions for each split; return run folders.
+
+    ``allow_test`` must be set explicitly to touch the test split or full BFCL, which
+    only the baseline and final evaluation notebooks do.
+    """
+    held_out = HELD_OUT_SPLITS.intersection(splits)
+    if held_out and not allow_test:
+        raise HeldOutSplitError(f"{sorted(held_out)} need allow_test=True (M5 and M12 only)")
+    render, generate_batch, model_info = load_generator(spec, cfg.generation)
+    cache = out_root.parent / "data"
     run_dirs = []
     for split in splits:
-        examples = load_examples(split, cfg, out_root.parent / "data")
+        examples = load_examples(split, cfg, cache)
         if smoke:
             examples = examples[: cfg.generation.smoke_examples]
         preds = generate_predictions(examples, render, generate_batch, cfg.generation.batch_size)
-        info = _run_info(cfg, name, spec, split, smoke, git_commit, hardware)
+        extra = {**model_info, **data_fingerprint(split, cfg, cache)}
+        info = _run_info(cfg, name, spec, split, smoke, git_commit, hardware, extra)
         folder = out_root / f"{name}-{split}{'-smoke' if smoke else ''}"
         run_dirs.append(write_run(folder, info, preds))
         logger.info("%s on %s: %d predictions -> %s", name, split, len(preds), folder)
@@ -204,8 +255,11 @@ def run(
     git_commit: str,
     hardware: str,
     out_root: Path = Path("/kaggle/working/outputs"),
+    allow_test: bool = False,
 ) -> list[Path]:
     """Generate predictions for one configured model on several splits (loaded once)."""
     cfg = load_config(config_path, EvalConfig)
     spec = cfg.models[model]
-    return run_spec_splits(cfg, model, spec, splits, smoke, git_commit, hardware, out_root)
+    return run_spec_splits(
+        cfg, model, spec, splits, smoke, git_commit, hardware, out_root, allow_test
+    )
