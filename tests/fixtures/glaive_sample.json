@@ -1,0 +1,18 @@
+[
+ {
+  "system": "SYSTEM: You are a helpful assistant with access to the following functions. Use them if required -\n{\n    \"name\": \"get_order\",\n    \"description\": \"Look up an order\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\n                \"type\": \"string\",\n                \"description\": \"Order ID\"\n            }\n        },\n        \"required\": [\n            \"order_id\"\n        ]\n    }\n}\n",
+  "chat": "USER: Where is my order A123?\n\n\nASSISTANT: <functioncall> {\"name\": \"get_order\", \"arguments\": '{\"order_id\": \"A123\"}'} <|endoftext|>\n\n\nFUNCTION RESPONSE: {\"status\": \"shipped\"}\n\n\nASSISTANT: Your order has shipped. <|endoftext|>\n\n\n"
+ },
+ {
+  "system": "SYSTEM: You are a helpful assistant with access to the following functions. Use them if required -\n{\n    \"name\": \"get_order\",\n    \"description\": \"Look up an order\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"order_id\": {\n                \"type\": \"string\",\n                \"description\": \"Order ID\"\n            }\n        },\n        \"required\": [\n            \"order_id\"\n        ]\n    }\n}\n",
+  "chat": "USER: Can you book a flight to Paris?\n\n\nASSISTANT: I'm sorry, but I can't book flights. I can only look up orders. <|endoftext|>\n\n\n"
+ },
+ {
+  "system": "SYSTEM: You are a helpful assistant, with no access to external functions.\n\n",
+  "chat": "USER: Tell me a joke.\n\n\nASSISTANT: Why did the chicken cross the road? <|endoftext|>\n\n\n"
+ },
+ {
+  "system": "SYSTEM: You are a helpful assistant with access to the following functions. Use them if required -\n{\n    \"name\": \"get_weather\",\n    \"description\": \"Get the weather\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {\n            \"city\": {\n                \"type\": \"string\"\n            },\n            \"days\": {\n                \"type\": \"integer\"\n            }\n        },\n        \"required\": [\n            \"city\"\n        ]\n    }\n}\n\n{\n    \"name\": \"get_random_quote\",\n    \"description\": \"Get a random quote\",\n    \"parameters\": {\n        \"type\": \"object\",\n        \"properties\": {},\n        \"required\": []\n    }\n}\n",
+  "chat": "USER: Give me a quote.\n\n\nASSISTANT: <functioncall> {\"name\": \"get_random_quote\", \"arguments\": {}} <|endoftext|>\n\n\n"
+ }
+]
