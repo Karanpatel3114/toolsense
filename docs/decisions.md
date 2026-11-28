@@ -138,6 +138,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** fully strict, no fence (penalizes a harmless habit, mostly measuring formatting); lenient extraction of the first JSON array found anywhere (hides failures and rewards chatter); per-model native-format parsers (more comparable to each model's best case, but breaks "one parser for every model").
 - **Consequences:** fair, simple and explainable. Base models that answer in their native format score as invalid, which the README states (as in D-004); constrained decoding (M8) measures how much of that gap is formatting.
 
+## D-028: Read BFCL from the pinned wheel, with a fixed 300-question dev subset
+- **Context:** BFCL's data ships inside the `bfcl-eval` package (version 2026.3.23, Apache 2.0), but installing it pulls in dozens of heavy, unrelated dependencies (OpenAI, Anthropic, vLLM, FAISS, sentence-transformers).
+- **Decision:** download the pinned wheel once, check its SHA-256, and read the five single-turn Python categories (simple_python 400, multiple 200, parallel 200, parallel_multiple 200, irrelevance 240 = 1,240 questions) straight from the zip. Parameter types are converted to JSON Schema as BFCL does for open models. A fixed, seeded subset of 60 questions per category (300) is used for all tuning; the full set runs only at M5 and M12.
+- **Alternatives:** install `bfcl-eval` (heavy, risks dependency conflicts on Kaggle); the Hugging Face dataset copy (same data, but a second source to keep in sync with the checker).
+- **Consequences:** light, reproducible loading in both places. The Java and JavaScript categories and the "live" categories are out of scope, which the README states.
+
 ---
 
 ## Run log
