@@ -35,7 +35,7 @@ M0.1 is the repository's first commit, made directly on `main`. Create `m0-boots
 - [x] M0.1 `chore: add project spec, plan and Claude Code configuration`
 - [x] M0.2 `build: initialize uv project with Python 3.12, ruff, mypy and pytest`
 - [x] M0.3 `chore: add env example and YAML config loading`
-- [ ] M0.4 `ci: add GitHub Actions workflow for lint, types and tests`
+- [x] M0.4 `ci: add GitHub Actions workflow for lint, types and tests`
 - [ ] M0.5 `docs: add README skeleton, MIT license and credits`
 - [ ] M0.6 `docs(decisions): confirm licenses and free-tier terms for every dependency and service`
 
