@@ -29,7 +29,10 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)",
-      "Bash(git rebase:*)"
+      "Bash(git rebase:*)",
+      "Read(~/.kaggle/access_token)",
+      "Read(~/.cache/huggingface/token)",
+      "Read(~/.cache/huggingface/stored_tokens)"
     ]
   }
 }
