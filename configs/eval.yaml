@@ -52,3 +52,6 @@ data:
     repo: toolsense-data
     revision: c0871f1d7a5d1d0668d5b77b9a213b639b64e49c
     filename: test.jsonl
+# Private Hub dataset where notebooks upload their outputs (run.json, predictions), so the Mac
+# can download and score runs started with Run All in the Kaggle editor.
+results_repo: toolsense-results

@@ -19,8 +19,26 @@ REPO = "https://github.com/Karanpatel3114/toolsense.git"
 
 
 def preflight(
-    secrets: list[str], need_dataset: bool, min_disk_gb: int, min_cache_gb: int = 0
+    secrets: list[str],
+    need_dataset: bool,
+    min_disk_gb: int,
+    min_cache_gb: int = 0,
+    extra_models: tuple[tuple[str, str], ...] = (),
+    check_image_pins: bool = False,
 ) -> str:
+    image_check = ""
+    if check_image_pins:
+        image_check = f'''
+_expected = {{"python": "{PINS["python"]}", "torch": "{PINS["image"]["torch"]}"}}
+_found = {{"python": sys.version.split()[0], "torch": importlib.metadata.version("torch")}}
+if _found != _expected:
+    fail(f"the Kaggle image changed: found {{_found}}, pinned {{_expected}} (configs/pins.yaml). Set Environment to the pinned date.")
+print("image pins OK:", _found)'''
+    model_checks = "".join(
+        f"""
+    _hub("models/{repo}/revision/{revision}")"""
+        for repo, revision in extra_models
+    )
     return f"""# Preflight: fails fast (under 2 minutes) with a plain-English message.
 import importlib.metadata, os, shutil, subprocess, sys
 
@@ -45,6 +63,7 @@ for pkg in ["torch", "transformers", "trl", "peft", "bitsandbytes", "datasets", 
         print(pkg, importlib.metadata.version(pkg))
     except importlib.metadata.PackageNotFoundError:
         print(pkg, "not installed yet")
+{image_check}
 
 # 3. Secrets: must exist; values are never printed
 from kaggle_secrets import UserSecretsClient
@@ -71,10 +90,10 @@ def _hub(path):
 
 try:
     _user = _hub("whoami-v2")["name"]
-    _hub("models/microsoft/Phi-4-mini-instruct/revision/cfbefacb99257ffa30c83adab238a50856ac3083")
+    _hub("models/microsoft/Phi-4-mini-instruct/revision/cfbefacb99257ffa30c83adab238a50856ac3083"){model_checks}
 except Exception as e:
     fail(f"Hugging Face is not reachable or the token is invalid ({{type(e).__name__}}). Is Internet on?")
-print("Hugging Face login and base model: OK")
+print("Hugging Face login and pinned models: OK")
 if {need_dataset!r}:
     try:
         _info = _hub(f"datasets/{{_user}}/toolsense-data")
@@ -318,9 +337,13 @@ loaded once in 4-bit and answers all three sets. Scoring happens later on the Ma
 - **Outputs:** `/kaggle/working/outputs/<model>-<split>[-smoke]/` with `run.json` and
   `predictions.jsonl`, plus `baselines_summary.json`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
-- **Smoke mode (default):** 20 examples per set and model. About 15 minutes, about 0.3 GPU hours.
-- **Full mode:** 779 dev + 794 test + 1,240 BFCL per model. About 2.5-3.5 hours, about 3-3.5 GPU
-  hours. Run it as a background version (Save Version -> Save & Run All).
+- **Smoke mode (default):** 20 examples per set and model. About 15-25 minutes (installing and
+  downloading Qwen3-8B take most of it), about 0.4 GPU hours. Run it in the editor (Run All).
+- **Full mode:** 779 dev + 794 test + 1,240 BFCL per model. The smoke summary projects the full
+  time from measured speed (expected about 2.5-4.5 hours, under the 6-hour limit). Also run with
+  Run All in the editor: keep the tab open and the Mac awake (`caffeinate -d` in a terminal).
+- Outputs are uploaded to the owner's private dataset `toolsense-results` at the end, so they can
+  be scored on the Mac.
 - The test split and full BFCL are used here (baseline) and at the final evaluation only.
 """
     config = """# Config: run smoke mode first, always. Set SMOKE = False only after smoke passes.
@@ -328,6 +351,8 @@ SMOKE = True
 EVAL_CONFIG = "configs/eval.yaml"
 MODELS = ["phi4mini_base", "qwen3_8b"]
 SPLITS = ["dev", "test", "bfcl_full"]
+import logging
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", force=True)
 """
     work = """# Generate: each model is loaded once, answers every split, then is freed.
 import gc, json, time, traceback
@@ -340,7 +365,8 @@ for model in MODELS:
     start = time.time()
     try:
         dirs = run(EVAL_CONFIG, model=model, splits=SPLITS, smoke=SMOKE,
-                   git_commit=COMMIT, hardware="Kaggle T4 (1 GPU)")
+                   git_commit=COMMIT, hardware="Kaggle T4 (1 GPU)",
+                   allow_test=True)  # M5 baseline: test and full BFCL are allowed here
         results[model] = {"runs": [str(d) for d in dirs], "minutes": round((time.time() - start) / 60, 1)}
     except Exception:
         results[model] = {"error": traceback.format_exc()[-3000:]}
@@ -356,6 +382,8 @@ from toolsense.generate import load_examples
 from toolsense.parsing import parse_output
 
 cfg = load_config(EVAL_CONFIG, EvalConfig)
+Path("/kaggle/working/outputs").mkdir(parents=True, exist_ok=True)
+FULL_SIZE = {"dev": 779, "test": 794, "bfcl_full": 1240}
 summary = {"smoke": SMOKE, "commit": COMMIT, "versions": versions, "models": {},
            "minutes_total": round((time.time() - t0) / 60, 1)}
 for model, result in results.items():
@@ -365,12 +393,20 @@ for model, result in results.items():
         tools = {e.id: e.tools for e in load_examples(split, cfg, Path("/kaggle/working/data"))}
         preds = [json.loads(line) for line in open(run_dir / "predictions.jsonl")]
         valid = sum(parse_output(p["output"], tools[p["id"]]).valid_json for p in preds if not p.get("error"))
+        latencies = [p["latency_s"] for p in preds if p.get("latency_s") is not None]
         entry[split] = {"predictions": len(preds), "errors": sum(bool(p.get("error")) for p in preds),
-                        "valid_json": valid}
+                        "valid_json": valid,
+                        "projected_full_minutes": round(sum(latencies) / max(1, len(latencies)) * FULL_SIZE[split] / 60, 1)}
+    entry["projected_full_hours"] = round(sum(
+        v["projected_full_minutes"] for v in entry.values() if isinstance(v, dict) and "projected_full_minutes" in v) / 60, 2)
     summary["models"][model] = entry
 with open("/kaggle/working/outputs/baselines_summary.json", "w") as f:
     json.dump(summary, f, indent=2)
 print(json.dumps(summary, indent=2))
+from toolsense.hub import upload_results
+results_path = f"{COMMIT[:7]}/03_baselines{'-smoke' if SMOKE else ''}"
+results_repo = upload_results(Path("/kaggle/working/outputs"), cfg.results_repo, results_path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", results_path)
 failed = [m for m, r in results.items() if "error" in r]
 assert not failed, f"These models failed: {failed}; report this output."
 print("BASELINES DONE" + (" (smoke)" if SMOKE else ""))
@@ -380,7 +416,12 @@ print("BASELINES DONE" + (" (smoke)" if SMOKE else ""))
             markdown(header),
             code(
                 preflight(
-                    ["HF_TOKEN", "WANDB_API_KEY"], need_dataset=True, min_disk_gb=5, min_cache_gb=35
+                    ["HF_TOKEN", "WANDB_API_KEY"],
+                    need_dataset=True,
+                    min_disk_gb=5,
+                    min_cache_gb=35,
+                    extra_models=(("Qwen/Qwen3-8B", "b968826d9c46dd6066d109eabc6255188de91218"),),
+                    check_image_pins=True,
                 )
             ),
             code(clone_install(commit, libs)),

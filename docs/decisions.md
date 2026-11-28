@@ -166,6 +166,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** Unsloth's pre-quantized mirror (faster download, but not the pinned revision); unpinned installs (the failure mode of the previous project); plain transformers and PEFT without Unsloth (D-007 fallback, slower on a T4).
 - **Consequences:** every later notebook installs the same proven versions and fails within minutes if anything differs. GPU used in M4: about 0.2 hours.
 
+## D-032: Run every Kaggle notebook with Run All in the editor
+- **Context:** the first background ("Save & Run All") version sat in Kaggle's queue for about an hour, while Run All in the editor started at once. The owner chose Run All for everything.
+- **Decision:** all notebooks, short and long, run with Run All in the editor. For long runs the owner keeps the tab open and the Mac awake (`caffeinate -d`). Because the Kaggle CLI can't download an editor session's files, notebooks upload their outputs to the owner's private Hugging Face dataset `toolsense-results` (checked private before upload), and the Mac downloads and scores them.
+- **Alternatives:** background versions (unattended, but unpredictable queues); copying results by hand (impossible for thousands of predictions).
+- **Consequences:** runs start immediately; a long run needs the laptop open and awake. Training runs also push checkpoints to the Hub, so a closed tab costs at most the time since the last checkpoint.
+
 ---
 
 ## Run log
