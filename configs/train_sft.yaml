@@ -1,0 +1,42 @@
+# QLoRA supervised fine-tuning of Phi-4-mini (M4.1, used by the M4 smoke and M6 SFT notebooks).
+# Loaded into toolsense.train.config.TrainConfig. The plain and augmented runs in M6 differ
+# only in train_data.filename and run_name, so the ablation changes one thing.
+run_name: sft-plain
+base_model:
+  repo_id: microsoft/Phi-4-mini-instruct  # MIT
+  revision: cfbefacb99257ffa30c83adab238a50856ac3083
+  max_seq_length: 1024  # the longest example is about 550 tokens plus the template
+  load_in_4bit: true  # QLoRA: 4-bit NF4 base weights, fp16 compute on the T4
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.0
+  # Phi-4-mini uses fused attention and MLP projections.
+  target_modules: [qkv_proj, o_proj, gate_up_proj, down_proj]
+training:
+  learning_rate: 2.0e-4
+  # About one epoch of the 16,761-example train set at an effective batch of 16.
+  max_steps: 1000
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  warmup_steps: 30
+  weight_decay: 0.01
+  lr_scheduler: linear
+  logging_steps: 10
+  save_steps: 200  # roughly every 20-30 minutes on a T4
+  save_total_limit: 2
+  seed: 20261201
+chat_markers:
+  # Phi-4-mini's chat template; the loss is computed on the assistant answer only.
+  instruction_part: "<|user|>"
+  response_part: "<|assistant|>"
+train_data:
+  repo: toolsense-data  # the owner's private Hub dataset (M1.6)
+  revision: main  # pinned to the upload's commit once M1.6 is published
+  filename: train_plain.jsonl
+output_dir: /kaggle/working/checkpoints
+adapter_repo: toolsense-phi4mini-sft  # private Hub model repo
+wandb_project: toolsense
+smoke:
+  examples: 200
+  max_steps: 20
