@@ -19,3 +19,8 @@ value_swap:
   number_min_scale: 0.5
   number_max_scale: 2.0
   max_date_shift_days: 400
+refusals:
+  # A call request paired with this many unrelated train tools, target [].
+  min_tools: 1
+  max_tools: 3
+  max_description_overlap: 0.3

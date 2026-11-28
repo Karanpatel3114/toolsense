@@ -29,8 +29,21 @@ class ValueSwapConfig(StrictModel):
     max_date_shift_days: int = Field(ge=1)
 
 
+class RefusalConfig(StrictModel):
+    min_tools: int = Field(ge=1)
+    max_tools: int = Field(ge=1)
+    max_description_overlap: float = Field(gt=0, le=1)
+
+    @model_validator(mode="after")
+    def _min_le_max(self) -> "RefusalConfig":
+        if self.min_tools > self.max_tools:
+            raise ValueError("min_tools must be <= max_tools")
+        return self
+
+
 class AugmentConfig(StrictModel):
     seed: int
     schema_perturbation: SchemaPerturbationConfig
     distractors: DistractorConfig
     value_swap: ValueSwapConfig
+    refusals: RefusalConfig
