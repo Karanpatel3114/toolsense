@@ -52,7 +52,7 @@ Done when: Glaive v2 is converted, filtered and split by tool set, with tests an
 ## M2: Augmentation (branch `m2-augment`)
 Done when: four augmentations pass their invariant tests, and plain and augmented training sets of equal size exist.
 
-- [ ] M2.1 `feat(augment): add schema perturbation`
+- [x] M2.1 `feat(augment): add schema perturbation`
 - [ ] M2.2 `feat(augment): add distractor tools`
 - [ ] M2.3 `feat(augment): add consistent value swapping`
 - [ ] M2.4 `feat(augment): add refusal examples`

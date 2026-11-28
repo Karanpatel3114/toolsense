@@ -1,0 +1,9 @@
+# Augmentation config (M2). Loaded into toolsense.augment.config.AugmentConfig.
+# Every augmentation is deterministic for a given seed and example id.
+seed: 20261129
+schema_perturbation:
+  # Chance of renaming each function, of renaming each top-level parameter,
+  # and of rewording each tool description. Tool order is always shuffled.
+  rename_function_prob: 0.8
+  rename_param_prob: 0.4
+  reword_description_prob: 0.5
