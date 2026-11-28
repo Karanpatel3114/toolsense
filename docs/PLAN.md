@@ -83,7 +83,7 @@ Done when: a preflight notebook and a 20-minute smoke training run both pass on 
 ## M5: Baselines (branch `m5-baselines`)
 Done when: base Phi-4-mini and Qwen3-8B have dev, test and BFCL results.
 
-- [ ] M5.1 `feat(notebooks): add the evaluation notebook for any model and split`
+- [x] M5.1 `feat(notebooks): add the evaluation notebook for any model and split`
 - [ ] M5.2 `chore(eval): evaluate base Phi-4-mini on dev, test and BFCL` **(Kaggle, ~2h)**
 - [ ] M5.3 `chore(eval): evaluate Qwen3-8B zero-shot as the larger reference` **(Kaggle, ~2h)**
 - [ ] M5.4 `docs(eval): record baseline results and error types`
