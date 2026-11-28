@@ -1,0 +1,19 @@
+"""Repository-level checks that keep secrets out of tracked files."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ALLOWED_NON_DUMMY = {"your-hf-username", "https://cloud.langfuse.com"}
+
+
+def test_env_example_has_only_dummy_values() -> None:
+    lines = [
+        ln
+        for ln in (ROOT / ".env.example").read_text().splitlines()
+        if ln and not ln.startswith("#")
+    ]
+    keys = {ln.split("=", 1)[0] for ln in lines}
+    assert {"HF_TOKEN", "WANDB_API_KEY", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"} <= keys
+    for ln in lines:
+        value = ln.split("=", 1)[1]
+        assert "dummy" in value or value in ALLOWED_NON_DUMMY, ln

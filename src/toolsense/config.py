@@ -26,9 +26,12 @@ class ConfigError(ValueError):
 def read_yaml(path: Path) -> dict[str, Any]:
     """Read a YAML file that must contain a mapping at the top level."""
     if not path.is_file():
-        raise ConfigError(f"config file not found: {path}")
-    with path.open(encoding="utf-8") as f:
-        data = yaml.safe_load(f)
+        raise ConfigError(f"config file not found or not a file: {path}")
+    try:
+        with path.open(encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+    except yaml.YAMLError as e:
+        raise ConfigError(f"invalid YAML in {path}: {e}") from e
     if data is None:
         data = {}
     if not isinstance(data, dict):
