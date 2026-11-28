@@ -31,12 +31,29 @@ Drop examples with:
 - exact duplicates
 - length over the configured token limit
 
-`data_report.md` records the counts per reason.
+- conversations with no tools (plain chat, nothing to learn about tool calling)
+- tool lists with duplicate names or invalid JSON schemas
 
-## Grouped splits (M1.4)
-- Each example gets a **tool-set hash** (from its sorted, normalized tool names and parameter names).
-- Hashes are assigned to train (about 90%), dev (about 5%) and test (about 5%) with a fixed seed. Every example follows its hash.
-- Result: no tool schema appears in more than one split. A test confirms this.
+`filter_report.md` (saved with the processed data) records the counts per reason. Result of the first build (2026-11-28): 112,960 raw records, **50,483 kept** (24,300 with a call, 26,183 with `[]`). Dropped: 34,598 with no tools, 27,038 exact duplicates (many conversations open with the same first message), 367 schema violations, 350 duplicate tool names, 93 unparseable tool definitions, 30 invalid tool schemas, 1 with a non-finite number (Infinity, which strict JSON cannot store), 0 over 1,024 tokens (the longest kept example is 551 tokens).
+
+## Grouped splits (M1.4, D-020)
+- Each **tool name** belongs to exactly one split. Names are normalized across naming styles (`calculate_tip`, `calculateTip` and `calculatetip` are one tool; simple plurals are folded; D-026). Grouping by whole tool sets would still leak: {A} and {A, B} are different sets that share tool A.
+- Tool names are shuffled with a fixed seed, and dev and test are filled to at most 5% of examples each. Tools used by more than 100 examples always go to train, so dev and test hold many distinct tools.
+- An example goes to the split that owns all its tools. Examples whose tools span two splits are dropped and counted.
+- The seed, the tool-to-split assignment (`split_assignment.json`) and `split_report.md` are saved with the data.
+- Result: **no function name appears in more than one split**, tested in `tests/test_data_split.py`.
+
+- **Repeated prompts are limited (D-021).** Glaive repeats generic requests thousands of times ("Can you please book a flight for me from New York to London?" appears 1,987 times in train). Train keeps at most 5 copies of a prompt, each with different tools. Dev and test keep one example per prompt and drop any prompt that also appears in train (and dev drops prompts that are in test), so held-out scores measure unseen requests as well as unseen tools.
+
+First build (2026-11-28, seed 20261128):
+
+| Split | Examples | With a call | With `[]` | Tool names |
+|---|---|---|---|---|
+| train | 16,761 | 9,364 | 7,397 | 370 |
+| dev | 779 | 418 | 361 | 315 |
+| test | 794 | 428 | 366 | 301 |
+
+Dropped: 1,677 examples whose tools span two splits, then repeated prompts (train 28,724, dev 869, test 879; dev also drops any prompt that is in test). With about 780 held-out examples, 95% confidence intervals are about plus or minus 3.5 points; BFCL is the second, independent benchmark.
 
 ## Augmentation (M2, train split only)
 | Augmentation | Purpose | Invariant checked |
@@ -59,3 +76,5 @@ Drop examples with:
 
 ## Storage
 Processed and augmented data lives in a **private** Hugging Face dataset repo, loaded by revision in notebooks, with a dataset card (`docs/dataset-card-template.md`). Nothing large goes in git.
+
+Published 2026-11-28 with `uv run python -m toolsense.data.publish` to the owner's private dataset `toolsense-data`, revision `c0871f1d7a5d1d0668d5b77b9a213b639b64e49c`: the train, dev and test splits, both ablation training sets, the filter, split and augmentation reports, the tool-to-split assignment and the dataset card. The publish command checks that the repo is private before uploading.

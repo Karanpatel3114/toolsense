@@ -43,7 +43,7 @@ Owner: Karan Patel. A portfolio project for ML and AI engineering roles. It must
 ## Non-negotiables
 
 - **The test split is touched only at the M5 baseline and the final evaluation (M12).** All tuning happens on dev.
-- **Splits are grouped by tool set,** so the same tool schema never appears in both train and test (docs/data.md).
+- **Splits are grouped by tool name,** so the same tool never appears in both train and test (docs/data.md, D-020).
 - **Every model is evaluated with the same prompt format, inputs and metric code.** Failures (invalid JSON, crashes, timeouts) count as wrong.
 - **Every Kaggle notebook** passes the `notebook-checker` subagent, starts with a preflight cell, supports a smoke mode, and checkpoints.
 - **Secrets** (Hugging Face, Weights & Biases, Langfuse, kaggle.json) never enter the repo. No weights, adapters, GGUF files or raw data in git.

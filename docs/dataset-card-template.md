@@ -2,20 +2,56 @@
 license: apache-2.0
 source_datasets:
   - glaiveai/glaive-function-calling-v2
+task_categories:
+  - text-generation
+tags:
+  - function-calling
+  - tool-use
 ---
 
 # ToolSense processed data
 
+Single-turn tool-calling examples for training and evaluating ToolSense, a QLoRA
+fine-tune of Phi-4-mini. Each example has a list of tools (JSON schemas), one user
+message, and the target: a list of calls, or `[]` when no tool should be called.
+
 ## Source
-Derived from Glaive function-calling v2 (Glaive AI, Apache 2.0), revision <rev>.
+Derived from [Glaive function-calling v2](https://huggingface.co/datasets/glaiveai/glaive-function-calling-v2)
+by Glaive AI (Apache 2.0), revision `{revision}`.
+
+**Provenance.** The source card does not describe how the data was generated. Glaive
+stated publicly (dataset discussion #7, 2024-07-08) that it used "an in-house data
+generation pipeline which uses finetuned models (using open source models as the base)"
+and "no hosted model API". This dataset relies on that statement.
+
+## Format
+```json
+{{"id": "glaive-000123", "tools": [{{"name": "...", "description": "...", "parameters": {{...}}}}],
+ "messages": [{{"role": "user", "content": "..."}}], "target_calls": [{{"name": "...", "arguments": {{...}}}}]}}
+```
 
 ## Processing
-- Converted to a unified format: tools, messages and target calls (`[]` for refusals).
-- Filtered: <counts per reason from data_report.md>.
-- Split by tool-set hash: train <n>, dev <n>, test <n>. No tool schema appears in two splits.
+1. Each conversation becomes one example: its first user message, and the assistant's next
+   action (one call, or `[]` for a text reply such as a refusal or a clarifying question).
+2. Filtered (counts per reason):
+
+{filter_table}
+
+3. Split by **tool name**: each function name belongs to exactly one split, so dev and test
+   contain only tools never seen in training. Repeated prompts are limited: train keeps at
+   most {train_max_per_prompt} copies of a prompt, and dev and test keep one copy of prompts
+   never seen in train. Split seed: {seed}.
+
+{split_table}
 
 ## Augmentation (train only)
-<counts per type from augment_report.md>, seed <seed>.
+{augmentation}
 
 ## Intended use and limitations
-For research and portfolio use in training and evaluating tool-calling models. It inherits the source's synthetic nature and any errors not caught by filtering.
+For research and portfolio use in training and evaluating tool-calling models. Not for
+commercial use. The data is synthetic and inherits the source's style and any errors that
+filtering didn't catch. `[]` covers both "no tool fits" and "details are missing". Glaive
+has at most one call per turn, so parallel calls are not represented.
+
+## Credits
+Glaive AI for the source data (Apache 2.0). Processing code: the ToolSense repository (MIT).

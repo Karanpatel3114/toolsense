@@ -40,14 +40,14 @@ M0.1 is the repository's first commit, made directly on `main`. Create `m0-boots
 - [x] M0.6 `docs(decisions): confirm licenses and free-tier terms for every dependency and service`
 
 ## M1: Data (branch `m1-data`)
-Done when: Glaive v2 is converted, filtered and split by tool set, with tests and a private Hub dataset.
+Done when: Glaive v2 is converted, filtered and split by tool name (D-020), with tests and a private Hub dataset.
 
-- [ ] M1.1 `feat(data): load Glaive function-calling v2 at a pinned revision`
-- [ ] M1.2 `feat(data): convert conversations to the unified tools, messages and calls format`
-- [ ] M1.3 `feat(data): filter invalid, duplicate and over-length examples with a report`
-- [ ] M1.4 `feat(data): split train, dev and test grouped by tool-set hash`
-- [ ] M1.5 `test(data): add conversion, filtering and split-leakage tests`
-- [ ] M1.6 `chore(data): publish processed splits to a private Hub dataset with a draft dataset card`
+- [x] M1.1 `feat(data): load Glaive function-calling v2 at a pinned revision`
+- [x] M1.2 `feat(data): convert conversations to the unified tools, messages and calls format`
+- [x] M1.3 `feat(data): filter invalid, duplicate and over-length examples with a report`
+- [x] M1.4 `feat(data): split train, dev and test grouped by tool name`
+- [x] M1.5 `test(data): add conversion, filtering and split-leakage tests`
+- [x] M1.6 `chore(data): publish processed splits to a private Hub dataset with a draft dataset card`
 
 ## M2: Augmentation (branch `m2-augment`)
 Done when: four augmentations pass their invariant tests, and plain and augmented training sets of equal size exist.

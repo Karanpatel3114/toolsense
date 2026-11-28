@@ -21,7 +21,7 @@ refusals.
 
 ## How it works
 
-1. **Data:** Glaive function-calling v2, converted, filtered and split by tool set so no
+1. **Data:** Glaive function-calling v2, converted, filtered and split by tool name so no
    tool schema appears in both training and test data.
 2. **Augmentation:** four code-only augmentations (schema perturbation, distractor tools,
    value swapping, refusal examples).

@@ -1,0 +1,33 @@
+# Data build config (M1). Loaded into toolsense.data.config.DataConfig.
+source:
+  # Glaive function-calling v2, Apache 2.0 (docs/data.md, D-016, D-017).
+  repo_id: glaiveai/glaive-function-calling-v2
+  revision: e7f4b6456019f5d8bcb991ef0dd67d8ff23221ac
+  filename: glaive-function-calling-v2.json
+  # SHA-256 of the file at that revision, so a changed download fails loudly.
+  sha256: e9b5d671812b5ca2fbd7b625a37d5c99a19576c37252cdc806defe256aea6dad
+raw_dir: data/raw/glaive
+processed_dir: data/processed
+tokenizer:
+  # Phi-4-mini's tokenizer.json (MIT), used only to count tokens for the length filter.
+  repo_id: microsoft/Phi-4-mini-instruct
+  revision: cfbefacb99257ffa30c83adab238a50856ac3083
+filter:
+  # Tools + user message + target. The longest kept example is 551 tokens (2026-11-28),
+  # so 1024 leaves room for the chat template and augmentation's extra tools.
+  max_tokens: 1024
+split:
+  # Each tool name goes to exactly one split (D-020). Changing the seed changes the test set,
+  # so it is fixed for the whole project.
+  seed: 20261128
+  dev_fraction: 0.05
+  test_fraction: 0.05
+  # Tools used by more examples than this always go to train, so dev and test hold many
+  # distinct tools (about 345 and 313) instead of a few popular ones (D-020).
+  max_heldout_usage: 100
+  # Glaive repeats generic requests thousands of times (D-021). Train keeps at most this many
+  # copies of a prompt; dev and test keep one copy and drop prompts that appear in train.
+  train_max_per_prompt: 5
+hub:
+  # Private dataset repo under the logged-in owner's account (<user>/<dataset_repo>).
+  dataset_repo: toolsense-data

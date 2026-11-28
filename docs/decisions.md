@@ -85,6 +85,30 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** Hugging Face PRO (paid, violates golden rule 1); a Static Space with in-browser inference (a 2+ GB model in the browser is impractical); Streamlit Community Cloud, Render or Koyeb free tiers (about 1 GB of RAM or less, too small for a 3.8B model, and some need a card).
 - **Consequences:** the demo stays free. M7.4 to M7.6 and M11.3 in docs/PLAN.md, the spec and the serving rule were updated. The owner's Hugging Face account must be over 30 days old with a verified email by M7.
 
+## D-019: Convert each Glaive conversation into one single-turn example
+- **Context:** Glaive conversations are multi-turn (user, assistant, function response, ...). The spec is single-turn: tools plus one user message in, a JSON array of calls (or `[]`) out. Multi-turn agents are a non-goal.
+- **Decision:** each conversation becomes one example: its first user message, and as the target whatever the assistant did next. A `<functioncall>` becomes a one-call list; a text reply (a refusal, or a question asking for missing details) becomes `[]`. On the full file this gives 37,715 call examples and 40,549 no-call examples with tools, plus 34,598 conversations with no tools (dropped by the filter in M1.3).
+- **Alternatives:** extracting every assistant turn with its history (about 2x more call examples, but multi-turn inputs, function responses in the prompt and a different task than BFCL's single-turn categories); using only call examples (would lose the refusal signal that the project targets).
+- **Consequences:** a simple, BFCL-aligned task. `[]` covers both "nothing fits" and "details are missing", which the README notes. Glaive has at most one call per turn, so parallel calls are learned only from augmentation or not at all, and BFCL's parallel categories are expected to stay weak.
+
+## D-020: Split by tool name, not by tool-set hash
+- **Context:** the plan said to group examples by a hash of their whole tool set. But sets overlap: {A} and {A, B} hash differently yet share tool A, so tool A would appear in both train and test. Linking every pair of examples that share a tool makes one connected group holding 94% of the data, which can't be split.
+- **Decision:** assign each normalized tool name to exactly one split (seeded shuffle; dev and test filled to at most 5% of examples each; tools used by more than 100 examples always go to train). An example goes to the split that owns all its tools; examples spanning two splits are dropped (1,690, about 3%).
+- **Alternatives:** tool-set hash (simple, but leaks tools across splits); connected components (no usable test split); random example-level split (memorized tools would inflate scores).
+- **Consequences:** a strictly unseen-tool test: no function name appears in two splits. Dev (1,664) and test (1,644) are about 3.3% each, large enough for confidence intervals of about plus or minus 2.4 points. Train covers only 413 distinct tool names, which schema perturbation (M2.1) helps compensate for.
+
+## D-021: Limit repeated prompts, and keep held-out prompts unseen
+- **Context:** the M1.5 leakage test found that 18.6% of test prompts also appear word for word in train, mostly generic refusals ("Can you order a pizza for me?") paired with different tools. Train's 45,486 examples held only 9,319 distinct prompts; one prompt appeared 1,987 times.
+- **Decision:** train keeps at most 5 copies of a normalized prompt (each with different tools). Dev and test keep one example per prompt and drop prompts that appear anywhere in train (before the cap).
+- **Alternatives:** keep everything (inflated refusal scores, and the model learns "pizza means refuse" instead of reading the tools); exact one-copy dedup in train too (9,319 examples, losing useful tool-list variety); a cap of 10 in train (20,551 examples, still dominated by a few prompts).
+- **Consequences:** train is 16,891 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
+
+## D-026: Normalize tool names across naming styles, and keep dev and test prompts apart
+- **Context:** the M1 code review found that the tool key only lowercased names, so `calculate_tip` (train) and `calculatetip` (test) counted as different tools: 48 groups of style variants spanned splits, breaking the no-shared-tools rule. It also found 21 prompts in both dev and test.
+- **Decision:** the tool key splits names into words from any style (snake, camel, kebab, dotted, spaced), lowercases them, folds simple plurals and joins them (`toolsense.text.name_key`). Dev drops any prompt that is in test. A second, independently written normalization in the tests checks the real splits. The splits were rebuilt before any model saw the test set.
+- **Alternatives:** keep the old key (leaks tools); fuzzy matching on edit distance (merges genuinely different tools like `get_order` and `get_orders_report`).
+- **Consequences:** train 16,761, dev 779, test 794 examples; train now covers 370 distinct tools. All later numbers use these splits.
+
 ---
 
 ## Run log
