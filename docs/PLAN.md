@@ -53,7 +53,7 @@ Done when: Glaive v2 is converted, filtered and split by tool set, with tests an
 Done when: four augmentations pass their invariant tests, and plain and augmented training sets of equal size exist.
 
 - [x] M2.1 `feat(augment): add schema perturbation`
-- [ ] M2.2 `feat(augment): add distractor tools`
+- [x] M2.2 `feat(augment): add distractor tools`
 - [ ] M2.3 `feat(augment): add consistent value swapping`
 - [ ] M2.4 `feat(augment): add refusal examples`
 - [ ] M2.5 `test(augment): add property tests for augmentation invariants`

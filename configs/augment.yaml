@@ -7,3 +7,9 @@ schema_perturbation:
   rename_function_prob: 0.8
   rename_param_prob: 0.4
   reword_description_prob: 0.5
+distractors:
+  # Look-alike tools from the train split added to examples that make a call.
+  min_added: 1
+  max_added: 3
+  # Skip candidates whose description shares this much (Jaccard) with an existing tool's.
+  max_description_overlap: 0.5

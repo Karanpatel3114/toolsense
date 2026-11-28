@@ -103,6 +103,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** keep everything (inflated refusal scores, and the model learns "pizza means refuse" instead of reading the tools); exact one-copy dedup in train too (9,319 examples, losing useful tool-list variety); a cap of 10 in train (20,551 examples, still dominated by a few prompts).
 - **Consequences:** train is 16,891 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
 
+## D-022: Distractors are real train tools, filtered against near-duplicates
+- **Context:** distractor tools must look similar to the right tool without also being a correct answer, or the label becomes wrong.
+- **Decision:** distractors are real tools from the train split (376 unique tools), preferring look-alikes that share a content word with an existing tool (verbs like get or calculate are ignored). Candidates are excluded if their content words are a subset or superset of an existing tool's (`save_contact` next to `create_contact`) or their description overlaps by 50% or more. 1 to 3 are added, only to examples that make a call. On train, 9,443 of 9,527 call examples get distractors.
+- **Alternatives:** synthesized copies of the target with a changed name (more confusable, but often a valid answer too, so labels would be wrong); random tools only (too easy to be useful); adding distractors to refusals (a new tool might fit the request and make `[]` wrong).
+- **Consequences:** harder tool selection with clean labels in almost all cases. Some semantic overlap can remain (for example `search_news_articles` next to `get_news_headlines`), which is a small, accepted source of label noise. Train-only sourcing keeps dev and test tools unseen.
+
 ---
 
 ## Run log
