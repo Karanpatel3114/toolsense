@@ -116,3 +116,45 @@ def test_number_order_is_preserved() -> None:
         )
         if out is not None:
             assert out.target_calls[0].arguments["min"] < out.target_calls[0].arguments["max"]
+
+
+def test_swapped_number_inside_a_nested_argument_skips_example() -> None:
+    props = {"tax_rate": {"type": "integer"}, "items": {"type": "array"}}
+    args = {"tax_rate": 5, "items": [{"name": "notebook", "quantity": 5}]}
+    ex = make("I bought 5 notebooks, tax rate is 5%", args, props)
+    assert all(swap_values(ex, CFG, seed) is None for seed in range(10))
+
+
+def test_dates_in_one_example_keep_their_order() -> None:
+    props = {"start": {"type": "string"}, "end": {"type": "string"}}
+    ex = make("From 2022-05-01 to 2022-11-13", {"start": "2022-05-01", "end": "2022-11-13"}, props)
+    for seed in range(20):
+        out = swap_values(ex, CFG, seed)
+        assert out is not None
+        a = out.target_calls[0].arguments
+        assert a["start"] < a["end"]
+        assert out.messages[0].content == f"From {a['start']} to {a['end']}"
+
+
+def test_years_and_identifiers_are_never_swapped() -> None:
+    for key in ("year", "birth_year", "order_id", "zipCode", "phone_number", "isbn"):
+        ex = make("Value 1990 please", {key: 1990}, {key: {"type": "integer"}})
+        assert swap_values(ex, CFG, 1) is None, key
+
+
+def test_percentages_stay_within_100() -> None:
+    props = {"tip_percentage": {"type": "number"}}
+    for seed in range(30):
+        out = swap_values(make("Tip 90 percent", {"tip_percentage": 90}, props), CFG, seed)
+        if out is not None:
+            assert 0 <= out.target_calls[0].arguments["tip_percentage"] <= 100
+
+
+def test_two_cities_never_become_the_same_city() -> None:
+    props = {"origin": {"type": "string"}, "destination": {"type": "string"}}
+    ex = make("Fly from Paris to Rome", {"origin": "Paris", "destination": "Rome"}, props)
+    for seed in range(50):
+        out = swap_values(ex, CFG, seed)
+        assert out is not None
+        args = out.target_calls[0].arguments
+        assert args["origin"] != args["destination"]
