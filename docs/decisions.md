@@ -101,7 +101,7 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Context:** the M1.5 leakage test found that 18.6% of test prompts also appear word for word in train, mostly generic refusals ("Can you order a pizza for me?") paired with different tools. Train's 45,486 examples held only 9,319 distinct prompts; one prompt appeared 1,987 times.
 - **Decision:** train keeps at most 5 copies of a normalized prompt (each with different tools). Dev and test keep one example per prompt and drop prompts that appear anywhere in train (before the cap).
 - **Alternatives:** keep everything (inflated refusal scores, and the model learns "pizza means refuse" instead of reading the tools); exact one-copy dedup in train too (9,319 examples, losing useful tool-list variety); a cap of 10 in train (20,551 examples, still dominated by a few prompts).
-- **Consequences:** train is 16,892 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
+- **Consequences:** train is 16,891 examples with a balanced mix (56% calls, 44% `[]`), which also halves SFT GPU time. Dev (744) and test (733) are smaller but honest, with confidence intervals of about plus or minus 3.6 points.
 
 ---
 

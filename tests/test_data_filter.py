@@ -101,3 +101,10 @@ def test_write_outputs_round_trip(tmp_path: Path) -> None:
     assert read_jsonl(tmp_path / "filtered.jsonl") == kept
     assert json.loads((tmp_path / "filter_report.json").read_text())["kept"] == 3
     assert (tmp_path / "filter_report.md").read_text().startswith("# Filter report")
+
+
+def test_non_finite_numbers_are_dropped() -> None:
+    _, report = filter_records([call_record('{"order_id": Infinity}')], words, 1000)
+    assert report.dropped["non_finite_number"] == 1
+    nan_call = example([ORDER_TOOL], [ToolCall(name="get_order", arguments={"x": [float("nan")]})])
+    assert content_problem(nan_call) == "non_finite_number"

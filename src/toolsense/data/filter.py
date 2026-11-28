@@ -6,6 +6,7 @@ not an exact duplicate, and it fits the token limit.
 """
 
 import json
+import math
 from collections import Counter
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ REASONS = (
     "no_assistant_turn",
     "no_tools",
     "duplicate_tool_names",
+    "non_finite_number",
     "invalid_tool_schema",
     "unknown_function",
     "schema_violation",
@@ -80,6 +82,17 @@ def dedup_key(ex: Example) -> str:
     return json.dumps(ex.model_dump(exclude={"id"}), sort_keys=True, ensure_ascii=False)
 
 
+def has_non_finite(value: Any) -> bool:
+    """True if a JSON-like value contains NaN or Infinity, which strict JSON can't store."""
+    if isinstance(value, float):
+        return not math.isfinite(value)
+    if isinstance(value, dict):
+        return any(has_non_finite(v) for v in value.values())
+    if isinstance(value, list):
+        return any(has_non_finite(v) for v in value)
+    return False
+
+
 def content_problem(ex: Example) -> str | None:
     """Return the reason an example is invalid, or None if its content is fine."""
     if not ex.tools:
@@ -87,6 +100,8 @@ def content_problem(ex: Example) -> str | None:
     names = [t.name for t in ex.tools]
     if len(set(names)) != len(names):
         return "duplicate_tool_names"
+    if has_non_finite([t.parameters for t in ex.tools] + [c.arguments for c in ex.target_calls]):
+        return "non_finite_number"
     validators: dict[str, Draft7Validator] = {}
     for tool in ex.tools:
         try:
