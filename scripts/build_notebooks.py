@@ -99,6 +99,22 @@ print("toolsense", toolsense.__version__, "at", COMMIT[:7])
 '''
 
 
+def clone_install(commit: str, libs: list[str]) -> str:
+    """Clone the repo at a pinned commit (the configs live there) and install from it."""
+    pins = " ".join(f'"{lib}"' for lib in libs)
+    return f'''# Install toolsense at a pinned commit, with the pinned libraries (configs/pins.yaml).
+import os
+COMMIT = "{commit}"
+!git clone -q {REPO} /kaggle/working/toolsense
+%cd /kaggle/working/toolsense
+!git checkout -q {commit}
+!pip install -q {pins}
+!pip install -q .
+import toolsense
+print("toolsense", toolsense.__version__, "at", COMMIT[:7], "in", os.getcwd())
+'''
+
+
 def markdown(text: str) -> dict[str, object]:
     return {
         "cell_type": "markdown",
@@ -185,6 +201,78 @@ print("PREFLIGHT NOTEBOOK DONE")
             code(preflight(["HF_TOKEN", "WANDB_API_KEY"], need_dataset=False, min_disk_gb=10)),
             code(install(commit, "!pip install -q unsloth")),
             code(work),
+            code(summary),
+        ]
+    )
+
+
+def smoke_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 02 Smoke test (M4.3)
+
+**Purpose:** prove the whole GPU path works before any long run: QLoRA training on a tiny
+slice, saving the adapter, reloading it, and generating answers in our prompt format.
+
+- **Inputs:** the private dataset `toolsense-data` (pinned revision in `configs/train_sft.yaml`).
+- **Outputs:** `/kaggle/working/outputs/smoke-adapter-dev-smoke/` (`run.json`, `predictions.jsonl`)
+  and `/kaggle/working/outputs/smoke_summary.json`. Nothing is pushed to the Hub in smoke mode.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
+- **Smoke mode (default):** 200 training examples, 20 steps, then 20 dev examples generated.
+  About 15-20 minutes, about 0.4 GPU hours. This notebook has no full mode: full training is M6.
+"""
+    config = """# Config: smoke mode only (this notebook exists to test the pipeline).
+SMOKE = True
+TRAIN_CONFIG = "configs/train_sft.yaml"
+EVAL_CONFIG = "configs/eval.yaml"
+assert SMOKE, "02_smoke is smoke-only; full training runs in the M6 SFT notebook."
+"""
+    train = """# 1. Train a tiny QLoRA adapter (package entry point) and save it locally.
+import json, time
+from toolsense.train.sft import run as train_sft
+
+t0 = time.time()
+train_summary = train_sft(TRAIN_CONFIG, smoke=SMOKE, git_commit=COMMIT)
+print(json.dumps(train_summary, indent=2))
+"""
+    generate = """# 2. Free GPU memory, reload the saved adapter and generate on 20 dev examples.
+import gc
+import torch
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig, ModelSpec
+from toolsense.generate import run_spec
+
+gc.collect()
+torch.cuda.empty_cache()
+cfg = load_config(EVAL_CONFIG, EvalConfig)
+adapter = ModelSpec(repo_id=train_summary["adapter_dir"], revision="main",
+                    load_in_4bit=True, max_seq_length=2048)
+run_dir = run_spec(cfg, "smoke-adapter", adapter, "dev", smoke=SMOKE,
+                   git_commit=COMMIT, hardware="Kaggle T4")
+print("wrote", run_dir)
+"""
+    summary = """# Summary: report this back to Claude.
+preds = [json.loads(line) for line in open(run_dir / "predictions.jsonl")]
+summary = {
+    "train": train_summary,
+    "predictions": len(preds),
+    "errors": sum(p.get("error") is not None for p in preds),
+    "examples": [p["output"][:200] for p in preds[:3]],
+    "minutes_total": round((time.time() - t0) / 60, 1),
+}
+with open("/kaggle/working/outputs/smoke_summary.json", "w") as f:
+    json.dump(summary, f, indent=2)
+print(json.dumps(summary, indent=2))
+assert summary["errors"] == 0, "Some generations failed; report this output."
+print("SMOKE TEST PASSED")
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(preflight(["HF_TOKEN", "WANDB_API_KEY"], need_dataset=True, min_disk_gb=20)),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(train),
+            code(generate),
             code(summary),
         ]
     )

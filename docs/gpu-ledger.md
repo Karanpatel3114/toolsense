@@ -10,4 +10,5 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 ## Runs
 | Date | Task | Notebook | Mode (smoke or full) | Hours | Quota left this week | Result | Commit |
 |---|---|---|---|---|---|---|---|
+| 2026-11-28 | M4.2 | 01_preflight | interactive (no training) | ~0.1 | ~24.5 h (5:20 used before this run) | Passed: T4, secrets, Hub, disk; Python 3.13, torch 2.11.0+cu130, transformers 5.17.0, trl 1.15.0, peft 0.21.2, bitsandbytes 0.50.2, unsloth 2026.11.12 import together. A background (commit) run sat queued for about an hour and was cancelled; ran in the editor instead | e4d0acc |
 | | | | | | | | |

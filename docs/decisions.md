@@ -163,4 +163,5 @@ Every Kaggle failure and its fix, so it never happens twice (see the `kaggle-deb
 
 | Date | Notebook | Problem | Fix (commit) |
 |---|---|---|---|
+| 2026-11-28 | 01_preflight | "Save & Run All" background run stayed QUEUED for about an hour (no reason shown by Kaggle) | Cancelled it and used Run All in the editor, which started at once; prefer interactive runs for short jobs when the queue is long |
 | | | | |

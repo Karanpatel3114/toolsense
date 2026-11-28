@@ -128,18 +128,17 @@ def load_examples(split: SplitName, cfg: EvalConfig, cache: Path) -> list[Exampl
     return read_jsonl(fetch(file, cache))
 
 
-def run(
-    config_path: str | Path,
-    model: str,
+def run_spec(
+    cfg: EvalConfig,
+    name: str,
+    spec: ModelSpec,
     split: SplitName,
     smoke: bool,
     git_commit: str,
     hardware: str,
     out_root: Path = Path("/kaggle/working/outputs"),
 ) -> Path:
-    """Generate predictions for one model on one split; return the run folder."""
-    cfg = load_config(config_path, EvalConfig)
-    spec = cfg.models[model]
+    """Generate predictions with any model spec (e.g. a freshly trained local adapter)."""
     examples = load_examples(split, cfg, out_root.parent / "data")
     if smoke:
         examples = examples[: cfg.generation.smoke_examples]
@@ -147,7 +146,7 @@ def run(
     preds = generate_predictions(examples, render, generate_batch, cfg.generation.batch_size)
     info = RunInfo.model_validate(
         {
-            "model": model,
+            "model": name,
             "split": split,
             "git_commit": git_commit,
             "date": dt.date.today().isoformat(),
@@ -162,4 +161,18 @@ def run(
             "latency_mode": "batched (batch time / batch size)",
         }
     )
-    return write_run(out_root / f"{model}-{split}{'-smoke' if smoke else ''}", info, preds)
+    return write_run(out_root / f"{name}-{split}{'-smoke' if smoke else ''}", info, preds)
+
+
+def run(
+    config_path: str | Path,
+    model: str,
+    split: SplitName,
+    smoke: bool,
+    git_commit: str,
+    hardware: str,
+    out_root: Path = Path("/kaggle/working/outputs"),
+) -> Path:
+    """Generate predictions for one configured model on one split; return the run folder."""
+    cfg = load_config(config_path, EvalConfig)
+    return run_spec(cfg, model, cfg.models[model], split, smoke, git_commit, hardware, out_root)
