@@ -82,3 +82,34 @@ def test_publish_refuses_public_repo(cfg: DataConfig, processed: Path) -> None:
     with pytest.raises(PublicRepoError):
         publish(hub, cfg, stage(cfg, processed, processed / "hub"))
     assert all(name != "upload_folder" for name, _ in hub.calls)
+
+
+def test_stage_includes_augmented_sets_and_card_section(
+    cfg: DataConfig, processed: Path, tmp_path: Path
+) -> None:
+    from toolsense.data.publish import AUGMENTED_FILES
+
+    aug = tmp_path / "augmented"
+    aug.mkdir()
+    for name in AUGMENTED_FILES:
+        (aug / name).write_text("{}\n")
+    report = {
+        "seed": 9,
+        "train_size": 10,
+        "available": {"schema": 10, "distractor": 6, "values": 3, "refusal": 7},
+        "used_in_augmented_set": {
+            "schema": 2,
+            "distractor": 1,
+            "values": 1,
+            "refusal": 1,
+            "original": 5,
+        },
+        "with_calls": {"plain": 6, "augmented": 7},
+    }
+    (aug / "augment_report.json").write_text(json.dumps(report))
+    staging = stage(cfg, processed, tmp_path / "hub", aug)
+    assert {*AUGMENTED_FILES} <= {p.name for p in staging.iterdir()}
+    card = (staging / "README.md").read_text()
+    assert "| distractor | 6 | 1 |" in card
+    assert "| augmented | 10 | 7 | 3 |" in card
+    assert "Not added yet" not in card

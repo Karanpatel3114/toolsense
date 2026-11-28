@@ -65,6 +65,8 @@ Dropped: 1,690 examples whose tools span two splits, then repeated prompts (trai
 
 **The ablation:** plain and augmented training sets have the **same number of examples**. The augmented set mixes in augmented examples at the configured ratio.
 
+First build (2026-11-28, seed 20261129, `uv run python -m toolsense.augment`): both sets have 16,891 examples. The augmented set is half original train examples (8,445) and half augmented: schema 3,378, distractor 2,112, values 1,267, refusal 1,689, sampled from 16,891 / 9,443 / 4,801 / 9,527 generated (none over the token limit). Calls vs `[]`: plain 9,527 / 7,364, augmented 10,030 / 6,861. Details in D-022 to D-024.
+
 ## Golden set (M3.7)
 50 fixed dev examples covering single calls, multiple calls, refusals and distractors, stored in `ci/golden.jsonl` for the CI evaluation gate.
 
