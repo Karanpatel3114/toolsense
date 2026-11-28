@@ -33,7 +33,13 @@
       "Read(~/.kaggle/access_token)",
       "Read(~/.cache/huggingface/token)",
       "Read(~/.cache/huggingface/stored_tokens)",
-      "Read(~/.kaggle/credentials.json)"
+      "Read(~/.kaggle/credentials.json)",
+      "Bash(cat ~/.kaggle:*)",
+      "Bash(cat ~/.cache/huggingface:*)",
+      "Bash(less ~/.kaggle:*)",
+      "Bash(head ~/.kaggle:*)",
+      "Bash(tail ~/.kaggle:*)",
+      "Bash(cat .env:*)"
     ]
   }
 }

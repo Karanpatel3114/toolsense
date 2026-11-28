@@ -53,3 +53,40 @@ def test_latest_checkpoint_picks_the_highest_step(tmp_path: Path) -> None:
     for step in (200, 1000, 400):
         (tmp_path / f"checkpoint-{step}").mkdir()
     assert latest_checkpoint(tmp_path) == tmp_path / "checkpoint-1000"
+
+
+def test_each_run_gets_its_own_adapter_repo() -> None:
+    from toolsense.train.config import adapter_repo_name
+
+    cfg = load_config(ROOT / "configs" / "train_sft.yaml", TrainConfig)
+    augmented = cfg.model_copy(update={"run_name": "sft-augmented"})
+    assert adapter_repo_name(cfg) == "toolsense-phi4mini-sft-plain"
+    assert adapter_repo_name(augmented) != adapter_repo_name(cfg)
+
+
+def test_resume_prefers_local_checkpoint_and_reads_its_step(tmp_path: Path) -> None:
+    import json
+
+    from toolsense.train.sft import checkpoint_step, checkpoint_to_resume
+
+    assert checkpoint_to_resume(tmp_path, repo=None) is None
+    ckpt = tmp_path / "checkpoint-400"
+    ckpt.mkdir()
+    (ckpt / "trainer_state.json").write_text(json.dumps({"global_step": 400}))
+    assert checkpoint_to_resume(tmp_path, repo="someone/repo") == ckpt  # local wins, no Hub call
+    assert checkpoint_step(ckpt) == 400
+
+
+def test_resume_from_hub_needs_a_trainer_state(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    import huggingface_hub
+
+    from toolsense.train.sft import checkpoint_to_resume
+
+    def fake_download(repo: str, allow_patterns: list[str], local_dir: Path) -> str:
+        (Path(local_dir) / "last-checkpoint").mkdir(parents=True, exist_ok=True)
+        return str(local_dir)
+
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
+    assert checkpoint_to_resume(tmp_path, repo="someone/repo") is None  # no trainer_state.json
+    (tmp_path / "last-checkpoint" / "trainer_state.json").write_text('{"global_step": 600}')
+    assert checkpoint_to_resume(tmp_path, repo="someone/repo") == tmp_path / "last-checkpoint"

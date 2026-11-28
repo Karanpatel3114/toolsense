@@ -56,6 +56,11 @@ class TrainConfig(StrictModel):
     chat_markers: ChatMarkers
     train_data: HubFile
     output_dir: Path
-    adapter_repo: str  # private Hub model repo name under the owner's account
+    adapter_repo_prefix: str  # private Hub repo is <owner>/<prefix>-<run_name>, one per run
     wandb_project: str
     smoke: SmokeConfig
+
+
+def adapter_repo_name(cfg: TrainConfig) -> str:
+    """One private repo per run, so the plain and augmented runs never share checkpoints."""
+    return f"{cfg.adapter_repo_prefix}-{cfg.run_name}"
