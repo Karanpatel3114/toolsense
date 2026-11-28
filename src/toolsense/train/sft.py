@@ -33,6 +33,9 @@ def load_model(cfg: TrainConfig) -> tuple[Any, Any]:
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=cfg.base_model.repo_id,
         revision=cfg.base_model.revision,
+        # Load Microsoft's pinned revision, not Unsloth's pre-quantized mirror (which
+        # would silently drop the revision pin); it is quantized to 4-bit on load.
+        use_exact_model_name=True,
         max_seq_length=cfg.base_model.max_seq_length,
         load_in_4bit=cfg.base_model.load_in_4bit,
         dtype=None,  # Unsloth picks fp16 on a T4 (no bf16 support)
@@ -77,6 +80,7 @@ def checkpoint_to_resume(output_dir: Path, repo: str | None) -> Path | None:
 
 def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]:
     """Train, save and push the adapter; return a summary for the notebook to print."""
+    import unsloth  # noqa: F401  (must come before trl/transformers so its patches apply)
     from datasets import Dataset
     from trl import SFTConfig, SFTTrainer
     from unsloth.chat_templates import train_on_responses_only

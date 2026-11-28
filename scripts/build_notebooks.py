@@ -102,6 +102,7 @@ print("toolsense", toolsense.__version__, "at", COMMIT[:7])
 def clone_install(commit: str, libs: list[str]) -> str:
     """Clone the repo at a pinned commit (the configs live there) and install from it."""
     pins = " ".join(f'"{lib}"' for lib in libs)
+    expected = {lib.split("==")[0]: lib.split("==")[1] for lib in libs} | IMAGE_LIBS
     return f'''# Install toolsense at a pinned commit, with the pinned libraries (configs/pins.yaml).
 import os
 COMMIT = "{commit}"
@@ -110,8 +111,14 @@ COMMIT = "{commit}"
 !git checkout -q {commit}
 !pip install -q {pins}
 !pip install -q .
-import toolsense
-print("toolsense", toolsense.__version__, "at", COMMIT[:7], "in", os.getcwd())
+import importlib.metadata, subprocess, toolsense
+head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+assert head == COMMIT, f"checked out {{head[:7]}}, expected {{COMMIT[:7]}}: the git checkout failed"
+EXPECTED = {expected!r}
+versions = {{pkg: importlib.metadata.version(pkg) for pkg in EXPECTED}}
+wrong = {{p: (v, EXPECTED[p]) for p, v in versions.items() if v != EXPECTED[p]}}
+assert not wrong, f"library versions differ from the proven set (got, expected): {{wrong}}"
+print("toolsense", toolsense.__version__, "at", COMMIT[:7], "| versions OK:", versions)
 '''
 
 
@@ -239,6 +246,7 @@ import gc
 import torch
 from toolsense.config import load_config
 from toolsense.eval_config import EvalConfig, ModelSpec
+from pathlib import Path
 from toolsense.generate import run_spec
 
 gc.collect()
@@ -252,10 +260,18 @@ print("wrote", run_dir)
 """
     summary = """# Summary: report this back to Claude.
 preds = [json.loads(line) for line in open(run_dir / "predictions.jsonl")]
+import math
+from toolsense.generate import load_examples
+from toolsense.parsing import parse_output
+
+examples = {e.id: e for e in load_examples("dev", cfg, Path("/kaggle/working/data"))}
+parsed = [parse_output(p["output"], examples[p["id"]].tools) for p in preds if not p.get("error")]
 summary = {
     "train": train_summary,
+    "versions": versions,
     "predictions": len(preds),
     "errors": sum(p.get("error") is not None for p in preds),
+    "valid_json": sum(r.valid_json for r in parsed),
     "examples": [p["output"][:200] for p in preds[:3]],
     "minutes_total": round((time.time() - t0) / 60, 1),
 }
@@ -263,6 +279,8 @@ with open("/kaggle/working/outputs/smoke_summary.json", "w") as f:
     json.dump(summary, f, indent=2)
 print(json.dumps(summary, indent=2))
 assert summary["errors"] == 0, "Some generations failed; report this output."
+assert math.isfinite(train_summary["train_loss"]), "Training loss is not a number (fp16 overflow?)."
+assert summary["valid_json"] > 0, "No output parsed as a JSON list of calls; report this output."
 print("SMOKE TEST PASSED")
 """
     return notebook(
@@ -278,15 +296,39 @@ print("SMOKE TEST PASSED")
     )
 
 
+# Library versions proven by the preflight run on a Kaggle T4 (2026-11-28, docs/gpu-ledger.md).
+# torch and xformers come with the Kaggle image and Unsloth; they are checked, not reinstalled.
+PROVEN_LIBS = [
+    "unsloth==2026.11.12",
+    "unsloth_zoo==2026.11.12",
+    "transformers==5.17.0",
+    "trl==1.15.0",
+    "peft==0.21.2",
+    "bitsandbytes==0.50.2",
+    "accelerate==1.15.0",
+    "datasets==4.8.5",
+]
+
+# Versions that come with the Kaggle image (2026-11-18 environment) and Unsloth's install,
+# checked after installing but not reinstalled.
+IMAGE_LIBS = {"torch": "2.11.0+cu130", "xformers": "0.0.36", "huggingface_hub": "1.33.0"}
+
+BUILDERS = {
+    "01_preflight": lambda commit: preflight_notebook(commit),
+    "02_smoke": lambda commit: smoke_notebook(commit, PROVEN_LIBS),
+}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--commit", required=True, help="pushed toolsense commit to install")
+    parser.add_argument("--only", nargs="+", choices=sorted(BUILDERS), default=sorted(BUILDERS))
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    notebooks = {"01_preflight.ipynb": preflight_notebook(args.commit)}
-    for name, nb in notebooks.items():
-        (OUT / name).write_text(json.dumps(nb, indent=1) + "\n")
-        print("wrote", OUT / name)
+    for name in args.only:
+        path = OUT / f"{name}.ipynb"
+        path.write_text(json.dumps(BUILDERS[name](args.commit), indent=1) + "\n")
+        print("wrote", path)
 
 
 if __name__ == "__main__":

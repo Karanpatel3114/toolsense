@@ -85,12 +85,13 @@ def load_generator(
 ) -> tuple[Callable[[Example], str], GenerateBatch]:
     """Load a model with Unsloth (4-bit) and return (render, generate_batch)."""
     import torch
-    from unsloth import FastLanguageModel
+    from unsloth import FastLanguageModel  # before torch/transformers, so its patches apply
 
     name = owner_repo(spec.repo_id) if spec.adapter else spec.repo_id
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=name,
         revision=spec.revision,
+        use_exact_model_name=True,  # honour the pinned repo and revision (no mirror swap)
         max_seq_length=spec.max_seq_length,
         load_in_4bit=spec.load_in_4bit,
         dtype=None,
