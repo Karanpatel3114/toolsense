@@ -46,7 +46,7 @@ Done when: Glaive v2 is converted, filtered and split by tool set, with tests an
 - [x] M1.2 `feat(data): convert conversations to the unified tools, messages and calls format`
 - [x] M1.3 `feat(data): filter invalid, duplicate and over-length examples with a report`
 - [x] M1.4 `feat(data): split train, dev and test grouped by tool name`
-- [ ] M1.5 `test(data): add conversion, filtering and split-leakage tests`
+- [x] M1.5 `test(data): add conversion, filtering and split-leakage tests`
 - [ ] M1.6 `chore(data): publish processed splits to a private Hub dataset with a draft dataset card`
 
 ## M2: Augmentation (branch `m2-augment`)
