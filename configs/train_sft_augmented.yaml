@@ -41,3 +41,4 @@ wandb_project: toolsense
 smoke:
   examples: 200
   max_steps: 20
+  save_steps: 10  # smoke also pushes a checkpoint, testing the resume path

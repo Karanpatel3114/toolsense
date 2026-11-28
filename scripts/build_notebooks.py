@@ -450,6 +450,11 @@ evaluated on dev and the BFCL dev subset in the same session. Test is not touche
   about 0.3 GPU hours.
 - **Full mode:** about 1.8 hours of training plus about 20 minutes of evaluation per variant,
   about 4.5 hours in total (under the 6-hour limit). Keep the tab open and the Mac awake.
+- **If the tab disconnects:** click Run All again. Training resumes from the last checkpoint
+  pushed to the Hub (at most about 22 minutes are lost). If the plain variant had already
+  finished, add it to `SKIP` first so it isn't trained and evaluated again.
+- Smoke mode also pushes to separate `-smoke` repos and logs to W&B, so every full-mode step
+  is tested before the long run.
 """
     config = """# Config: run smoke mode first, always. Set SMOKE = False only after smoke passes.
 SMOKE = True
@@ -457,6 +462,7 @@ VARIANTS = {"sft_plain": "configs/train_sft.yaml",
             "sft_augmented": "configs/train_sft_augmented.yaml"}
 EVAL_CONFIG = "configs/eval.yaml"
 EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+SKIP = set()  # after a disconnect, add variants that already finished, e.g. {"sft_plain"}
 import logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", force=True)
 """
@@ -472,6 +478,9 @@ cfg = load_config(EVAL_CONFIG, EvalConfig)
 t0 = time.time()
 results = {}
 for name, train_config in VARIANTS.items():
+    if name in SKIP:
+        print("skipping", name)
+        continue
     try:
         train_summary = train_sft(train_config, smoke=SMOKE, git_commit=COMMIT)
         gc.collect(); torch.cuda.empty_cache()

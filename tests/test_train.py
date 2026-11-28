@@ -64,32 +64,79 @@ def test_each_run_gets_its_own_adapter_repo() -> None:
     assert adapter_repo_name(augmented) != adapter_repo_name(cfg)
 
 
+FINGERPRINT = {"run_name": "sft-plain", "smoke": False, "config_sha256": "abc"}
+
+
+def write_meta(folder: Path, meta: dict[str, object]) -> None:
+    import json
+
+    from toolsense.train.sft import RUN_META
+
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / RUN_META).write_text(json.dumps(meta))
+
+
 def test_resume_prefers_local_checkpoint_and_reads_its_step(tmp_path: Path) -> None:
     import json
 
     from toolsense.train.sft import checkpoint_step, checkpoint_to_resume
 
-    assert checkpoint_to_resume(tmp_path, repo=None) is None
-    ckpt = tmp_path / "checkpoint-400"
-    ckpt.mkdir()
+    out, resume_dir = tmp_path / "run", tmp_path / "resume"
+    assert checkpoint_to_resume(out, None, resume_dir, FINGERPRINT) is None
+    ckpt = out / "checkpoint-400"
+    ckpt.mkdir(parents=True)
     (ckpt / "trainer_state.json").write_text(json.dumps({"global_step": 400}))
-    assert checkpoint_to_resume(tmp_path, repo="someone/repo") == ckpt  # local wins, no Hub call
+    write_meta(out, FINGERPRINT)
+    assert checkpoint_to_resume(out, "someone/repo", resume_dir, FINGERPRINT) == ckpt
     assert checkpoint_step(ckpt) == 400
 
 
-def test_resume_from_hub_needs_a_trainer_state(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
-    import huggingface_hub
+def test_stale_checkpoint_from_another_config_is_refused(tmp_path: Path) -> None:
+    import pytest
 
-    from toolsense.train.sft import checkpoint_to_resume
+    from toolsense.train.sft import StaleCheckpointError, checkpoint_to_resume
+
+    out = tmp_path / "run"
+    (out / "checkpoint-1000").mkdir(parents=True)
+    write_meta(out, {**FINGERPRINT, "config_sha256": "different"})
+    with pytest.raises(StaleCheckpointError):
+        checkpoint_to_resume(out, None, tmp_path / "resume", FINGERPRINT)
+
+
+def test_resume_from_hub_needs_state_and_matching_meta(monkeypatch, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    import huggingface_hub
+    import pytest
+
+    from toolsense.train.sft import StaleCheckpointError, checkpoint_to_resume
+
+    resume_dir = tmp_path / "resume"
 
     def fake_download(repo: str, allow_patterns: list[str], local_dir: Path) -> str:
         (Path(local_dir) / "last-checkpoint").mkdir(parents=True, exist_ok=True)
         return str(local_dir)
 
     monkeypatch.setattr(huggingface_hub, "snapshot_download", fake_download)
-    assert checkpoint_to_resume(tmp_path, repo="someone/repo") is None  # no trainer_state.json
-    (tmp_path / "last-checkpoint" / "trainer_state.json").write_text('{"global_step": 600}')
-    assert checkpoint_to_resume(tmp_path, repo="someone/repo") == tmp_path / "last-checkpoint"
+    out = tmp_path / "run"
+    assert checkpoint_to_resume(out, "someone/repo", resume_dir, FINGERPRINT) is None
+    (resume_dir / "last-checkpoint" / "trainer_state.json").write_text('{"global_step": 600}')
+    with pytest.raises(StaleCheckpointError):  # no metadata: can't prove it's the same run
+        checkpoint_to_resume(out, "someone/repo", resume_dir, FINGERPRINT)
+    write_meta(resume_dir, FINGERPRINT)
+    found = checkpoint_to_resume(out, "someone/repo", resume_dir, FINGERPRINT)
+    assert found == resume_dir / "last-checkpoint"
+
+
+def test_fingerprint_changes_with_config_and_mode() -> None:
+    from toolsense.train.sft import run_fingerprint
+
+    cfg = load_config(ROOT / "configs" / "train_sft.yaml", TrainConfig)
+    other = cfg.model_copy(update={"run_name": "sft-augmented"})
+    assert run_fingerprint(cfg, False) == run_fingerprint(cfg, False)
+    assert run_fingerprint(cfg, False) != run_fingerprint(cfg, True)
+    assert (
+        run_fingerprint(cfg, False)["config_sha256"]
+        != run_fingerprint(other, False)["config_sha256"]
+    )
 
 
 def test_ablation_configs_differ_only_in_run_name_and_data() -> None:

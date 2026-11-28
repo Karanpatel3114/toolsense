@@ -11,6 +11,7 @@ if one exists. The adapter is pushed to a private Hub repo. Heavy libraries are 
 inside the functions so the package stays importable on the Mac.
 """
 
+import hashlib
 import json
 import logging
 import os
@@ -69,20 +70,62 @@ def checkpoint_step(checkpoint: Path) -> int:
     return int(state["global_step"])
 
 
-def checkpoint_to_resume(output_dir: Path, repo: str | None) -> Path | None:
-    """The newest local checkpoint, else the last one pushed to the Hub by a stopped session."""
+RUN_META = "toolsense_run.json"
+
+
+class StaleCheckpointError(RuntimeError):
+    """A checkpoint exists but was made by a different configuration."""
+
+
+def run_fingerprint(cfg: TrainConfig, smoke: bool) -> dict[str, Any]:
+    """What a checkpoint must match to be resumed: the exact config and mode."""
+    config_json = cfg.model_dump_json()
+    return {
+        "run_name": cfg.run_name,
+        "smoke": smoke,
+        "config_sha256": hashlib.sha256(config_json.encode()).hexdigest(),
+    }
+
+
+def _check_meta(meta_file: Path, fingerprint: dict[str, Any]) -> None:
+    found = json.loads(meta_file.read_text()) if meta_file.is_file() else None
+    if found != fingerprint:
+        raise StaleCheckpointError(
+            f"checkpoint at {meta_file.parent} was made by a different run or config "
+            f"({found} vs {fingerprint}); delete it or change run_name to start fresh"
+        )
+
+
+def checkpoint_to_resume(
+    output_dir: Path, repo: str | None, resume_dir: Path, fingerprint: dict[str, Any]
+) -> Path | None:
+    """The newest local checkpoint, else the Hub's last one; both must match the fingerprint.
+
+    The Hub copy is downloaded to ``resume_dir`` (outside ``output_dir``) so the Trainer
+    doesn't upload the stale copy again next to new checkpoints.
+    """
     local = latest_checkpoint(output_dir)
-    if local is not None or repo is None:
+    if local is not None:
+        _check_meta(output_dir / RUN_META, fingerprint)
         return local
+    if repo is None:
+        return None
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import RepositoryNotFoundError
 
     try:
-        path = snapshot_download(repo, allow_patterns=["last-checkpoint/*"], local_dir=output_dir)
+        path = Path(
+            snapshot_download(
+                repo, allow_patterns=["last-checkpoint/*", RUN_META], local_dir=resume_dir
+            )
+        )
     except RepositoryNotFoundError:
         return None
-    candidate = Path(path) / "last-checkpoint"
-    return candidate if (candidate / "trainer_state.json").is_file() else None
+    candidate = path / "last-checkpoint"
+    if not (candidate / "trainer_state.json").is_file():
+        return None
+    _check_meta(path / RUN_META, fingerprint)
+    return candidate
 
 
 def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]:
@@ -101,10 +144,21 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         max_steps = cfg.smoke.max_steps
     model, tokenizer = load_model(cfg)
     dataset = Dataset.from_list(sft_texts(examples, tokenizer))
-    repo = None if smoke else owner_repo(adapter_repo_name(cfg))
-    # Smoke runs get their own folder and never resume, so they can't mix with full runs.
-    output_dir = cfg.output_dir / ("smoke" if smoke else cfg.run_name)
-    use_wandb = bool(os.environ.get("WANDB_API_KEY")) and not smoke
+    # Smoke runs exercise every full-mode step (Hub checkpoint push, final push, W&B) against
+    # a separate "-smoke" repo and folder, and never resume, so they can't mix with full runs.
+    suffix = "-smoke" if smoke else ""
+    repo = owner_repo(adapter_repo_name(cfg) + suffix)
+    output_dir = cfg.output_dir / (cfg.run_name + suffix)
+    save_steps = cfg.smoke.save_steps if smoke else t.save_steps
+    fingerprint = run_fingerprint(cfg, smoke)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    resume = None
+    if not smoke:
+        resume = checkpoint_to_resume(
+            output_dir, repo, cfg.output_dir / f"{cfg.run_name}-resume", fingerprint
+        )
+    (output_dir / RUN_META).write_text(json.dumps(fingerprint))  # pushed with checkpoints
+    use_wandb = bool(os.environ.get("WANDB_API_KEY"))
     if use_wandb:
         os.environ.setdefault("WANDB_PROJECT", cfg.wandb_project)
     trainer = SFTTrainer(
@@ -124,16 +178,16 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
             weight_decay=t.weight_decay,
             lr_scheduler_type=t.lr_scheduler,
             logging_steps=min(t.logging_steps, max_steps),
-            save_steps=t.save_steps,
+            save_steps=save_steps,
             save_total_limit=t.save_total_limit,
             fp16=True,
             bf16=False,
             optim="adamw_8bit",
             seed=t.seed,
             report_to="wandb" if use_wandb else "none",
-            run_name=f"{cfg.run_name}-{git_commit[:7]}{'-smoke' if smoke else ''}",
-            # Full runs push each checkpoint to the private repo, so a stopped session resumes.
-            push_to_hub=repo is not None,
+            run_name=f"{cfg.run_name}-{git_commit[:7]}{suffix}",
+            # Each checkpoint goes to the private repo, so a stopped session resumes.
+            push_to_hub=True,
             hub_model_id=repo,
             hub_strategy="checkpoint",
             hub_private_repo=True,
@@ -144,15 +198,30 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         instruction_part=cfg.chat_markers.instruction_part,
         response_part=cfg.chat_markers.response_part,
     )
-    resume = None if smoke else checkpoint_to_resume(output_dir, repo)
     start = time.time()
-    stats = trainer.train(resume_from_checkpoint=str(resume) if resume else None)
+    try:
+        stats = trainer.train(resume_from_checkpoint=str(resume) if resume else None)
+        if use_wandb:
+            import wandb
+
+            # Log the full config and commit with the run (rule: config, commit and seed).
+            wandb.config.update(
+                {"toolsense": cfg.model_dump(mode="json"), "git_commit": git_commit},
+                allow_val_change=True,
+            )
+    finally:
+        if use_wandb:
+            import wandb
+
+            wandb.finish()  # so the next run in this session starts its own W&B run
     adapter_dir = output_dir / "adapter"
     model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
-    if repo is not None:
-        model.push_to_hub(repo, private=True, commit_message=f"{cfg.run_name} @ {git_commit[:7]}")
-        tokenizer.push_to_hub(repo, private=True)
+    finish_push = getattr(trainer, "_finish_current_push", None)
+    if callable(finish_push):
+        finish_push()  # let the last checkpoint upload finish before the final push
+    model.push_to_hub(repo, private=True, commit_message=f"{cfg.run_name} @ {git_commit[:7]}")
+    tokenizer.push_to_hub(repo, private=True)
     return {
         "run_name": cfg.run_name,
         "smoke": smoke,
