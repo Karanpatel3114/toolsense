@@ -78,7 +78,7 @@ Done when: a preflight notebook and a 20-minute smoke training run both pass on 
 - [x] M4.2 `feat(notebooks): add the preflight notebook` **(Kaggle, ~0.1h)**
 - [x] M4.3 `feat(notebooks): add the smoke notebook for tiny training, saving, reloading and generation` **(Kaggle, ~0.4h)**
 - [x] M4.4 `chore(configs): pin the library versions proven by the smoke run`
-- [ ] M4.5 `docs(decisions): record the Kaggle setup, pins and smoke results`
+- [x] M4.5 `docs(decisions): record the Kaggle setup, pins and smoke results`
 
 ## M5: Baselines (branch `m5-baselines`)
 Done when: base Phi-4-mini and Qwen3-8B have dev, test and BFCL results.

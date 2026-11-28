@@ -156,6 +156,16 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** browser only (slower turnaround); passing tokens through a private Kaggle dataset (a token stored in a file, rejected for security).
 - **Consequences:** faster runs with the same free GPU quota and the same preflight and smoke-first rules. Every run still gets a line in docs/gpu-ledger.md.
 
+## D-031: Kaggle setup, library pins and smoke results (M4)
+- **Context:** M4 had to prove the GPU path on a free Kaggle T4 before any long run, and fix the library versions every later notebook uses.
+- **Decision:**
+  - **Environment:** Kaggle's 2026-11-18 image, which runs Python 3.13.16 with torch 2.11.0+cu130 on a Tesla T4. Pinned in `configs/pins.yaml`: Unsloth and unsloth_zoo 2026.11.12, transformers 5.17.0, TRL 1.15.0, PEFT 0.21.2, bitsandbytes 0.50.2, accelerate 1.15.0, datasets 4.8.5; torch, xformers 0.0.36 and huggingface_hub 1.33.0 come with the image and are checked, not reinstalled. Notebooks clone the repo at a pinned commit (configs live there) and assert the commit and every version before working.
+  - **Loading:** Unsloth is imported before TRL and transformers, so its trainer patches apply. `use_exact_model_name=True` keeps the pinned Microsoft revision; without it Unsloth silently swaps in its own 4-bit mirror and drops the revision pin.
+  - **Running:** short jobs (under about 30 minutes) run in the editor with Run All; long jobs run as background versions, switching to the editor if one is still queued after 15 minutes (the first background run sat queued for about an hour).
+  - **Smoke result:** 200 examples x 20 steps in 2.2 minutes (about 6.6 s per step at an effective batch of 16), loss 0.167, adapter saved and reloaded, 20 of 20 dev answers valid JSON. A full 1,000-step SFT run is estimated at about 1.8 hours.
+- **Alternatives:** Unsloth's pre-quantized mirror (faster download, but not the pinned revision); unpinned installs (the failure mode of the previous project); plain transformers and PEFT without Unsloth (D-007 fallback, slower on a T4).
+- **Consequences:** every later notebook installs the same proven versions and fails within minutes if anything differs. GPU used in M4: about 0.2 hours.
+
 ---
 
 ## Run log
