@@ -14,5 +14,5 @@
 - **Uncertainty:** 95% bootstrap confidence intervals over examples for every headline number, with the example counts shown.
 - **Test-split discipline:** the test split and the full BFCL set are run at the M5 baseline and in the final evaluation (M12) only. All tuning (hyperparameters, augmentation choices, DPO settings, prompt format) uses dev and a fixed BFCL dev subset.
 - **Comparisons:** base Phi-4-mini (zero-shot), ToolSense SFT without augmentation, ToolSense SFT with augmentation, ToolSense + DPO, and Qwen3-8B zero-shot (4-bit, evaluation only) as the larger reference.
-- **Results files:** every run writes `eval/results/<date>-<shorthash>-<split>/` with `metrics.json`, `metrics.md`, predictions and the exact configs and model revisions.
+- **Results files:** every run writes a new `eval/results/<date>-<shorthash>-<model>-<split>/` (never overwritten) with `metrics.json`, `metrics.md`, predictions and the exact configs and model revisions.
 - **Honest write-up:** report every system next to the others, including where fine-tuning didn't help, and state the limitations.

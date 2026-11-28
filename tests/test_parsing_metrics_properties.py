@@ -113,13 +113,17 @@ score_lists = st.lists(
 
 @settings(max_examples=150, deadline=None)
 @given(scores=score_lists, data=st.data())
-def test_metrics_are_bounded_bracketed_and_order_free(
-    scores: list[ExampleScore], data: Any
-) -> None:
+def test_metrics_are_bounded_and_order_free(scores: list[ExampleScore], data: Any) -> None:
     metrics = aggregate(scores, CFG)
-    for m in metrics.values():
-        assert 0.0 <= m.low <= m.value + 1e-12 and m.value <= m.high + 1e-12 and m.high <= 1.0
-        assert 0 < m.n <= len(scores)
+    for name, m in metrics.items():
+        # A percentile interval need not contain a ratio's point estimate; check bounds only.
+        assert 0.0 <= m.low <= m.high <= 1.0 and 0.0 <= m.value <= 1.0
+        limit = (
+            sum(s.predicted_calls for s in scores)
+            if name == "hallucinated_name_rate"
+            else len(scores)
+        )
+        assert 0 < m.n <= limit
     shuffled = data.draw(st.permutations(scores))
     again = aggregate(shuffled, CFG)
     assert {k: v.value for k, v in metrics.items()} == {k: v.value for k, v in again.items()}

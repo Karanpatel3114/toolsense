@@ -37,7 +37,13 @@ def cfg(tmp: Path) -> EvalConfig:
 def write_run(tmp: Path, split: str, preds: list[dict[str, Any]]) -> Path:
     run = tmp / "run"
     run.mkdir(exist_ok=True)
-    info = {"model": "fake", "split": split, "git_commit": "abcdef1234", "date": "2026-11-28"}
+    info = {
+        "model": "fake",
+        "model_revision": "r1",
+        "split": split,
+        "git_commit": "abcdef1234",
+        "date": "2026-11-28",
+    }
     (run / "run.json").write_text(json.dumps({**info, "hardware": "Kaggle T4"}))
     (run / "predictions.jsonl").write_text("\n".join(json.dumps(p) for p in preds))
     return run
@@ -63,7 +69,7 @@ def test_error_types(gold: list[ToolCall], output: str, label: str) -> None:
 def test_latency_summary() -> None:
     preds = [Prediction(id=str(i), latency_s=float(i)) for i in range(1, 11)]
     summary = latency_summary(preds)
-    assert summary["mean_s"] == 5.5 and summary["p50_s"] == 6.0 and summary["p90_s"] == 10.0
+    assert summary["mean_s"] == 5.5 and summary["p50_s"] == 5.5 and summary["p90_s"] == 10.0
     assert latency_summary([Prediction(id="x")]) == {}
 
 
@@ -86,7 +92,7 @@ def test_scores_split_with_missing_and_failed_predictions(tmp_path: Path) -> Non
         ],
     )
     out = evaluate_run(run, cfg(tmp_path))
-    assert out.name == "2026-11-28-abcdef1-dev"
+    assert out.name == "2026-11-28-abcdef1-fake-dev"
     data = json.loads((out / "metrics.json").read_text())
     assert data["n"] == 4
     assert data["metrics"]["exact_match"]["value"] == pytest.approx(0.5)
@@ -143,4 +149,62 @@ def test_scores_bfcl_per_category(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
     assert data["metrics"]["bfcl_simple_python"]["value"] == pytest.approx(0.5)
     assert data["metrics"]["bfcl_irrelevance"]["value"] == pytest.approx(1.0)
     assert data["metrics"]["bfcl_overall"]["value"] == pytest.approx(0.75)  # mean of categories
+    assert data["metrics"]["bfcl_ast_mean"]["value"] == pytest.approx(0.5)  # irrelevance excluded
+    assert data["metrics"]["bfcl_ast_mean"]["n"] == 2
     assert data["errors"]["correct"] == 2
+
+
+def test_duplicate_prediction_ids_are_rejected(tmp_path: Path) -> None:
+    from toolsense.evaluate import DuplicatePredictionError
+
+    write_jsonl(tmp_path / "splits" / "dev.jsonl", [ex(0, ORDER)])
+    run = write_run(tmp_path, "dev", [{"id": "d0", "output": "[]"}, {"id": "d0", "output": "[]"}])
+    with pytest.raises(DuplicatePredictionError):
+        evaluate_run(run, cfg(tmp_path))
+
+
+def test_existing_results_folder_is_never_overwritten(tmp_path: Path) -> None:
+    write_jsonl(tmp_path / "splits" / "dev.jsonl", [ex(0, ORDER)])
+    run = write_run(tmp_path, "dev", [{"id": "d0", "output": "[]"}])
+    first = evaluate_run(run, cfg(tmp_path), ROOT / "configs" / "eval.yaml")
+    assert (first / "eval_config.yaml").read_text() == (ROOT / "configs" / "eval.yaml").read_text()
+    with pytest.raises(FileExistsError):
+        evaluate_run(run, cfg(tmp_path))
+
+
+def test_recorded_error_makes_a_valid_looking_output_invalid() -> None:
+    from toolsense.evaluate import parse_prediction
+
+    pred = Prediction(id="d0", output='[{"name": "get_time", "arguments": {}}]', error="OOM")
+    assert not parse_prediction(pred, ex(0, ORDER)).valid_json
+
+
+def test_run_info_requires_model_revision(tmp_path: Path) -> None:
+    from pydantic import ValidationError
+
+    from toolsense.evaluate import RunInfo
+
+    with pytest.raises(ValidationError):
+        RunInfo.model_validate({"model": "m", "split": "dev", "git_commit": "a", "date": "d"})
+
+
+def test_fenced_empty_answer_counts_on_irrelevance(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(evaluate, "load_bfcl", lambda c, subset: [bfcl_item(2, "irrelevance")])
+    run = write_run(tmp_path, "bfcl_dev", [{"id": "b2", "output": "```json\n[]\n```"}])
+    data = json.loads((evaluate_run(run, cfg(tmp_path)) / "metrics.json").read_text())
+    assert data["metrics"]["bfcl_irrelevance"]["value"] == 1.0
+    assert "bfcl_ast_mean" not in data["metrics"]
+
+
+def test_predictions_for_the_full_set_are_rejected_on_the_dev_subset(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    dev_items = [bfcl_item(0, "simple_python")]
+    monkeypatch.setattr(evaluate, "load_bfcl", lambda c, subset: dev_items)
+    run = write_run(
+        tmp_path, "bfcl_dev", [{"id": "b0", "output": "[]"}, {"id": "b1", "output": "[]"}]
+    )
+    with pytest.raises(ValueError, match="not in bfcl_dev"):
+        evaluate_run(run, cfg(tmp_path))

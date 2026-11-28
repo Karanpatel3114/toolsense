@@ -24,9 +24,9 @@ These are questions, not promised results. The README reports whatever the data 
 ## Metrics
 | Metric | Meaning |
 |---|---|
-| BFCL accuracy | Per category and overall, scored by the AST checker |
+| BFCL accuracy | Per category, `bfcl_ast_mean` (mean of the four AST categories, like BFCL's AST summary) and `bfcl_overall` (all five, irrelevance included), scored by the validated port of BFCL's AST checker (D-029); prompts use our format, so not directly leaderboard-comparable (D-028) |
 | Exact match | Function name and every argument correct (our test split) |
-| Hallucinated-name rate | Share of calls naming a function not in the tool list |
+| Hallucinated-name rate | Share of predicted calls naming a function not in the tool list (n = number of predicted calls; always read next to the valid-JSON rate, because invalid outputs make no calls) |
 | Valid-JSON rate | Share of outputs that parse into the expected structure |
 | Refusal accuracy | Correct `[]` when nothing fits, without refusing when a tool fits |
 | Latency and memory | Per request, with the hardware named (Kaggle T4 GPU or CPU, the Space CPU) |

@@ -105,24 +105,43 @@ def _all(s: ExampleScore) -> bool:
     return True
 
 
-STATISTICS: dict[str, tuple[Statistic, Callable[[ExampleScore], bool]]] = {
-    # name: (statistic, which examples count towards n)
-    "exact_match": (_mean(lambda s: s.exact_match, _all), _all),
+def _count(keep: Callable[[ExampleScore], bool]) -> Callable[[Sequence[ExampleScore]], int]:
+    return lambda scores: sum(1 for s in scores if keep(s))
+
+
+def _predicted_calls(scores: Sequence[ExampleScore]) -> int:
+    return sum(s.predicted_calls for s in scores)
+
+
+Counter_ = Callable[[Sequence[ExampleScore]], int]
+STATISTICS: dict[str, tuple[Statistic, Counter_]] = {
+    # name: (statistic, what n counts)
+    "exact_match": (_mean(lambda s: s.exact_match, _all), _count(_all)),
     "exact_match_calls": (
         _mean(lambda s: s.exact_match, lambda s: not s.gold_is_refusal),
-        lambda s: not s.gold_is_refusal,
+        _count(lambda s: not s.gold_is_refusal),
     ),
     "refusal_accuracy": (
         _mean(lambda s: s.predicted_refusal, lambda s: s.gold_is_refusal),
-        lambda s: s.gold_is_refusal,
+        _count(lambda s: s.gold_is_refusal),
     ),
     "false_refusal_rate": (
         _mean(lambda s: s.predicted_refusal, lambda s: not s.gold_is_refusal),
-        lambda s: not s.gold_is_refusal,
+        _count(lambda s: not s.gold_is_refusal),
     ),
-    "valid_json": (_mean(lambda s: s.valid_json, _all), _all),
-    "hallucinated_name_rate": (_hallucination_rate, lambda s: s.predicted_calls > 0),
+    "valid_json": (_mean(lambda s: s.valid_json, _all), _count(_all)),
+    # n is the number of predicted calls (the denominator); read it next to valid_json,
+    # because invalid outputs make no calls and so drop out of this rate.
+    "hallucinated_name_rate": (_hallucination_rate, _predicted_calls),
 }
+
+
+def percentile_interval(draws: Sequence[float], confidence: float) -> tuple[float, float]:
+    """Percentile interval of bootstrap draws (shared by all bootstrap code)."""
+    values = sorted(draws)
+    alpha = (1 - confidence) / 2
+    last = len(values) - 1
+    return values[round(alpha * last)], values[round((1 - alpha) * last)]
 
 
 def bootstrap_ci(
@@ -135,24 +154,16 @@ def bootstrap_ci(
         v = stat(rng.choices(scores, k=len(scores)))
         if v is not None:
             values.append(v)
-    if not values:
-        return None
-    values.sort()
-    alpha = (1 - cfg.confidence) / 2
-    lo = values[int(alpha * (len(values) - 1))]
-    hi = values[round((1 - alpha) * (len(values) - 1))]
-    return lo, hi
+    return percentile_interval(values, cfg.confidence) if values else None
 
 
 def aggregate(scores: Sequence[ExampleScore], cfg: BootstrapConfig) -> dict[str, MetricValue]:
-    """Every metric with its bootstrap interval and the number of examples it covers."""
+    """Every metric with its bootstrap interval and the count it is computed over."""
     out: dict[str, MetricValue] = {}
     for name, (stat, counts) in STATISTICS.items():
         value = stat(scores)
         if value is None:
             continue
         ci = bootstrap_ci(scores, stat, cfg) or (value, value)
-        out[name] = MetricValue(
-            value=value, low=ci[0], high=ci[1], n=sum(1 for s in scores if counts(s))
-        )
+        out[name] = MetricValue(value=value, low=ci[0], high=ci[1], n=counts(scores))
     return out

@@ -6,9 +6,12 @@ so the pinned wheel is downloaded, checked against its SHA-256, and read as a zi
 
 Each question becomes an :class:`Example` in our format so it can be prompted like
 any other example, plus BFCL's ground truth (several acceptable values per argument),
-which the BFCL scorer (M3.5) uses. Parameter types are converted from BFCL's Python
-names to JSON Schema (``dict`` -> ``object``, ``float`` -> ``number``, ``tuple`` ->
-``array``, ``any`` -> no type), as BFCL itself does for open models.
+which the BFCL scorer (M3.5) uses. For our prompt format (D-004), parameter types are
+converted from BFCL's Python names to JSON Schema (``dict`` -> ``object``, ``float`` ->
+``number``, ``tuple`` -> ``array``, ``any`` -> no type). BFCL's own prompting path puts
+the raw definitions in the prompt instead, so scores use BFCL's checker but are not
+directly comparable with leaderboard numbers (D-028). The checker always uses BFCL's
+original definitions (``BfclItem.functions``).
 """
 
 import hashlib

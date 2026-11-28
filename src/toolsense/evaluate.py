@@ -9,8 +9,9 @@ A run folder, written by a Kaggle evaluation notebook, holds:
 
 Every example in the split is scored; a missing prediction or a recorded error counts
 as an invalid output, so crashes and timeouts are wrong answers, never skipped. Results
-go to ``eval/results/<date>-<shorthash>-<split>/`` as ``metrics.json`` and ``metrics.md``,
-with the run info, the raw predictions and the per-example scores.
+go to ``eval/results/<date>-<shorthash>-<model>-<split>/`` as ``metrics.json`` and
+``metrics.md``, with the run info, the evaluation config, the raw predictions and the
+per-example scores.
 """
 
 import argparse
@@ -36,6 +37,7 @@ from toolsense.metrics import (
     MetricValue,
     aggregate,
     calls_match,
+    percentile_interval,
     score_example,
 )
 from toolsense.parsing import ParseResult, parse_output
@@ -60,6 +62,7 @@ class RunInfo(BaseModel):
     model_config = ConfigDict(extra="allow")
 
     model: str
+    model_revision: str
     split: SplitName
     git_commit: str
     date: str
@@ -72,12 +75,18 @@ class Prediction(BaseModel):
     error: str | None = None
 
 
+class DuplicatePredictionError(ValueError):
+    """The same example id appears twice, e.g. after a resumed notebook run."""
+
+
 def read_predictions(path: Path) -> dict[str, Prediction]:
     preds: dict[str, Prediction] = {}
     with path.open(encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 p = Prediction.model_validate_json(line)
+                if p.id in preds:
+                    raise DuplicatePredictionError(f"{path}: id {p.id!r} appears more than once")
                 preds[p.id] = p
     return preds
 
@@ -113,41 +122,48 @@ def latency_summary(preds: Sequence[Prediction]) -> dict[str, float]:
         return {}
     return {
         "mean_s": statistics.fmean(values),
-        "p50_s": values[len(values) // 2],
+        "p50_s": statistics.median(values),
         "p90_s": values[min(len(values) - 1, int(0.9 * len(values)))],
         "n": float(len(values)),
     }
 
 
-def _accuracy_ci(
-    groups: dict[str, list[bool]], cfg: BootstrapConfig
-) -> tuple[dict[str, MetricValue], MetricValue]:
-    """Per-group accuracy and the unweighted mean over groups, with stratified bootstrap."""
+# BFCL's "AST" summary averages these four categories; irrelevance is reported on its own.
+AST_CATEGORIES = ("simple_python", "multiple", "parallel", "parallel_multiple")
 
-    def mean_of_groups(sample: dict[str, list[bool]]) -> float:
-        return statistics.fmean(sum(v) / len(v) for v in sample.values())
+
+def _accuracy_ci(
+    groups: dict[str, list[bool]], summaries: dict[str, list[str]], cfg: BootstrapConfig
+) -> tuple[dict[str, MetricValue], dict[str, MetricValue]]:
+    """Per-group accuracy and unweighted means over sets of groups (stratified bootstrap)."""
+
+    def acc(v: list[bool]) -> float:
+        return sum(v) / len(v)
 
     rng = random.Random(cfg.seed)
-    per_group_draws: dict[str, list[float]] = {g: [] for g in groups}
-    overall_draws: list[float] = []
+    group_draws: dict[str, list[float]] = {g: [] for g in groups}
+    summary_draws: dict[str, list[float]] = {name: [] for name in summaries}
     for _ in range(cfg.resamples):
-        sample = {g: rng.choices(v, k=len(v)) for g, v in groups.items()}
-        for g, v in sample.items():
-            per_group_draws[g].append(sum(v) / len(v))
-        overall_draws.append(mean_of_groups(sample))
+        sample = {g: acc(rng.choices(v, k=len(v))) for g, v in groups.items()}
+        for g, a in sample.items():
+            group_draws[g].append(a)
+        for name, members in summaries.items():
+            summary_draws[name].append(statistics.fmean(sample[g] for g in members))
 
-    def interval(draws: list[float], value: float, n: int) -> MetricValue:
-        draws = sorted(draws)
-        alpha = (1 - cfg.confidence) / 2
-        lo = draws[int(alpha * (len(draws) - 1))]
-        hi = draws[round((1 - alpha) * (len(draws) - 1))]
+    def metric(draws: list[float], value: float, n: int) -> MetricValue:
+        lo, hi = percentile_interval(draws, cfg.confidence)
         return MetricValue(value=value, low=lo, high=hi, n=n)
 
-    per_group = {
-        g: interval(per_group_draws[g], sum(v) / len(v), len(v)) for g, v in groups.items()
+    per_group = {g: metric(group_draws[g], acc(v), len(v)) for g, v in groups.items()}
+    means = {
+        name: metric(
+            summary_draws[name],
+            statistics.fmean(acc(groups[g]) for g in members),
+            sum(len(groups[g]) for g in members),
+        )
+        for name, members in summaries.items()
     }
-    total = sum(len(v) for v in groups.values())
-    return per_group, interval(overall_draws, mean_of_groups(groups), total)
+    return per_group, means
 
 
 def score_split(
@@ -180,10 +196,14 @@ def score_bfcl(
     groups: dict[str, list[bool]] = {}
     for r in results:
         groups.setdefault(r.category, []).append(r.valid)
-    per_category, overall = _accuracy_ci(groups, cfg)
+    summaries = {"bfcl_overall": sorted(groups)}
+    ast = [c for c in AST_CATEGORIES if c in groups]
+    if ast:
+        summaries["bfcl_ast_mean"] = ast
+    per_category, means = _accuracy_ci(groups, summaries, cfg)
     general = aggregate(scores, cfg)
     metrics = {f"bfcl_{c}": v.model_dump() for c, v in per_category.items()}
-    metrics["bfcl_overall"] = overall.model_dump()
+    metrics.update({name: m.model_dump() for name, m in means.items()})
     for name in ("valid_json", "hallucinated_name_rate"):
         if name in general:
             metrics[name] = general[name].model_dump()
@@ -218,8 +238,12 @@ def to_markdown(info: RunInfo, summary: dict[str, Any], latency: dict[str, float
     return "\n".join(lines) + "\n"
 
 
-def evaluate_run(run_dir: Path, cfg: EvalConfig) -> Path:
-    """Score ``run_dir`` and write the results folder; return its path."""
+def evaluate_run(run_dir: Path, cfg: EvalConfig, config_path: Path | None = None) -> Path:
+    """Score ``run_dir`` and write a new results folder; return its path.
+
+    The folder is ``<date>-<shorthash>-<model>-<split>``; an existing folder is never
+    overwritten, so two models scored on the same day and commit can't clobber each other.
+    """
     info = RunInfo.model_validate_json((run_dir / "run.json").read_text())
     preds = read_predictions(run_dir / "predictions.jsonl")
     if info.split.startswith("bfcl"):
@@ -237,8 +261,10 @@ def evaluate_run(run_dir: Path, cfg: EvalConfig) -> Path:
     summary["latency"] = latency_summary(list(preds.values()))
     summary["run"] = info.model_dump()
 
-    out = cfg.results_dir / f"{info.date}-{info.git_commit[:7]}-{info.split}"
-    out.mkdir(parents=True, exist_ok=True)
+    out = cfg.results_dir / f"{info.date}-{info.git_commit[:7]}-{info.model}-{info.split}"
+    out.mkdir(parents=True, exist_ok=False)
+    if config_path is not None:
+        (out / "eval_config.yaml").write_text(config_path.read_text())
     (out / "metrics.json").write_text(json.dumps(summary, indent=2) + "\n")
     (out / "metrics.md").write_text(to_markdown(info, summary, summary["latency"]))
     (out / "run.json").write_text(json.dumps(info.model_dump(), indent=2) + "\n")
@@ -256,7 +282,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--config", type=Path, default=Path("configs/eval.yaml"))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    out = evaluate_run(args.run, load_config(args.config, EvalConfig))
+    out = evaluate_run(args.run, load_config(args.config, EvalConfig), args.config)
     logger.info("\n%s", (out / "metrics.md").read_text())
 
 
