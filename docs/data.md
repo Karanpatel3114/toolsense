@@ -31,7 +31,10 @@ Drop examples with:
 - exact duplicates
 - length over the configured token limit
 
-`data_report.md` records the counts per reason.
+- conversations with no tools (plain chat, nothing to learn about tool calling)
+- tool lists with duplicate names or invalid JSON schemas
+
+`filter_report.md` (saved with the processed data) records the counts per reason. Result of the first build (2026-11-28): 112,960 raw records, **50,484 kept** (24,301 with a call, 26,183 with `[]`). Dropped: 34,598 with no tools, 27,038 exact duplicates (many conversations open with the same first message), 367 schema violations, 350 duplicate tool names, 93 unparseable tool definitions, 30 invalid tool schemas, 0 over 1,024 tokens (the longest kept example is 551 tokens).
 
 ## Grouped splits (M1.4)
 - Each example gets a **tool-set hash** (from its sorted, normalized tool names and parameter names).

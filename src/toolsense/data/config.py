@@ -16,6 +16,20 @@ class SourceConfig(StrictModel):
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class TokenizerConfig(StrictModel):
+    """Tokenizer used to count tokens for the length filter."""
+
+    repo_id: str
+    revision: str = Field(pattern=r"^[0-9a-f]{40}$")
+
+
+class FilterConfig(StrictModel):
+    max_tokens: int = Field(gt=0)
+
+
 class DataConfig(StrictModel):
     source: SourceConfig
     raw_dir: Path
+    processed_dir: Path
+    tokenizer: TokenizerConfig
+    filter: FilterConfig
