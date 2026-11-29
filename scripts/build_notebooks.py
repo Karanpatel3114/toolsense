@@ -433,8 +433,7 @@ print("BASELINES DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
-def sft_notebook(commit: str, libs: list[str]) -> dict[str, object]:
-    header = """
+SFT_HEADER = """
 # 04 SFT: plain vs augmented (M6.2 to M6.4)
 
 **Purpose:** the augmentation ablation. Train Phi-4-mini with QLoRA twice, on the plain and
@@ -457,10 +456,47 @@ evaluated on dev and the BFCL dev subset in the same session. Test is not touche
 - Smoke mode also pushes to separate `-smoke` repos and logs to W&B, so every full-mode step
   is tested before the long run.
 """
+
+SFT_VARIANTS = {
+    "sft_plain": "configs/train_sft.yaml",
+    "sft_augmented": "configs/train_sft_augmented.yaml",
+}
+
+RANK_HEADER = """
+# 09 LoRA rank study (M9.1)
+
+**Purpose:** how much does the LoRA rank matter? Three QLoRA runs with rank 8, 16 and 32
+(alpha = 2 x rank), each 400 steps on the same seeded 6,400-example subset of the plain
+training set, with the same seed and settings (the configs differ only in rank, which a test
+enforces). Each adapter is evaluated on dev and the BFCL dev subset in a fresh process (D-034).
+The runs are grouped as `rank-study` in W&B. Test is not touched.
+
+- **Inputs:** the private dataset `toolsense-data` (pinned revision).
+- **Outputs:** adapters in private Hub repos `toolsense-phi4mini-rank8/16/32` (checkpoints every
+  100 steps, so a stopped run resumes), W&B runs, and prediction folders uploaded to the
+  private dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
+- **Smoke mode (default):** 20 steps per rank and 20 answers each. About 15 minutes.
+- **Full mode:** about 36 minutes of training plus about 8 minutes of evaluation per rank,
+  about 2.3 hours in total (about 2.3 GPU hours). Keep the tab open and the Mac awake.
+- **If the tab disconnects:** click Run All again; training resumes from the last Hub
+  checkpoint. Add ranks that already finished to `SKIP` first.
+"""
+
+RANK_VARIANTS = {f"rank{r}": f"configs/rank_study/rank{r}.yaml" for r in (8, 16, 32)}
+
+
+def sft_notebook(
+    commit: str,
+    libs: list[str],
+    header: str = SFT_HEADER,
+    variants: dict[str, str] | None = None,
+    results_name: str = "04_sft",
+) -> dict[str, object]:
+    variants = variants or SFT_VARIANTS
     config = """# Config: run smoke mode first, always. Set SMOKE = False only after smoke passes.
 SMOKE = True
-VARIANTS = {"sft_plain": "configs/train_sft.yaml",
-            "sft_augmented": "configs/train_sft_augmented.yaml"}
+VARIANTS = __VARIANTS__
 EVAL_CONFIG = "configs/eval.yaml"
 EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
 SKIP = set()  # after a disconnect, add variants that already finished, e.g. {"sft_plain"}
@@ -522,7 +558,7 @@ for name, result in results.items():
 with open("/kaggle/working/outputs/sft_summary.json", "w") as f:
     json.dump(summary, f, indent=2, default=str)
 print(json.dumps(summary, indent=2, default=str))
-results_path = f"{COMMIT[:7]}/04_sft{'-smoke' if SMOKE else ''}"
+results_path = f"{COMMIT[:7]}/__RESULTS__{'-smoke' if SMOKE else ''}"
 upload_results(Path("/kaggle/working/outputs"), cfg.results_repo, results_path)
 print("uploaded outputs to the private dataset", cfg.results_repo, "at", results_path)
 failed = [n for n, r in results.items() if "error" in r]
@@ -531,6 +567,8 @@ bad_loss = [n for n, r in results.items() if not math.isfinite(r["train"]["train
 assert not bad_loss, f"Training loss is not a number for {bad_loss}."
 print("SFT DONE" + (" (smoke)" if SMOKE else ""))
 """
+    config = config.replace("__VARIANTS__", repr(variants))
+    summary = summary.replace("__RESULTS__", results_name)
     return notebook(
         [
             markdown(header),
@@ -862,6 +900,9 @@ BUILDERS = {
     "02_smoke": lambda commit: smoke_notebook(commit, PROVEN_LIBS),
     "03_baselines": lambda commit: baselines_notebook(commit, PROVEN_LIBS),
     "04_sft": lambda commit: sft_notebook(commit, PROVEN_LIBS),
+    "09_rank_study": lambda commit: sft_notebook(
+        commit, PROVEN_LIBS, RANK_HEADER, RANK_VARIANTS, "09_rank_study"
+    ),
     "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
     "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
     "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
