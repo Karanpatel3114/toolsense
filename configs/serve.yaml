@@ -4,3 +4,7 @@ n_threads: 4
 max_new_tokens: 256  # same as evaluation
 max_calls: 5  # longest array the constrained output allows
 constrained: true  # JSON-schema-constrained decoding through llama.cpp's grammar
+# Request limits (M7.3): refuse oversized requests before they reach the model.
+max_tools: 20
+max_message_chars: 2000
+max_tools_json_chars: 12000  # about 3,000 tokens, so the prompt fits n_ctx with the answer

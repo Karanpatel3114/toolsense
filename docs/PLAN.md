@@ -101,8 +101,8 @@ Done when: plain and augmented SFT models are trained with the same steps and co
 Done when: the live demo runs the fine-tuned model with validated, schema-constrained output on a free ZeroGPU Gradio Space (D-018), and v0.1 is tagged. **Add ToolSense to the resumes now.**
 
 - [ ] M7.1 `feat(notebooks): merge the adapter and export GGUF (Q4_K_M, Q8_0) to the Hub` **(Kaggle, ~0.5h)**
-- [ ] M7.2 `feat(serve): add the FastAPI service with llama-cpp-python and schema-constrained output`
-- [ ] M7.3 `feat(serve): validate calls against the request's tools and limit requests`
+- [x] M7.2 `feat(serve): add the FastAPI service with llama-cpp-python and schema-constrained output`
+- [x] M7.3 `feat(serve): validate calls against the request's tools and limit requests`
 - [ ] M7.4 `feat(app): add the Gradio demo with sample business tool sets`
 - [ ] M7.5 `build(app): add the Dockerfile to run the API service locally`
 - [ ] M7.6 `build: deploy the demo to a free ZeroGPU Gradio Space`

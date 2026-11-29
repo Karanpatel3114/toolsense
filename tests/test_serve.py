@@ -9,7 +9,15 @@ from fastapi.testclient import TestClient
 from toolsense.config import load_config
 from toolsense.prompting import ChatMessage, target_text
 from toolsense.schema import Example, Tool
-from toolsense.serve import CallRequest, FakeEngine, ServeConfig, ToolCaller, output_schema
+from toolsense.serve import (
+    BadRequestError,
+    CallRequest,
+    FakeEngine,
+    ServeConfig,
+    ToolCaller,
+    check_request,
+    output_schema,
+)
 
 ROOT = Path(__file__).parents[1]
 CFG = load_config(ROOT / "configs" / "serve.yaml", ServeConfig)
@@ -106,3 +114,36 @@ def test_api_health_and_tool_calls() -> None:
     assert reply["calls"] == [{"name": "get_weather", "arguments": {}}]
     assert reply["valid"] is False  # the fake model leaves out the required city
     assert client.post("/v1/tool-calls", json={"tools": [], "message": ""}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("change", "error"),
+    [
+        ({"tools": [QUOTE] * 2}, "unique"),
+        ({"tools": [Tool(name=f"t{i}") for i in range(21)]}, "at most 20 tools"),
+        ({"message": "x" * 2001}, "2000 characters"),
+        ({"tools": [Tool(name="big", description="d" * 13000)]}, "tool list is limited"),
+        ({"tools": [Tool(name="bad", parameters={"type": "objekt"})]}, "invalid JSON schema"),
+        ({"tools": [Tool(name="arr", parameters={"type": "array"})]}, "JSON object schema"),
+    ],
+)
+def test_bad_requests_are_refused_before_the_model(change: dict[str, Any], error: str) -> None:
+    engine = Scripted("[]")
+    request = CallRequest(**{"tools": [WEATHER], "message": "hi", **change})
+    with pytest.raises(BadRequestError, match=error):
+        ToolCaller(engine, CFG).call(request)
+    assert engine.schema is None  # the model never ran
+
+
+def test_every_golden_request_passes_the_checks() -> None:
+    for line in (ROOT / "ci" / "golden.jsonl").read_text().splitlines():
+        ex = Example.model_validate_json(line)
+        check_request(CallRequest(tools=ex.tools, message=ex.messages[0].content), CFG)
+
+
+def test_api_refuses_bad_requests_with_422() -> None:
+    from app.api import app
+
+    body = {"tools": [QUOTE.model_dump()] * 2, "message": "quote please"}
+    reply = TestClient(app).post("/v1/tool-calls", json=body)
+    assert reply.status_code == 422 and "unique" in reply.json()["detail"]

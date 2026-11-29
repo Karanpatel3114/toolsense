@@ -12,10 +12,11 @@ uses the deterministic fake model, so it can be tried and tested without downloa
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from toolsense.config import load_config
 from toolsense.serve import (
+    BadRequestError,
     CallRequest,
     CallResponse,
     Engine,
@@ -48,4 +49,7 @@ def health() -> dict[str, str]:
 
 @app.post("/v1/tool-calls")
 def tool_calls(request: CallRequest) -> CallResponse:
-    return caller.call(request)
+    try:
+        return caller.call(request)
+    except BadRequestError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e

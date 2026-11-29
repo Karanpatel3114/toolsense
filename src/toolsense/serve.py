@@ -18,11 +18,12 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
+from jsonschema import Draft202012Validator, SchemaError
 from pydantic import BaseModel, ConfigDict, Field
 
 from toolsense.config import StrictModel
 from toolsense.parsing import parse_output
-from toolsense.prompting import ChatMessage, prompt_messages
+from toolsense.prompting import ChatMessage, prompt_messages, tools_json
 from toolsense.schema import Message, Tool, ToolCall
 
 
@@ -34,6 +35,33 @@ class ServeConfig(StrictModel):
     max_new_tokens: int = Field(gt=0)
     max_calls: int = Field(gt=0)  # longest array the constrained output allows
     constrained: bool = True
+    max_tools: int = Field(gt=0)
+    max_message_chars: int = Field(gt=0)
+    max_tools_json_chars: int = Field(gt=0)
+
+
+class BadRequestError(ValueError):
+    """A request the service refuses before running the model (too large or malformed)."""
+
+
+def check_request(request: "CallRequest", cfg: ServeConfig) -> None:
+    """Refuse oversized or malformed requests, so one request can't exhaust the CPU."""
+    if len(request.tools) > cfg.max_tools:
+        raise BadRequestError(f"at most {cfg.max_tools} tools per request")
+    if len(request.message) > cfg.max_message_chars:
+        raise BadRequestError(f"the message is limited to {cfg.max_message_chars} characters")
+    names = [t.name for t in request.tools]
+    if len(set(names)) != len(names):
+        raise BadRequestError("tool names must be unique")
+    if len(tools_json(request.tools)) > cfg.max_tools_json_chars:
+        raise BadRequestError(f"the tool list is limited to {cfg.max_tools_json_chars} characters")
+    for tool in request.tools:
+        try:
+            Draft202012Validator.check_schema(tool.parameters)
+        except SchemaError as e:
+            raise BadRequestError(f"tool {tool.name}: invalid JSON schema ({e.message})") from e
+        if tool.parameters.get("type", "object") != "object":
+            raise BadRequestError(f"tool {tool.name}: parameters must be a JSON object schema")
 
 
 class CallRequest(BaseModel):
@@ -128,6 +156,7 @@ class ToolCaller:
         self.cfg = cfg
 
     def call(self, request: CallRequest) -> CallResponse:
+        check_request(request, self.cfg)
         messages = prompt_messages(request.tools, [Message(role="user", content=request.message)])
         schema = output_schema(request.tools, self.cfg.max_calls) if self.cfg.constrained else None
         t0 = time.perf_counter()
