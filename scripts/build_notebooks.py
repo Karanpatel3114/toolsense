@@ -586,13 +586,16 @@ for name, engine, quant, batch in ENGINES:
     out = out_dir / f"{name}.json"
     cmd = [sys.executable, "-m", "toolsense.diagnose", "--adapter", ADAPTER, "--engine", engine,
            "--quant", quant, "--batch", str(batch), "--n", str(N), "--out", str(out)]
+    print("running", name, "...", flush=True)
     proc = subprocess.run(cmd, capture_output=True, text=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{name}.log").write_text(proc.stdout + proc.stderr)
     if proc.returncode == 0 and out.is_file():
         reports[name] = json.loads(out.read_text())["report"]
         print(name, reports[name])
     else:
         failures[name] = proc.stderr[-2000:]
-        print(name, "FAILED\n", failures[name])
+        print(name, "FAILED:", failures[name])
 """
     summary = """# Summary: report this back to Claude.
 from toolsense.config import load_config

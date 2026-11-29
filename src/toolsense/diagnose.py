@@ -13,6 +13,7 @@ the tool list, and calls with an argument key not in the tool's schema.
 """
 
 import argparse
+import hashlib
 import json
 import logging
 import time
@@ -77,15 +78,18 @@ def peft_generator(
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-    kwargs: dict[str, Any] = {"revision": base.revision, "device_map": {"": 0}}
+    # fp16 everywhere (T4s have no bf16), matching Unsloth and training.
+    kwargs: dict[str, Any] = {
+        "revision": base.revision,
+        "device_map": {"": 0},
+        "dtype": torch.float16,
+    }
     if quant == "4bit":
         kwargs["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True,
             bnb_4bit_quant_type="nf4",
             bnb_4bit_compute_dtype=torch.float16,
         )
-    else:
-        kwargs["dtype"] = torch.float16
     model = AutoModelForCausalLM.from_pretrained(base.repo_id, **kwargs)
     model = PeftModel.from_pretrained(model, adapter_repo)
     model.eval()
@@ -130,13 +134,16 @@ def run(
         spec = ModelSpec(
             repo_id=adapter, revision="main", adapter=True, load_in_4bit=True, max_seq_length=2048
         )
-        render, generate_batch, _ = load_generator(spec, cfg.generation)
+        render, generate_batch, info = load_generator(spec, cfg.generation)
     else:
         chat, generate_batch = peft_generator(owner_repo(adapter), base, quant, cfg.generation)
+        info = {"adapter_base_model": f"{base.repo_id}@{base.revision}"}
 
         def render(ex: Example) -> str:
             return render_prompt(example_messages(ex), chat)
 
+    # So the reports can show every engine saw exactly the same prompts.
+    prompts_sha256 = hashlib.sha256("\n".join(map(render, examples)).encode()).hexdigest()
     t0 = time.time()
     preds = generate_predictions(examples, render, generate_batch, batch)
     outputs = [p.output or "" for p in preds]
@@ -146,6 +153,8 @@ def run(
         "quant": quant,
         "batch": batch,
         "minutes": round((time.time() - t0) / 60, 1),
+        "prompts_sha256": prompts_sha256,
+        **info,
         **corruption_report(examples, outputs),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
