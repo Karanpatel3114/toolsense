@@ -71,7 +71,7 @@ def corruption_report(examples: Sequence[Example], outputs: Sequence[str]) -> di
 
 
 def peft_generator(
-    adapter_repo: str, base: ModelSpec, quant: Quant, gen: GenerationConfig
+    adapter_repo: str, revision: str, base: ModelSpec, quant: Quant, gen: GenerationConfig
 ) -> tuple[ChatTokenizer, GenerateBatch]:
     """Plain transformers + PEFT (no Unsloth), with the BASE model's own tokenizer."""
     import torch
@@ -91,7 +91,7 @@ def peft_generator(
             bnb_4bit_compute_dtype=torch.float16,
         )
     model = AutoModelForCausalLM.from_pretrained(base.repo_id, **kwargs)
-    model = PeftModel.from_pretrained(model, adapter_repo)
+    model = PeftModel.from_pretrained(model, adapter_repo, revision=revision)
     model.eval()
     tokenizer = AutoTokenizer.from_pretrained(base.repo_id, revision=base.revision)
     tokenizer.padding_side = "left"
@@ -128,15 +128,20 @@ def run(
     cfg = load_config(config_path, EvalConfig)
     base = cfg.models["phi4mini_base"]
     examples = longest_call_examples(load_examples("dev", cfg, cache), n)
+    # The adapter's pinned revision from the eval config, so a re-run uses the same weights.
+    pinned = [s for s in cfg.models.values() if s.adapter and s.repo_id == adapter]
+    revision = pinned[0].revision if pinned else "main"
     if engine == "unsloth":
         if quant != "4bit":
             raise ValueError("the Unsloth engine is only tested in 4-bit (as in training)")
         spec = ModelSpec(
-            repo_id=adapter, revision="main", adapter=True, load_in_4bit=True, max_seq_length=2048
+            repo_id=adapter, revision=revision, adapter=True, load_in_4bit=True, max_seq_length=2048
         )
         render, generate_batch, info = load_generator(spec, cfg.generation)
     else:
-        chat, generate_batch = peft_generator(owner_repo(adapter), base, quant, cfg.generation)
+        chat, generate_batch = peft_generator(
+            owner_repo(adapter), revision, base, quant, cfg.generation
+        )
         info = {"adapter_base_model": f"{base.repo_id}@{base.revision}"}
 
         def render(ex: Example) -> str:
@@ -152,6 +157,7 @@ def run(
         "engine": engine,
         "quant": quant,
         "batch": batch,
+        "adapter_revision": revision,
         "minutes": round((time.time() - t0) / 60, 1),
         "prompts_sha256": prompts_sha256,
         **info,

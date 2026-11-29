@@ -128,6 +128,23 @@ def checkpoint_to_resume(
     return candidate
 
 
+def _wandb_config_callback(cfg: TrainConfig, git_commit: str) -> Any:
+    """Log the full config and commit when training starts, so a crashed run keeps them."""
+    from transformers import TrainerCallback
+
+    class LogConfig(TrainerCallback):  # type: ignore[misc]
+        def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> None:
+            import wandb
+
+            if wandb.run is not None:
+                wandb.config.update(
+                    {"toolsense": cfg.model_dump(mode="json"), "git_commit": git_commit},
+                    allow_val_change=True,
+                )
+
+    return LogConfig()
+
+
 def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]:
     """Train, save and push the adapter; return a summary for the notebook to print."""
     import unsloth  # noqa: F401  (must come before trl/transformers so its patches apply)
@@ -198,17 +215,11 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         instruction_part=cfg.chat_markers.instruction_part,
         response_part=cfg.chat_markers.response_part,
     )
+    if use_wandb:
+        trainer.add_callback(_wandb_config_callback(cfg, git_commit))
     start = time.time()
     try:
         stats = trainer.train(resume_from_checkpoint=str(resume) if resume else None)
-        if use_wandb:
-            import wandb
-
-            # Log the full config and commit with the run (rule: config, commit and seed).
-            wandb.config.update(
-                {"toolsense": cfg.model_dump(mode="json"), "git_commit": git_commit},
-                allow_val_change=True,
-            )
     finally:
         if use_wandb:
             import wandb
@@ -217,9 +228,11 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
     adapter_dir = output_dir / "adapter"
     model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
-    finish_push = getattr(trainer, "_finish_current_push", None)
+    finish_push = getattr(trainer, "_finish_current_push", None)  # a private Trainer API
     if callable(finish_push):
         finish_push()  # let the last checkpoint upload finish before the final push
+    else:
+        logger.warning("Trainer has no _finish_current_push; the final push may overlap")
     model.push_to_hub(repo, private=True, commit_message=f"{cfg.run_name} @ {git_commit[:7]}")
     tokenizer.push_to_hub(repo, private=True)
     return {
