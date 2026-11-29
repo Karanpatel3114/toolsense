@@ -57,3 +57,5 @@ def predict(request: CallRequest, http: Request) -> CallResponse:
         return caller.call(request)
     except BadRequestError as e:
         raise HTTPException(status_code=422, detail=str(e)) from e
+    except (ValueError, RuntimeError) as e:  # the engine failed (e.g. context overflow)
+        raise HTTPException(status_code=503, detail=f"the model failed: {e}"[:300]) from e

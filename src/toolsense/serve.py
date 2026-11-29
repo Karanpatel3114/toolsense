@@ -14,13 +14,14 @@ Tool calls are only returned, never executed.
 import json
 import os
 import re
+import threading
 import time
 from collections import defaultdict, deque
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
-from jsonschema import Draft202012Validator, SchemaError
+from jsonschema import Draft7Validator, SchemaError
 from pydantic import BaseModel, ConfigDict, Field
 
 from toolsense.config import StrictModel
@@ -40,6 +41,7 @@ class ServeConfig(StrictModel):
     max_tools: int = Field(gt=0)
     max_message_chars: int = Field(gt=0)
     max_tools_json_chars: int = Field(gt=0)
+    max_schema_bound: int = Field(gt=0)  # largest minItems/maxLength/... a tool may use
     requests_per_minute: int = Field(gt=0)  # per client, in the API
     gguf_filename: str
     gguf_revision: str | None = None  # pinned revision of the GGUF repo (set after export)
@@ -62,11 +64,40 @@ def check_request(request: "CallRequest", cfg: ServeConfig) -> None:
         raise BadRequestError(f"the tool list is limited to {cfg.max_tools_json_chars} characters")
     for tool in request.tools:
         try:
-            Draft202012Validator.check_schema(tool.parameters)
+            Draft7Validator.check_schema(tool.parameters)  # the draft parsing uses
         except SchemaError as e:
             raise BadRequestError(f"tool {tool.name}: invalid JSON schema ({e.message})") from e
         if tool.parameters.get("type", "object") != "object":
             raise BadRequestError(f"tool {tool.name}: parameters must be a JSON object schema")
+        if problem := grammar_problem(tool.parameters, cfg.max_schema_bound):
+            raise BadRequestError(f"tool {tool.name}: {problem}")
+
+
+# Schema features llama.cpp's grammar converter can't handle safely once the tool schema is
+# nested inside the answer schema (references resolve against the wrapper, unanchored
+# patterns assert, and large bounds expand into huge grammars).
+UNSUPPORTED_KEYWORDS = frozenset({"$ref", "$defs", "definitions", "pattern", "patternProperties"})
+BOUND_KEYWORDS = frozenset(
+    {"minItems", "maxItems", "minLength", "maxLength", "minProperties", "maxProperties"}
+)
+
+
+def grammar_problem(schema: Any, max_bound: int) -> str | None:
+    """Why a tool schema is unsafe for constrained decoding, or None if it's fine."""
+    if isinstance(schema, list):
+        return next((p for item in schema if (p := grammar_problem(item, max_bound))), None)
+    if not isinstance(schema, dict):
+        return None
+    for key, value in schema.items():
+        if key in UNSUPPORTED_KEYWORDS:
+            return f"the schema keyword {key!r} isn't supported"
+        if key in BOUND_KEYWORDS and isinstance(value, int) and value > max_bound:
+            return f"{key} is limited to {max_bound}"
+        if key in ("properties",) and isinstance(value, dict):
+            value = list(value.values())  # property names are free text, not keywords
+        if problem := grammar_problem(value, max_bound):
+            return problem
+    return None
 
 
 class CallRequest(BaseModel):
@@ -122,6 +153,7 @@ class LlamaEngine:
 
         self.name = gguf.name
         self._max_tokens = cfg.max_new_tokens
+        self._lock = threading.Lock()  # a Llama isn't thread-safe; the API and demo use threads
         self._llm = Llama(
             model_path=str(gguf), n_ctx=cfg.n_ctx, n_threads=cfg.n_threads, verbose=False
         )
@@ -130,9 +162,10 @@ class LlamaEngine:
         kwargs: dict[str, Any] = {}
         if schema is not None:
             kwargs["response_format"] = {"type": "json_object", "schema": schema}
-        out = self._llm.create_chat_completion(
-            messages=messages, temperature=0.0, max_tokens=self._max_tokens, **kwargs
-        )
+        with self._lock:
+            out = self._llm.create_chat_completion(
+                messages=messages, temperature=0.0, max_tokens=self._max_tokens, **kwargs
+            )
         return str(out["choices"][0]["message"]["content"] or "").strip()
 
 
@@ -183,6 +216,9 @@ class RateLimiter:
         hits = self._hits[client]
         while hits and t - hits[0] >= 60:
             hits.popleft()
+        if len(self._hits) > 10_000:  # forget idle clients so the table can't grow forever
+            for key in [k for k, v in self._hits.items() if not v and k != client]:
+                del self._hits[key]
         if len(hits) >= self.per_minute:
             return False
         hits.append(t)

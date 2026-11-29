@@ -127,6 +127,35 @@ def test_api_health_and_tool_calls() -> None:
         ({"tools": [Tool(name="big", description="d" * 13000)]}, "tool list is limited"),
         ({"tools": [Tool(name="bad", parameters={"type": "objekt"})]}, "invalid JSON schema"),
         ({"tools": [Tool(name="arr", parameters={"type": "array"})]}, "JSON object schema"),
+        (
+            {"tools": [Tool(name="ref", parameters={"type": "object", "$defs": {}})]},
+            "'\\$defs' isn't supported",
+        ),
+        (
+            {
+                "tools": [
+                    Tool(
+                        name="pat",
+                        parameters={"type": "object", "properties": {"x": {"pattern": "a+"}}},
+                    )
+                ]
+            },
+            "'pattern' isn't supported",
+        ),
+        (
+            {
+                "tools": [
+                    Tool(
+                        name="big",
+                        parameters={
+                            "type": "object",
+                            "properties": {"x": {"type": "array", "minItems": 100000}},
+                        },
+                    )
+                ]
+            },
+            "minItems is limited to 64",
+        ),
     ],
 )
 def test_bad_requests_are_refused_before_the_model(change: dict[str, Any], error: str) -> None:
@@ -163,3 +192,11 @@ def test_load_engine_defaults_to_the_fake_model(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.delenv("TOOLSENSE_GGUF", raising=False)
     monkeypatch.delenv("TOOLSENSE_GGUF_REPO", raising=False)
     assert isinstance(load_engine(CFG), FakeEngine)
+
+
+def test_property_names_that_look_like_keywords_are_allowed() -> None:
+    tool = Tool(
+        name="search",
+        parameters={"type": "object", "properties": {"pattern": {"type": "string"}}},
+    )
+    check_request(CallRequest(tools=[tool], message="find files"), CFG)

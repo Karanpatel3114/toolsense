@@ -12,7 +12,9 @@
 FROM python:3.12-slim AS build
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake git \
     && rm -rf /var/lib/apt/lists/*
-RUN pip wheel --no-cache-dir --no-deps --wheel-dir /wheels llama-cpp-python==0.3.38
+# GGML_NATIVE=OFF: portable CPU code, so the image runs on machines other than the build host.
+RUN CMAKE_ARGS="-DGGML_NATIVE=OFF" \
+    pip wheel --no-cache-dir --no-deps --wheel-dir /wheels llama-cpp-python==0.3.38
 
 # --- runtime ---
 FROM python:3.12-slim
