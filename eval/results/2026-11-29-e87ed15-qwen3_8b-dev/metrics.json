@@ -1,0 +1,83 @@
+{
+  "metrics": {
+    "exact_match": {
+      "value": 0.6795366795366795,
+      "low": 0.6447876447876448,
+      "high": 0.7117117117117117,
+      "n": 777
+    },
+    "exact_match_calls": {
+      "value": 0.8832752613240418,
+      "low": 0.8561872909698997,
+      "high": 0.9065743944636678,
+      "n": 574
+    },
+    "refusal_accuracy": {
+      "value": 0.10344827586206896,
+      "low": 0.06593406593406594,
+      "high": 0.14720812182741116,
+      "n": 203
+    },
+    "false_refusal_rate": {
+      "value": 0.003484320557491289,
+      "low": 0.0,
+      "high": 0.008880994671403197,
+      "n": 574
+    },
+    "valid_json": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 777
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 754
+    }
+  },
+  "errors": {
+    "correct": 528,
+    "missed_refusal": 182,
+    "wrong_arguments": 65,
+    "false_refusal": 2
+  },
+  "n": 777,
+  "latency": {
+    "mean_s": 0.9869357720579146,
+    "p50_s": 0.9413844283749881,
+    "p90_s": 1.31840991575001,
+    "n": 777.0
+  },
+  "run": {
+    "model": "qwen3_8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "split": "dev",
+    "git_commit": "e87ed15c763ce24bc001281f2f3613ee00ba18aa",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "Qwen/Qwen3-8B",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {
+      "enable_thinking": false
+    },
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "data_revision": "d80dd40dc1208cdf92f2988d868cce1fc6f11ab3",
+    "data_sha256": "a9c9f5a58d87cd216352a6e0fcef309f1847f6976448c16bbd69d93ff3da95ec"
+  }
+}
