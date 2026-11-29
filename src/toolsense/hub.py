@@ -37,3 +37,29 @@ def fetch(file: HubFile, cache_dir: Path) -> Path:
             local_dir=cache_dir,
         )
     )
+
+
+class PublicRepoError(RuntimeError):
+    """The target repo is public; results must stay private until the release."""
+
+
+def upload_results(folder: Path, repo: str, path_in_repo: str) -> str:
+    """Upload a notebook's outputs to the owner's PRIVATE results dataset; return its id.
+
+    Lets the Mac score runs started with Run All (whose files the Kaggle CLI can't fetch).
+    """
+    from huggingface_hub import HfApi
+
+    api = HfApi()
+    repo_id = owner_repo(repo)
+    api.create_repo(repo_id, repo_type="dataset", private=True, exist_ok=True)
+    if not getattr(api.repo_info(repo_id, repo_type="dataset"), "private", False):
+        raise PublicRepoError(f"{repo_id} is public; refusing to upload results")
+    api.upload_folder(
+        repo_id=repo_id,
+        repo_type="dataset",
+        folder_path=str(folder),
+        path_in_repo=path_in_repo,
+        commit_message=f"Results: {path_in_repo}",
+    )
+    return repo_id

@@ -41,3 +41,4 @@ class EvalConfig(StrictModel):
     generation: GenerationConfig
     models: dict[str, ModelSpec]
     data: EvalData
+    results_repo: str  # private Hub dataset that notebooks upload their outputs to

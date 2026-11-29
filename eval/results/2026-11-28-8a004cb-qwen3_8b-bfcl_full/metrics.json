@@ -1,0 +1,109 @@
+{
+  "metrics": {
+    "bfcl_simple_python": {
+      "value": 0.96,
+      "low": 0.94,
+      "high": 0.9775,
+      "n": 400
+    },
+    "bfcl_multiple": {
+      "value": 0.93,
+      "low": 0.895,
+      "high": 0.965,
+      "n": 200
+    },
+    "bfcl_parallel": {
+      "value": 0.92,
+      "low": 0.885,
+      "high": 0.955,
+      "n": 200
+    },
+    "bfcl_parallel_multiple": {
+      "value": 0.9,
+      "low": 0.86,
+      "high": 0.94,
+      "n": 200
+    },
+    "bfcl_irrelevance": {
+      "value": 0.8541666666666666,
+      "low": 0.8041666666666667,
+      "high": 0.8958333333333334,
+      "n": 240
+    },
+    "bfcl_overall": {
+      "value": 0.9128333333333334,
+      "low": 0.8973333333333333,
+      "high": 0.9285,
+      "n": 1240
+    },
+    "bfcl_ast_mean": {
+      "value": 0.9275,
+      "low": 0.910625,
+      "high": 0.94375,
+      "n": 1000
+    },
+    "valid_json": {
+      "value": 0.9991935483870967,
+      "low": 0.9975806451612903,
+      "high": 1.0,
+      "n": 1240
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 1765
+    }
+  },
+  "errors": {
+    "correct": 1139,
+    "type_error:nested": 4,
+    "value_error:others": 4,
+    "value_error:string": 8,
+    "value_error:dict_value": 2,
+    "value_error:list": 3,
+    "simple_function_checker:missing_optional": 2,
+    "wrong_count": 20,
+    "simple_function_checker:wrong_func_name": 1,
+    "parallel:cannot_find_match": 21,
+    "invalid_output": 1,
+    "called_a_tool": 35
+  },
+  "n": 1240,
+  "latency": {
+    "mean_s": 1.4612746462991848,
+    "p50_s": 1.1182103288750795,
+    "p90_s": 2.926273884000011,
+    "n": 1240.0
+  },
+  "run": {
+    "model": "qwen3_8b",
+    "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+    "split": "bfcl_full",
+    "git_commit": "8a004cb7b7901f67c3efecad9ea220989b43424d",
+    "date": "2026-11-28",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "Qwen/Qwen3-8B",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {
+      "enable_thinking": false
+    },
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "data_source": "bfcl-eval 2026.3.23",
+    "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a"
+  }
+}

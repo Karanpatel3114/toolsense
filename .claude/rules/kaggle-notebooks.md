@@ -11,6 +11,7 @@ The last project's Kaggle runs failed and cost days. These rules exist so that n
 
 ## How notebooks are run
 - Claude writes each notebook in `notebooks/kaggle/<NN>_<name>.ipynb`. Either the owner imports it into Kaggle in the browser and clicks **Run All** (docs/WORKFLOW.md), or, with the owner's approval (2026-11-28, D-030), Claude pushes and runs it with the official `kaggle` CLI using the owner's own API token, which Claude never reads. Secrets can't be attached from the CLI: the owner attaches `HF_TOKEN` and `WANDB_API_KEY` once per notebook in the browser.
+- **Runs use Run All in the editor only** (owner decision 2026-11-28, D-032): background versions sat in Kaggle's queue for an hour. For long runs, the tab stays open and the Mac stays awake (`caffeinate -d`). Notebooks upload their outputs to the owner's private `toolsense-results` dataset so Claude can score them on the Mac.
 - One notebook does one job. Notebooks call `toolsense` package functions; the logic lives in the package, where it's tested.
 - Kaggle settings for GPU notebooks: accelerator **GPU T4 x2** (training uses one GPU), **Internet on**, secrets `HF_TOKEN` and `WANDB_API_KEY` attached under Add-ons → Secrets.
 
