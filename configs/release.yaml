@@ -1,0 +1,22 @@
+# GGUF export of the chosen SFT adapter (M7.1), loaded into toolsense.export.ReleaseConfig.
+# The adapter is a model name from configs/eval.yaml, so its repo and revision are pinned there.
+eval_config: configs/eval.yaml
+adapter: sft_plain  # set from the M6 ablation (D-035)
+gguf_repo: toolsense-phi4mini-gguf  # the owner's PRIVATE model repo until the release
+quantizations: [Q4_K_M, Q8_0]
+work_dir: /tmp/toolsense-export  # large intermediates (about 30 GB), not uploaded
+# llama.cpp build b12373 (2026-11-13, just after the v1.0.0 release): its converter script
+# at the same commit, and the prebuilt Linux x64 CPU binaries for quantizing and serving.
+llama_cpp:
+  commit: ded522f8304554317e7ff8f88698dbbbca5425aa
+  binary_url: https://github.com/ggml-org/llama.cpp/releases/download/b12373/llama-b12373-bin-ubuntu-x64.tar.gz
+  binary_sha256: d9665817c0737f6c8637cda882a5bf7fd35aa6aaddfa5095dffc7889359554d3
+sanity:
+  examples: 30  # dev examples answered by the Q4_K_M file through llama-server (CPU)
+  smoke_examples: 5
+  server_port: 8089
+  max_calls: 5  # same as configs/serve.yaml
+  threads: 4
+smoke:
+  quantizations: [Q4_K_M]
+  repo_suffix: -smoke

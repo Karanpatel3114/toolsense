@@ -29,3 +29,9 @@ def test_pins_are_exact_versions() -> None:
             assert isinstance(version, str) and version[0].isdigit(), (name, version)
             assert not any(c in version for c in "<>=~^*"), (name, version)
     assert {"unsloth", "transformers", "trl", "peft", "bitsandbytes"} <= set(pins["install"])
+
+
+def test_docker_context_excludes_secrets_data_and_models() -> None:
+    ignored = (ROOT / ".dockerignore").read_text().splitlines()
+    for entry in [".env", "kaggle.json", "data/", "models/", "*.gguf", ".git/"]:
+        assert entry in ignored, entry

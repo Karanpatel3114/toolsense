@@ -1,0 +1,22 @@
+# Keep secrets, data, models and caches out of the image build context.
+.env
+.env.*
+kaggle.json
+.claude/
+.git/
+.venv/
+data/
+models/
+adapters/
+checkpoints/
+outputs/
+eval/
+notebooks/
+wandb/
+mlruns/
+*.gguf
+*.safetensors
+**/__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

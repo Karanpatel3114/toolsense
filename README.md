@@ -9,8 +9,10 @@ models do this well but cost money per call. ToolSense fine-tunes Microsoft's
 ordinary hardware, with a focus on reducing hallucinated function names and handling
 refusals.
 
-> **Status:** work in progress. Results will appear here as the milestones in
-> [docs/PLAN.md](docs/PLAN.md) are completed.
+> **Status: v0.1 (core complete).** Fine-tuned model, evaluation against two baselines,
+> a laptop-sized GGUF, an API and a demo. The live demo goes online once the free Hugging
+> Face Space is available to this account (about 2026-12-28); until then it runs locally.
+> Extras (DPO, quantization and decoding studies, monitoring) follow in [docs/PLAN.md](docs/PLAN.md).
 
 ## What it does
 
@@ -34,7 +36,79 @@ refusals.
 
 ## Results
 
-*Coming after the baseline (M5) and fine-tuning (M6) milestones.*
+Phi-4-mini fine-tuned with QLoRA (rank 16, 1,000 steps, about 1.5 hours on a free Kaggle T4)
+on 16,723 Glaive examples. Every model gets the same prompt, greedy decoding and parser;
+invalid output counts as wrong. Brackets are 95% bootstrap intervals.
+
+**Our held-out split (dev, 777 examples, tools never seen in training):**
+
+| | Phi-4-mini (base) | Qwen3-8B (2x larger) | **ToolSense (Phi-4-mini + QLoRA)** |
+|---|---|---|---|
+| Exact match (name and every argument) | 66.5% [63.3, 69.8] | 68.0% [64.5, 71.2] | **90.0% [87.8, 92.0]** |
+| Correct calls (574 call examples) | 83.1% | 88.3% | **88.9%** |
+| Correct `[]` when no tool fits or details are missing (203) | 19.7% | 10.3% | **93.1%** |
+| Valid JSON | 89.7% | 100% | **99.9%** |
+| Hallucinated function names | 0.0% | 0.0% | 0.0% |
+
+**Berkeley Function Calling Leaderboard (BFCL), dev subset (300 questions, 60 per category):**
+
+| | Base | Qwen3-8B | **ToolSense** |
+|---|---|---|---|
+| AST mean (simple, multiple, parallel, parallel multiple) | 52.9% | 91.7% | **70.4% [65.0, 75.4]** |
+| Simple / multiple | 42% / 70% | 97% / 95% | **92% / 95%** |
+| Parallel / parallel multiple | 48% / 52% | 85% / 90% | 42% / 53% |
+| Irrelevance (answers `[]`) | 60% | 85% | 78% |
+
+**What this shows**
+- Fine-tuning fixes Phi-4-mini's main weaknesses, **output format and calling tools when
+  details are missing**: +24 points of exact match on unseen tools, ahead of a model twice the
+  size on this split.
+- On BFCL, single calls jump from 42% to 92%. **Parallel calls don't improve**: Glaive has one
+  call per turn, so the model never learned them. That's the main gap to Qwen3-8B.
+- **Augmentation didn't help overall** (D-035): the augmented model tied on dev, gained 12
+  points on BFCL irrelevance and lost 6 on BFCL calls, so the plain model ships.
+- Phi-4-mini didn't hallucinate function names on our split, before or after fine-tuning
+  (0.3% of calls on BFCL dev after).
+
+**Laptop-sized model:** the Q4_K_M GGUF (2.5 GB) on a 4-core CPU answered 30 of 30 dev
+requests with valid JSON (25 fully correct), both with and without schema-constrained
+decoding. A fresh request took about 10 seconds; the constrained pass took about 4 seconds,
+but it reused the prompt cache from the first pass, so that is not a fair speed comparison.
+
+These are dev numbers. The test split is scored once, at the final evaluation (M12), so
+nothing was tuned on it. Details: [baselines](docs/notes/m5.md), [fine-tuning](docs/notes/m6.md),
+[decisions](docs/decisions.md), raw results in [eval/results](eval/results).
+
+### Two bugs the evaluation caught
+1. **Wrong labels (D-033).** Baseline errors showed models "missing refusals" 70% of the time.
+   The data converter had labelled 7,826 conversations "no call" because the call came one
+   assistant turn after "Sure, let me check". Fixed before any training.
+2. **Garbled names that weren't in the weights (D-034).** About 30% of the first SFT answers had
+   names like `search_ events`. A 15-minute diagnostic showed the adapter was fine: evaluating in
+   the process that had just trained it caused the garbling. Generation now runs in a fresh process.
+
+## Try it
+
+```bash
+uv sync --extra demo --extra serve
+uv run python app/app.py                       # Gradio demo (fake model, no download)
+uv run uvicorn app.api:app --port 8000          # API: POST /predict, GET /health
+```
+
+With the real model (install `llama-cpp-python`, which compiles llama.cpp, and download the
+GGUF file):
+
+```bash
+uv pip install llama-cpp-python==0.3.38
+TOOLSENSE_GGUF=models/toolsense-phi4mini-Q4_K_M.gguf uv run python app/app.py
+docker build -f app/Dockerfile -t toolsense-api . && \
+  docker run --rm -p 8000:8000 -v "$PWD/models:/models:ro" \
+  -e TOOLSENSE_GGUF=/models/toolsense-phi4mini-Q4_K_M.gguf toolsense-api
+```
+
+The API refuses oversized requests, limits requests per minute, constrains decoding to a JSON
+schema built from the request's own tools, and checks every answer. Calls are returned, never
+executed.
 
 ## Quickstart (development)
 

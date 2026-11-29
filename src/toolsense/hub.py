@@ -63,3 +63,17 @@ def upload_results(folder: Path, repo: str, path_in_repo: str) -> str:
         commit_message=f"Results: {path_in_repo}",
     )
     return repo_id
+
+
+def upload_model_files(files: list[Path], repo: str, message: str) -> str:
+    """Upload files (e.g. GGUF exports) to the owner's PRIVATE model repo; return its id."""
+    from huggingface_hub import CommitOperationAdd, HfApi
+
+    api = HfApi()
+    repo_id = owner_repo(repo)
+    api.create_repo(repo_id, repo_type="model", private=True, exist_ok=True)
+    if not getattr(api.repo_info(repo_id, repo_type="model"), "private", False):
+        raise PublicRepoError(f"{repo_id} is public; refusing to upload model files")
+    ops = [CommitOperationAdd(path_in_repo=f.name, path_or_fileobj=str(f)) for f in files]
+    api.create_commit(repo_id, operations=ops, commit_message=message)
+    return repo_id

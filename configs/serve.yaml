@@ -1,0 +1,16 @@
+# Serving settings for the API and the demo (M7.2), loaded into toolsense.serve.ServeConfig.
+n_ctx: 4096  # prompt plus answer; fits the largest request the limits below allow
+n_threads: 4
+max_new_tokens: 256  # same as evaluation
+max_calls: 5  # longest array the constrained output allows
+constrained: true  # JSON-schema-constrained decoding through llama.cpp's grammar
+# Request limits (M7.3): refuse oversized requests before they reach the model.
+max_tools: 20
+max_message_chars: 2000
+max_tools_json_chars: 6000  # at most about 3,000 tokens even for non-Latin text
+max_schema_bound: 64  # larger minItems/maxLength/... would expand the decoding grammar
+requests_per_minute: 30  # per client in the API
+# The served model: the Q4_K_M export of the shipped adapter (D-035). The repo id comes from
+# the TOOLSENSE_GGUF_REPO environment variable, so no account name is written here.
+gguf_filename: toolsense-phi4mini-Q4_K_M.gguf
+gguf_revision: 2b197eab12b0d94268eb9561d6c7436e25c76def  # export of 2026-11-29 (4c50d5a)

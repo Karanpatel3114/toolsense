@@ -1,0 +1,38 @@
+{
+  "smoke": false,
+  "commit": "4c50d5a8e7e0f41c66f087e4c1adabc5bbfbbd26",
+  "adapter": "sft_plain",
+  "adapter_revision": "250f9006a94536b5a75cd2e665d1191f931514e8",
+  "files": {
+    "toolsense-phi4mini-Q4_K_M.gguf": {
+      "bytes": 2493840224,
+      "sha256": "0b831f44823d0d9fe2117d014415220ac0046302a2232c56eb2a6dd2b7a9e4ef"
+    },
+    "toolsense-phi4mini-Q8_0.gguf": {
+      "bytes": 4084610912,
+      "sha256": "8a2feac1f370cf4e74fd020db6890a6760bf428a4eec33ead13c06efeee50129"
+    }
+  },
+  "hub_repo": "<owner>/toolsense-phi4mini-gguf",
+  "sanity_q4_k_m": {
+    "examples": 30,
+    "valid_json": 30,
+    "exact_match": 25,
+    "calls": 28,
+    "unknown_name_calls": 0,
+    "unknown_key_calls": 0,
+    "refusal_examples": 6,
+    "mean_latency_s": 10.06,
+    "hardware": "Kaggle CPU, 4 threads, llama-server"
+  },
+  "sanity_q4_k_m_constrained": {
+    "examples": 30,
+    "valid_json": 30,
+    "exact_match": 25,
+    "calls": 28,
+    "unknown_name_calls": 0,
+    "unknown_key_calls": 0,
+    "mean_latency_s": 3.95
+  },
+  "minutes": 15.0
+}

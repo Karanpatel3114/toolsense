@@ -1,6 +1,6 @@
 [project]
 name = "toolsense"
-version = "0.0.1"
+version = "0.1.0"
 description = "QLoRA fine-tuning of Phi-4-mini for reliable, cheap tool calling."
 readme = "README.md"
 license = "MIT"
@@ -14,8 +14,19 @@ dependencies = [
     "tokenizers>=0.19",
 ]
 
+[project.optional-dependencies]
+serve = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+]
+demo = [
+    "gradio>=5.0",
+]
+
 [dependency-groups]
 dev = [
+    "fastapi>=0.115",
+    "httpx>=0.27",
     "hypothesis>=6.100",
     "mypy>=1.13",
     "pytest>=8.3",
@@ -43,6 +54,7 @@ files = ["src/toolsense"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # so tests can import app/ (the API and demo)
 addopts = "-ra"
 
 [[tool.mypy.overrides]]
