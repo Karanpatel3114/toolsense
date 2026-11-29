@@ -154,7 +154,8 @@ class LlamaEngine:
         self.name = gguf.name
         self._max_tokens = cfg.max_new_tokens
         self._lock = threading.Lock()  # a Llama isn't thread-safe; the API and demo use threads
-        self._llm = Llama(
+        # Typed as Any: llama-cpp-python's stubs only exist where it's installed (not in CI).
+        self._llm: Any = Llama(
             model_path=str(gguf), n_ctx=cfg.n_ctx, n_threads=cfg.n_threads, verbose=False
         )
 

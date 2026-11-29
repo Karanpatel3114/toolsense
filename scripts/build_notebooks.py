@@ -787,6 +787,66 @@ print("GGUF DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
+def studies_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 08 Constrained decoding and quantization study (M8)
+
+**Purpose:** measure what constrained decoding and quantization do to the shipped model. Each
+GGUF file (F16, Q8_0, Q4_K_M) answers dev and the BFCL dev subset on the T4 through llama.cpp's
+CUDA build, once unconstrained and once constrained by each example's JSON schema (as the API
+does). Then the CPU build measures latency and peak memory, one request at a time, as a laptop
+would serve it. Test is not touched.
+
+- **Inputs:** the GGUF files in the private repo (pinned revision), the adapter (to rebuild F16),
+  the dev split, BFCL, llama.cpp b12373 (CPU and CUDA 12.8 builds, sha256-checked).
+- **Outputs:** one prediction folder per file, mode and split, plus `studies_summary.json`,
+  uploaded to the private dataset `toolsense-results` and scored on the Mac.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode (default):** Q4_K_M only, 20 answers per split and mode. About 15 minutes,
+  about 0.25 GPU hours. **Full mode:** all three files, 777 dev + 300 BFCL answers per file and
+  mode, plus the CPU measurements. About 1.5 hours, about 1.5 GPU hours.
+"""
+    config = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+"""
+    work = """# Run the study (progress streams below; a failure stops with the step that broke).
+!python -m toolsense.studies --config configs/studies.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
+assert _exit_code == 0, "The study failed; report the error above to Claude."
+"""
+    summary = """# Summary: report this back to Claude.
+import json
+from pathlib import Path
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+out = Path("/kaggle/working/outputs")
+print(json.dumps(json.loads((out / "studies_summary.json").read_text()), indent=2))
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/08_studies{'-smoke' if SMOKE else ''}"
+upload_results(out, cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+print("STUDIES DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=40,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -800,6 +860,7 @@ BUILDERS = {
     "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
     "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
     "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
+    "08_studies": lambda commit: studies_notebook(commit, PROVEN_LIBS),
 }
 
 

@@ -1,0 +1,23 @@
+# Constrained-decoding and quantization study (M8), loaded into toolsense.studies.StudiesConfig.
+release_config: configs/release.yaml  # the shipped adapter, the GGUF repo and llama.cpp pins
+gguf_revision: 2b197eab12b0d94268eb9561d6c7436e25c76def  # same export as configs/serve.yaml
+quantizations: [F16, Q8_0, Q4_K_M]  # F16 is rebuilt from the adapter (not stored on the Hub)
+splits: [dev, bfcl_dev]  # tuning sets only; test waits for M12
+# llama.cpp b12373 (same build as the export) for CUDA 12.8, which Kaggle's CUDA 13 driver runs.
+gpu_binary:
+  url: https://github.com/ggml-org/llama.cpp/releases/download/b12373/llama-b12373-bin-ubuntu-cuda-12.8-x64.tar.gz
+  sha256: 0cf3bd93bebc8d8ecb7b51e6951b2cd0fade6b6c8b12bcfaa53ce1803e548c10
+gpu_runtime:
+  url: https://github.com/ggml-org/llama.cpp/releases/download/b12373/cudart-llama-b12373-bin-ubuntu-cuda-12.8-x64.tar.gz
+  sha256: 7e4efc49f370b80debc6d0e40bdc580d05f15506c2231da7ef88dc737cd86310
+parallel: 4  # concurrent requests on the GPU server (continuous batching)
+port: 8090
+max_calls: 5  # same as configs/serve.yaml
+work_dir: /tmp/toolsense-studies
+cpu_latency:
+  examples: 30  # dev examples, one request at a time, as a laptop would serve them
+  threads: 4
+  quantizations: [Q4_K_M, Q8_0]
+smoke:
+  examples: 20
+  quantizations: [Q4_K_M]

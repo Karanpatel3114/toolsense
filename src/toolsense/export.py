@@ -136,15 +136,22 @@ def merge_adapter(adapter: ModelSpec, base: ModelSpec, out_dir: Path) -> Path:
     return out_dir
 
 
-def fetch_binaries(cfg: LlamaCpp, work: Path) -> Path:
-    """Download and check the prebuilt llama.cpp binaries; return the folder holding them."""
-    archive = work / "llama-bin.tar.gz"
-    urllib.request.urlretrieve(cfg.binary_url, archive)
-    if sha256_of(archive) != cfg.binary_sha256:
-        raise ChecksumError(f"{cfg.binary_url} does not match its pinned sha256")
-    target = work / "llama-bin"
+def fetch_archive(url: str, sha256: str, target: Path) -> Path:
+    """Download a .tar.gz, check its sha256 and extract it into ``target``."""
+    target.mkdir(parents=True, exist_ok=True)
+    archive = target.parent / (target.name + ".tar.gz")
+    urllib.request.urlretrieve(url, archive)
+    if sha256_of(archive) != sha256:
+        raise ChecksumError(f"{url} does not match its pinned sha256")
     with tarfile.open(archive) as tar:
         tar.extractall(target, filter="data")
+    archive.unlink()
+    return target
+
+
+def fetch_binaries(cfg: LlamaCpp, work: Path) -> Path:
+    """Download and check the prebuilt llama.cpp binaries; return the folder holding them."""
+    target = fetch_archive(cfg.binary_url, cfg.binary_sha256, work / "llama-bin")
     return find_binary(target, "llama-quantize").parent
 
 
