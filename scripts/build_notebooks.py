@@ -548,6 +548,90 @@ print("SFT DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
+def diagnose_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 05 Diagnose garbled names (D-034)
+
+**Purpose:** after SFT, about 30% of dev calls had garbled names (`search_ events`,
+`calculate_fuel__cost`) that never appear in the training data. This runs the trained plain
+adapter on the same 80 dev examples (the longest prompts, where garbling was most common) with
+four engines, each in its own process: Unsloth in 4-bit with batches of 8 and of 1, and plain
+transformers + PEFT in 4-bit and in fp16. If plain PEFT is clean, the adapters are fine and only
+the evaluation engine changes; if every engine garbles, the training must change.
+
+- **Inputs:** the private adapter repo `toolsense-phi4mini-sft-plain`, the dev split.
+- **Outputs:** one JSON report per engine, uploaded to the private dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode:** 16 examples per engine, about 10 minutes. **Full mode:** 80 examples per
+  engine, about 20 minutes (the whole notebook is smoke-sized, so it can run in full directly).
+"""
+    config = """# Config. The whole notebook takes about 20 minutes even in full mode.
+SMOKE = False
+N = 16 if SMOKE else 80
+ADAPTER = "toolsense-phi4mini-sft-plain"
+ENGINES = [  # (name, engine, quant, batch)
+    ("unsloth_4bit_b8", "unsloth", "4bit", 8),
+    ("unsloth_4bit_b1", "unsloth", "4bit", 1),
+    ("peft_4bit_b8", "peft", "4bit", 8),
+    ("peft_fp16_b8", "peft", "fp16", 8),
+]
+"""
+    work = """# Run each engine in its own process (Unsloth's patches are global to a process).
+import json, subprocess, sys, time
+from pathlib import Path
+out_dir = Path("/kaggle/working/outputs/diagnose")
+reports, failures = {}, {}
+t0 = time.time()
+for name, engine, quant, batch in ENGINES:
+    out = out_dir / f"{name}.json"
+    cmd = [sys.executable, "-m", "toolsense.diagnose", "--adapter", ADAPTER, "--engine", engine,
+           "--quant", quant, "--batch", str(batch), "--n", str(N), "--out", str(out)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode == 0 and out.is_file():
+        reports[name] = json.loads(out.read_text())["report"]
+        print(name, reports[name])
+    else:
+        failures[name] = proc.stderr[-2000:]
+        print(name, "FAILED\n", failures[name])
+"""
+    summary = """# Summary: report this back to Claude.
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+summary = {"smoke": SMOKE, "commit": COMMIT, "n": N, "reports": reports,
+           "failed": sorted(failures), "minutes_total": round((time.time() - t0) / 60, 1)}
+(out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+print(json.dumps(summary, indent=2))
+for name, r in reports.items():
+    print(f"{name:16s} garbled names {r['unknown_name_calls']:3d}/{r['calls']:3d}  "
+          f"garbled keys {r['unknown_key_calls']:3d}  exact {r['exact_match']}/{r['examples']}")
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/05_diagnose{'-smoke' if SMOKE else ''}"
+upload_results(Path("/kaggle/working/outputs"), cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert not failures, f"These engines failed: {sorted(failures)}; report this output."
+print("DIAGNOSE DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -558,6 +642,7 @@ BUILDERS = {
     "02_smoke": lambda commit: smoke_notebook(commit, PROVEN_LIBS),
     "03_baselines": lambda commit: baselines_notebook(commit, PROVEN_LIBS),
     "04_sft": lambda commit: sft_notebook(commit, PROVEN_LIBS),
+    "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
 }
 
 
