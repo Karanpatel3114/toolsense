@@ -86,7 +86,7 @@ Done when: base Phi-4-mini and Qwen3-8B have dev, test and BFCL results.
 - [x] M5.1 `feat(notebooks): add the evaluation notebook for any model and split`
 - [x] M5.2 `chore(eval): evaluate base Phi-4-mini on dev, test and BFCL` **(Kaggle, ~2h)**
 - [x] M5.3 `chore(eval): evaluate Qwen3-8B zero-shot as the larger reference` **(Kaggle, ~2h)**
-- [ ] M5.4 `docs(eval): record baseline results and error types`
+- [x] M5.4 `docs(eval): record baseline results and error types`
 
 ## M6: Supervised fine-tuning and the augmentation ablation (branch `m6-sft`)
 Done when: plain and augmented SFT models are trained with the same steps and compared on dev, and the better one is chosen.
