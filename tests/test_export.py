@@ -10,6 +10,7 @@ from toolsense.export import (
     ChecksumError,
     LlamaCpp,
     ReleaseConfig,
+    copy_base_files,
     fetch_binaries,
     find_binary,
     gguf_name,
@@ -57,3 +58,29 @@ def test_fetch_binaries_rejects_a_wrong_checksum(tmp_path: Path) -> None:
     work.mkdir()
     with pytest.raises(ChecksumError):
         fetch_binaries(cfg, work)
+
+
+def test_copy_base_files_never_copies_weights(tmp_path: Path) -> None:
+    snapshot, merged = tmp_path / "snapshot", tmp_path / "merged"
+    snapshot.mkdir()
+    merged.mkdir()
+    for name in [
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "chat_template.jinja",
+        "model-00001-of-00002.safetensors",
+        "model.safetensors.index.json",
+        "README.md",
+    ]:
+        (snapshot / name).write_text("base")
+    (merged / "model-00001-of-00002.safetensors").write_text("merged")
+    copied = copy_base_files(snapshot, merged)
+    assert copied == [
+        "chat_template.jinja",
+        "config.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+    ]
+    assert (merged / "model-00001-of-00002.safetensors").read_text() == "merged"
+    assert not (merged / "model.safetensors.index.json").exists()

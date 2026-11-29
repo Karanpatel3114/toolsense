@@ -27,6 +27,7 @@ import tarfile
 import time
 import urllib.request
 from collections.abc import Sequence
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -133,10 +134,24 @@ def merge_adapter(adapter: ModelSpec, base: ModelSpec, out_dir: Path) -> Path:
     originals = Path(
         snapshot_download(base.repo_id, revision=base.revision, allow_patterns=BASE_FILES)
     )
-    for f in originals.iterdir():
-        if f.is_file():
-            shutil.copy(f, out_dir / f.name)
+    copy_base_files(originals, out_dir)
     return out_dir
+
+
+def copy_base_files(snapshot: Path, out_dir: Path) -> list[str]:
+    """Copy only the BASE_FILES patterns from the base model's snapshot folder.
+
+    The snapshot folder also holds the base weights (downloaded when the model was loaded),
+    so copying everything would overwrite the merged weights with the untrained ones: the
+    first export (M7) did exactly that, and its GGUF files were the base model.
+    """
+    copied = []
+    for f in sorted(snapshot.iterdir()):
+        is_weights = f.suffix in {".safetensors", ".bin", ".pt"} or "index.json" in f.name
+        if f.is_file() and not is_weights and any(fnmatch(f.name, pat) for pat in BASE_FILES):
+            shutil.copy(f, out_dir / f.name)
+            copied.append(f.name)
+    return copied
 
 
 def fetch_archive(url: str, sha256: str, target: Path) -> Path:
@@ -282,6 +297,9 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
         files, repo, f"GGUF of {cfg.adapter}@{adapter.revision[:7]} (toolsense {git_commit[:7]})"
     )
     logger.info("uploaded %s to %s", [f.name for f in files], repo_id)
+    from huggingface_hub import HfApi
+
+    hub_revision = HfApi().model_info(repo_id).sha  # the commit the study and the app pin
 
     from transformers import AutoTokenizer
 
@@ -304,6 +322,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
         "adapter_revision": adapter.revision,
         "files": {f.name: {"bytes": f.stat().st_size, "sha256": sha256_of(f)} for f in files},
         "hub_repo": repo_id,
+        "hub_revision": hub_revision,
         "sanity_q4_k_m": {
             **corruption_report(dev, outputs),
             "refusal_examples": sum(not ex.target_calls for ex in dev),

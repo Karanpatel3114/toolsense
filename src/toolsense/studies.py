@@ -162,8 +162,28 @@ def prepare_files(
     return files, cpu_bin, gpu_bin
 
 
-def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -> dict[str, Any]:
+def run(
+    config_path: str | Path,
+    smoke: bool,
+    git_commit: str,
+    out_root: Path,
+    quantizations: list[str] | None = None,
+    gguf_revision: str | None = None,
+    cpu: bool = True,
+) -> dict[str, Any]:
+    """``quantizations``, ``gguf_revision`` and ``cpu`` override the config (the export
+    notebook re-checks only its fresh Q4_K_M file, without the CPU timing)."""
     cfg = load_config(config_path, StudiesConfig)
+    if quantizations is not None or gguf_revision is not None:
+        cfg = cfg.model_copy(
+            update={
+                "quantizations": quantizations or cfg.quantizations,
+                "gguf_revision": gguf_revision or cfg.gguf_revision,
+                "smoke": cfg.smoke.model_copy(
+                    update={"quantizations": quantizations or cfg.smoke.quantizations}
+                ),
+            }
+        )
     rcfg = load_config(cfg.release_config, ReleaseConfig)
     ecfg = load_config(rcfg.eval_config, EvalConfig)
     base = ecfg.models["phi4mini_base"]
@@ -177,7 +197,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
     from transformers import AutoTokenizer
 
     tok: ChatTokenizer = AutoTokenizer.from_pretrained(base.repo_id, revision=base.revision)
-    cache = out_root.parent / "data"
+    cache = Path("/kaggle/working/data")  # outside the uploaded outputs
     data: dict[SplitName, list[Example]] = {}
     for split in cfg.splits:
         examples = load_examples(split, ecfg, cache)
@@ -258,7 +278,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
                         raise RuntimeError(f"llama-server stopped during {name} on {split}")
     # What a laptop would see: one request at a time on the CPU build.
     sample = data["dev"][: cfg.cpu_latency.examples]
-    for quant in [q for q in cfg.cpu_latency.quantizations if q in files]:
+    for quant in [q for q in cfg.cpu_latency.quantizations if q in files and cpu]:
         log = out_root / f"llama-server-cpu-{quant}.log"
         with llama_server(
             cpu_bin, files[quant], log, cfg.port, threads=cfg.cpu_latency.threads
@@ -284,9 +304,21 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument("--commit", required=True)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--out-root", type=Path, default=Path("/kaggle/working/outputs"))
+    parser.add_argument("--quantizations", nargs="+", help="override the config's files")
+    parser.add_argument("--gguf-revision", help="override the config's GGUF repo revision")
+    parser.add_argument("--no-cpu", action="store_true", help="skip the CPU latency step")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
-    print(json.dumps(run(args.config, args.smoke, args.commit, args.out_root), indent=2))
+    summary = run(
+        args.config,
+        args.smoke,
+        args.commit,
+        args.out_root,
+        args.quantizations,
+        args.gguf_revision,
+        cpu=not args.no_cpu,
+    )
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
