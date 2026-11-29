@@ -18,4 +18,6 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-29 | M6.1 | 04_sft | smoke (interactive) | ~0.2 | ~16.7 h | Passed: both variants trained 20 steps, pushed to private -smoke repos, W&B logged | 9a8501d |
 | 2026-11-29 | M6.2, M6.3 | 04_sft | full (interactive) | ~3.8 | ~12.9 h | Both adapters trained 1,000 steps (about 1.5 h each, final loss about 0.01); the in-process evaluation garbled names, so its scores are discarded (D-034) | 6909d0b |
 | 2026-11-29 | M6.4 | 05_diagnose | full (interactive) | ~0.25 | ~12.6 h | 0 of 80 garbled names under all four engines in fresh processes; adapters are fine | e38c3fd |
+| 2026-11-29 | M6.4 | 06_eval | smoke (interactive) | ~0.1 | ~12.5 h | Passed: 0 errors, 0 garbled names | b2381eb |
+| 2026-11-29 | M6.4 | 06_eval | full (interactive) | ~0.55 | ~11.9 h | Both adapters on dev and BFCL dev in fresh processes: dev exact match 90.0% (plain) and 90.5% (augmented), 0 garbled names on dev | b2381eb |
 | | | | | | | | |
