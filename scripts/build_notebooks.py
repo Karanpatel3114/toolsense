@@ -742,7 +742,8 @@ examples as a sanity check. The GGUF files go to the owner's private model repo.
   `toolsense-phi4mini-gguf`; a summary uploaded to the private dataset `toolsense-results`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
 - **Smoke mode (default):** Q4_K_M only, 5 sanity answers, uploaded to a separate `-smoke`
-  repo. About 20 minutes. **Full mode:** both files, 30 sanity answers, about 35 minutes.
+  repo. About 25 minutes, about 0.4 GPU hours. **Full mode:** both files, 30 sanity answers,
+  about 45 minutes, about 0.75 GPU hours.
 """
     config = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True

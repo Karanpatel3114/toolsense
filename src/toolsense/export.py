@@ -4,15 +4,16 @@
 
 Steps, each a plain command so a failure says exactly where it stopped:
 
+0. Fetch the llama.cpp binaries and build the converter's venv (fast failures first).
 1. Merge the LoRA adapter into Phi-4-mini in fp16 with transformers + PEFT (no Unsloth,
    which avoids the in-process state problem of D-034).
 2. Convert the merged model to an f16 GGUF with llama.cpp's converter at a pinned commit, in
    its own virtual environment (the converter pins its own transformers version).
 3. Quantize to Q4_K_M and Q8_0 with the prebuilt llama.cpp binary (sha256-checked).
-4. Sanity check: serve the Q4_K_M file with ``llama-server`` on the CPU and answer dev
+4. Upload the GGUF files to the owner's private model repo.
+5. Sanity check: serve the Q4_K_M file with ``llama-server`` on the CPU and answer dev
    examples, without and with the API's JSON-schema constraint, counting valid JSON,
    garbled names and exact matches.
-5. Upload the GGUF files to the owner's private model repo.
 """
 
 import argparse
@@ -43,6 +44,7 @@ from toolsense.serve import output_schema
 logger = logging.getLogger(__name__)
 
 LLAMA_CPP_REPO = "https://github.com/ggml-org/llama.cpp"
+MIN_FREE_GB = 30  # base cache, merged model, f16 GGUF and quantized files at the peak
 
 
 class LlamaCpp(StrictModel):
@@ -96,11 +98,25 @@ def _sh(cmd: Sequence[str | Path], env: dict[str, str] | None = None) -> None:
     subprocess.run([str(c) for c in cmd], check=True, env=env)
 
 
+BASE_FILES = [  # the base model's own config and tokenizer files, as llama.cpp expects them
+    "config.json",
+    "generation_config.json",
+    "tokenizer*",
+    "special_tokens_map.json",
+    "*.jinja",
+    "vocab.json",
+    "merges.txt",
+    "added_tokens.json",
+]
+
+
 def merge_adapter(adapter: ModelSpec, base: ModelSpec, out_dir: Path) -> Path:
-    """Merge the adapter into the fp16 base and save it with the base model's tokenizer."""
+    """Merge the adapter into the fp16 base and save it next to the base's original config
+    and tokenizer files (transformers 5 may save them in a form the converter doesn't read)."""
     import torch
+    from huggingface_hub import snapshot_download
     from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
 
     model = AutoModelForCausalLM.from_pretrained(
         base.repo_id, revision=base.revision, dtype=torch.float16, device_map={"": 0}
@@ -109,9 +125,14 @@ def merge_adapter(adapter: ModelSpec, base: ModelSpec, out_dir: Path) -> Path:
         model, owner_repo(adapter.repo_id), revision=adapter.revision
     ).merge_and_unload()
     model.save_pretrained(out_dir, safe_serialization=True)
-    AutoTokenizer.from_pretrained(base.repo_id, revision=base.revision).save_pretrained(out_dir)
     del model
     torch.cuda.empty_cache()
+    originals = Path(
+        snapshot_download(base.repo_id, revision=base.revision, allow_patterns=BASE_FILES)
+    )
+    for f in originals.iterdir():
+        if f.is_file():
+            shutil.copy(f, out_dir / f.name)
     return out_dir
 
 
@@ -135,11 +156,13 @@ def converter_python(cfg: LlamaCpp, work: Path) -> tuple[Path, Path]:
     _sh(["git", "-C", src, "fetch", "-q", "--depth", "1", LLAMA_CPP_REPO, cfg.commit])
     _sh(["git", "-C", src, "checkout", "-q", "FETCH_HEAD"])
     venv = work / "convert-venv"
-    _sh([sys.executable, "-m", "venv", venv])
+    # --without-pip plus `pip --python` works even where the venv module lacks ensurepip.
+    _sh([sys.executable, "-m", "venv", "--without-pip", venv])
     py = venv / "bin" / "python"
     reqs = src / "requirements" / "requirements-convert_hf_to_gguf.txt"
-    _sh([py, "-m", "pip", "install", "-q", "-r", reqs])
-    _sh([py, "-m", "pip", "install", "-q", src / "gguf-py"])
+    pip: list[str | Path] = [sys.executable, "-m", "pip", "--python", py, "install", "-q"]
+    _sh([*pip, "-r", reqs])
+    _sh([*pip, src / "gguf-py"])
     return py, src / "convert_hf_to_gguf.py"
 
 
@@ -156,49 +179,54 @@ def sanity_check(
     bin_dir: Path,
     gguf: Path,
     prompts: list[str],
+    schemas: list[dict[str, Any]],
     cfg: Sanity,
     max_new_tokens: int,
-    schemas: list[dict[str, Any]] | None = None,
-) -> tuple[list[str], list[float]]:
-    """Answer each prompt with llama-server (CPU, greedy), optionally constrained by a JSON
-    schema per prompt (as the API does); return outputs and latencies."""
+    log: Path,
+) -> dict[str, tuple[list[str], list[float]]]:
+    """Answer each prompt with one llama-server (CPU, greedy), first unconstrained and then
+    constrained by its JSON schema (as the API does); return outputs and latencies of each."""
     env = {**os.environ, "LD_LIBRARY_PATH": str(bin_dir)}
-    cmd = [str(bin_dir / "llama-server"), "-m", str(gguf), "-c", "2048"]
+    cmd = [str(bin_dir / "llama-server"), "-m", str(gguf), "-c", "2048", "-np", "1"]
     cmd += ["-t", str(cfg.threads), "--host", "127.0.0.1", "--port", str(cfg.server_port)]
-    server = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     base = f"http://127.0.0.1:{cfg.server_port}"
-    try:
-        for _ in range(180):
-            if server.poll() is not None:
-                err = server.stderr.read().decode()[-2000:] if server.stderr else ""
-                raise RuntimeError(f"llama-server exited: {err}")
-            try:
-                with urllib.request.urlopen(f"{base}/health", timeout=2) as r:
-                    if r.status == 200:
-                        break
-            except OSError:
-                pass
-            time.sleep(1)
-        else:
-            raise TimeoutError("llama-server did not become healthy in 3 minutes")
-        outputs, latencies = [], []
-        for i, prompt in enumerate(prompts):
-            payload: dict[str, Any] = {
-                "prompt": prompt,
-                "n_predict": max_new_tokens,
-                "temperature": 0.0,
-                "cache_prompt": False,
-            }
-            if schemas is not None:
-                payload["json_schema"] = schemas[i]
-            t0 = time.perf_counter()
-            reply = _post(f"{base}/completion", payload, timeout=300)
-            latencies.append(time.perf_counter() - t0)
-            outputs.append(str(reply.get("content", "")).strip())
-        return outputs, latencies
-    finally:
-        server.terminate()
-        server.wait(timeout=30)
+    results: dict[str, tuple[list[str], list[float]]] = {"free": ([], []), "constrained": ([], [])}
+    with log.open("w") as log_file:
+        server = subprocess.Popen(cmd, env=env, stdout=log_file, stderr=subprocess.STDOUT)
+        try:
+            for _ in range(180):
+                if server.poll() is not None:
+                    raise RuntimeError(f"llama-server exited: {log.read_text()[-2000:]}")
+                try:
+                    with urllib.request.urlopen(f"{base}/health", timeout=2) as r:
+                        if r.status == 200:
+                            break
+                except OSError:
+                    pass
+                time.sleep(1)
+            else:
+                raise TimeoutError("llama-server did not become healthy in 3 minutes")
+            for prompt, schema in zip(prompts, schemas, strict=True):
+                for mode in ("free", "constrained"):
+                    payload: dict[str, Any] = {
+                        "prompt": prompt,
+                        "n_predict": max_new_tokens,
+                        "temperature": 0.0,
+                        "cache_prompt": True,  # the second pass reuses the prompt's cache
+                    }
+                    if mode == "constrained":
+                        payload["json_schema"] = schema
+                    t0 = time.perf_counter()
+                    reply = _post(f"{base}/completion", payload, timeout=300)
+                    results[mode][1].append(time.perf_counter() - t0)
+                    results[mode][0].append(str(reply.get("content", "")).strip())
+        except Exception:
+            logger.error("llama-server log tail:\n%s", log.read_text()[-3000:])
+            raise
+        finally:
+            server.terminate()
+            server.wait(timeout=30)
+    return results
 
 
 def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) -> dict[str, Any]:
@@ -210,10 +238,14 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
     quants = cfg.smoke.quantizations if smoke else cfg.quantizations
     work = cfg.work_dir
     work.mkdir(parents=True, exist_ok=True)
+    free_gb = shutil.disk_usage(work).free / 1e9
+    if free_gb < MIN_FREE_GB:
+        raise RuntimeError(f"only {free_gb:.0f} GB free in {work}; the export needs {MIN_FREE_GB}")
     t0 = time.time()
-    merged = merge_adapter(adapter, base, work / "merged")
+    # Cheap steps first, so a download or pip failure stops the run within a minute or two.
     bin_dir = fetch_binaries(cfg.llama_cpp, work)
     py, convert = converter_python(cfg.llama_cpp, work)
+    merged = merge_adapter(adapter, base, work / "merged")
     f16 = work / gguf_name("F16")
     _sh([py, convert, merged, "--outfile", f16, "--outtype", "f16"])
     shutil.rmtree(merged)  # free about 8 GB before quantizing
@@ -224,6 +256,12 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
         _sh([bin_dir / "llama-quantize", f16, target, quant], env=env)
         files.append(target)
     f16.unlink()
+    # Upload before the sanity check, so a server problem can't lose the finished files.
+    repo = cfg.gguf_repo + (cfg.smoke.repo_suffix if smoke else "")
+    repo_id = upload_model_files(
+        files, repo, f"GGUF of {cfg.adapter}@{adapter.revision[:7]} (toolsense {git_commit[:7]})"
+    )
+    logger.info("uploaded %s to %s", [f.name for f in files], repo_id)
 
     from transformers import AutoTokenizer
 
@@ -231,15 +269,14 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
     n = cfg.sanity.smoke_examples if smoke else cfg.sanity.examples
     dev = load_examples("dev", ecfg, Path("/kaggle/working/data"))[:n]
     prompts = [render_prompt(example_messages(ex), tok) for ex in dev]
+    schemas = [output_schema(ex.tools, cfg.sanity.max_calls) for ex in dev]
+    out_dir.mkdir(parents=True, exist_ok=True)
     gguf = work / gguf_name("Q4_K_M")
     max_new = ecfg.generation.max_new_tokens
-    outputs, latencies = sanity_check(bin_dir, gguf, prompts, cfg.sanity, max_new)
-    schemas = [output_schema(ex.tools, cfg.sanity.max_calls) for ex in dev]
-    c_outputs, c_latencies = sanity_check(bin_dir, gguf, prompts, cfg.sanity, max_new, schemas)
-    repo = cfg.gguf_repo + (cfg.smoke.repo_suffix if smoke else "")
-    repo_id = upload_model_files(
-        files, repo, f"GGUF of {cfg.adapter}@{adapter.revision[:7]} (toolsense {git_commit[:7]})"
-    )
+    log = out_dir / "llama-server.log"
+    passes = sanity_check(bin_dir, gguf, prompts, schemas, cfg.sanity, max_new, log)
+    outputs, latencies = passes["free"]
+    c_outputs, c_latencies = passes["constrained"]
     summary = {
         "smoke": smoke,
         "commit": git_commit,
@@ -259,7 +296,6 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
         },
         "minutes": round((time.time() - t0) / 60, 1),
     }
-    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "export_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     with (out_dir / "sanity_outputs.jsonl").open("w") as f:
         for ex, o, s, co in zip(dev, outputs, latencies, c_outputs, strict=True):
