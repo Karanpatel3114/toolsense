@@ -20,4 +20,6 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-29 | M6.4 | 05_diagnose | full (interactive) | ~0.25 | ~17.0 h | 0 of 80 garbled names under all four engines in fresh processes; adapters are fine | e38c3fd |
 | 2026-11-29 | M6.4 | 06_eval | smoke (interactive) | ~0.1 | ~16.9 h | Passed: 0 errors, 0 garbled names | b2381eb |
 | 2026-11-29 | M6.4 | 06_eval | full (interactive) | ~0.55 | ~16.4 h | Both adapters on dev and BFCL dev in fresh processes: dev exact match 90.0% (plain) and 90.5% (augmented), 0 garbled names on dev | b2381eb |
+| 2026-11-29 | M7.1 | 07_gguf | smoke (interactive) | ~0.2 | ~16.2 h | Passed in 10 min: Q4_K_M exported and uploaded to a private -smoke repo, 5/5 valid JSON | 4c50d5a |
+| 2026-11-29 | M7.1 | 07_gguf | full (interactive) | ~0.3 | ~15.9 h | Q4_K_M (2.49 GB) and Q8_0 (4.08 GB) in the private GGUF repo; Q4_K_M on CPU: 30/30 valid JSON, 25/30 exact, 0 garbled names, about 10 s per answer | 4c50d5a |
 | | | | | | | | |
