@@ -8,3 +8,8 @@ constrained: true  # JSON-schema-constrained decoding through llama.cpp's gramma
 max_tools: 20
 max_message_chars: 2000
 max_tools_json_chars: 12000  # about 3,000 tokens, so the prompt fits n_ctx with the answer
+requests_per_minute: 30  # per client in the API
+# The served model: the Q4_K_M export of the shipped adapter (D-035). The repo id comes from
+# the TOOLSENSE_GGUF_REPO environment variable, so no account name is written here.
+gguf_filename: toolsense-phi4mini-Q4_K_M.gguf
+gguf_revision: null  # pinned after the full export (M7.1)

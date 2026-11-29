@@ -13,9 +13,11 @@ from toolsense.serve import (
     BadRequestError,
     CallRequest,
     FakeEngine,
+    RateLimiter,
     ServeConfig,
     ToolCaller,
     check_request,
+    load_engine,
     output_schema,
 )
 
@@ -110,10 +112,10 @@ def test_api_health_and_tool_calls() -> None:
     client = TestClient(app)
     assert client.get("/health").json() == {"status": "ok", "model": "fake"}
     body = {"tools": [WEATHER.model_dump()], "message": "Weather in Paris?"}
-    reply = client.post("/v1/tool-calls", json=body).json()
+    reply = client.post("/predict", json=body).json()
     assert reply["calls"] == [{"name": "get_weather", "arguments": {}}]
     assert reply["valid"] is False  # the fake model leaves out the required city
-    assert client.post("/v1/tool-calls", json={"tools": [], "message": ""}).status_code == 422
+    assert client.post("/predict", json={"tools": [], "message": ""}).status_code == 422
 
 
 @pytest.mark.parametrize(
@@ -145,5 +147,19 @@ def test_api_refuses_bad_requests_with_422() -> None:
     from app.api import app
 
     body = {"tools": [QUOTE.model_dump()] * 2, "message": "quote please"}
-    reply = TestClient(app).post("/v1/tool-calls", json=body)
+    reply = TestClient(app).post("/predict", json=body)
     assert reply.status_code == 422 and "unique" in reply.json()["detail"]
+
+
+def test_rate_limiter_allows_n_per_minute_per_client() -> None:
+    limiter = RateLimiter(2)
+    assert limiter.allow("a", 0) and limiter.allow("a", 1)
+    assert not limiter.allow("a", 2)
+    assert limiter.allow("b", 2)  # other clients are counted separately
+    assert limiter.allow("a", 61)  # the first hit left the 60-second window
+
+
+def test_load_engine_defaults_to_the_fake_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("TOOLSENSE_GGUF", raising=False)
+    monkeypatch.delenv("TOOLSENSE_GGUF_REPO", raising=False)
+    assert isinstance(load_engine(CFG), FakeEngine)

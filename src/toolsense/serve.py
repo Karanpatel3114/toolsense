@@ -12,8 +12,10 @@ Tool calls are only returned, never executed.
 """
 
 import json
+import os
 import re
 import time
+from collections import defaultdict, deque
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
@@ -38,6 +40,9 @@ class ServeConfig(StrictModel):
     max_tools: int = Field(gt=0)
     max_message_chars: int = Field(gt=0)
     max_tools_json_chars: int = Field(gt=0)
+    requests_per_minute: int = Field(gt=0)  # per client, in the API
+    gguf_filename: str
+    gguf_revision: str | None = None  # pinned revision of the GGUF repo (set after export)
 
 
 class BadRequestError(ValueError):
@@ -146,6 +151,42 @@ class FakeEngine:
             if words and all(w in text for w in words[1:] or words):
                 return json.dumps([{"name": tool["name"], "arguments": {}}])
         return "[]"
+
+
+def load_engine(cfg: ServeConfig) -> Engine:
+    """The model to serve, from the environment:
+
+    - ``TOOLSENSE_GGUF``: a local GGUF file;
+    - ``TOOLSENSE_GGUF_REPO``: a Hub repo id; ``gguf_filename`` is downloaded at
+      ``gguf_revision`` when the app starts (the Space sets this variable);
+    - neither: the deterministic :class:`FakeEngine`.
+    """
+    if path := os.environ.get("TOOLSENSE_GGUF"):
+        return LlamaEngine(Path(path), cfg)
+    if repo := os.environ.get("TOOLSENSE_GGUF_REPO"):
+        from huggingface_hub import hf_hub_download
+
+        file = hf_hub_download(repo, cfg.gguf_filename, revision=cfg.gguf_revision)
+        return LlamaEngine(Path(file), cfg)
+    return FakeEngine()
+
+
+class RateLimiter:
+    """At most ``per_minute`` requests per client in any 60-second window (in memory)."""
+
+    def __init__(self, per_minute: int) -> None:
+        self.per_minute = per_minute
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, client: str, now: float | None = None) -> bool:
+        t = time.monotonic() if now is None else now
+        hits = self._hits[client]
+        while hits and t - hits[0] >= 60:
+            hits.popleft()
+        if len(hits) >= self.per_minute:
+            return False
+        hits.append(t)
+        return True
 
 
 class ToolCaller:

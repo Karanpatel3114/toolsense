@@ -1,44 +1,46 @@
-"""ToolSense HTTP API (M7.2). Returns tool calls; never executes them.
+"""ToolSense HTTP API (M7.2, M7.3). Returns tool calls; never executes them.
 
 Run locally::
 
     uv run --extra serve uvicorn app.api:app --port 8000          # fake model
     TOOLSENSE_GGUF=models/toolsense-phi4mini-Q4_K_M.gguf uv run --extra serve uvicorn app.api:app
 
-``TOOLSENSE_GGUF`` points at a GGUF file (needs llama-cpp-python); without it the API
-uses the deterministic fake model, so it can be tried and tested without downloads.
+``TOOLSENSE_GGUF`` (a local file) or ``TOOLSENSE_GGUF_REPO`` (a Hub repo) selects the model
+(needs llama-cpp-python); without either, the API uses the deterministic fake model, so it
+can be tried and tested without downloads (``toolsense.serve.load_engine``).
+
+    curl -s localhost:8000/predict -H 'Content-Type: application/json' \
+      -d '{"tools": [{"name": "get_weather", "parameters": {"type": "object",
+           "properties": {"city": {"type": "string"}}}}], "message": "Weather in Paris?"}'
 """
 
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 
 from toolsense.config import load_config
 from toolsense.serve import (
     BadRequestError,
     CallRequest,
     CallResponse,
-    Engine,
-    FakeEngine,
-    LlamaEngine,
+    RateLimiter,
     ServeConfig,
     ToolCaller,
+    load_engine,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def build_caller() -> ToolCaller:
-    cfg = load_config(
-        Path(os.environ.get("TOOLSENSE_CONFIG", ROOT / "configs/serve.yaml")), ServeConfig
-    )
-    gguf = os.environ.get("TOOLSENSE_GGUF")
-    engine: Engine = LlamaEngine(Path(gguf), cfg) if gguf else FakeEngine()
-    return ToolCaller(engine, cfg)
+    config = Path(os.environ.get("TOOLSENSE_CONFIG", ROOT / "configs" / "serve.yaml"))
+    cfg = load_config(config, ServeConfig)
+    return ToolCaller(load_engine(cfg), cfg)
 
 
 caller = build_caller()
+limiter = RateLimiter(caller.cfg.requests_per_minute)
 app = FastAPI(title="ToolSense", version="0.1.0", description=__doc__)
 
 
@@ -47,8 +49,10 @@ def health() -> dict[str, str]:
     return {"status": "ok", "model": caller.engine.name}
 
 
-@app.post("/v1/tool-calls")
-def tool_calls(request: CallRequest) -> CallResponse:
+@app.post("/predict")
+def predict(request: CallRequest, http: Request) -> CallResponse:
+    if not limiter.allow(http.client.host if http.client else "unknown"):
+        raise HTTPException(status_code=429, detail="too many requests; try again in a minute")
     try:
         return caller.call(request)
     except BadRequestError as e:

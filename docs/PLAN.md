@@ -103,7 +103,7 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [ ] M7.1 `feat(notebooks): merge the adapter and export GGUF (Q4_K_M, Q8_0) to the Hub` **(Kaggle, ~0.5h)**
 - [x] M7.2 `feat(serve): add the FastAPI service with llama-cpp-python and schema-constrained output`
 - [x] M7.3 `feat(serve): validate calls against the request's tools and limit requests`
-- [ ] M7.4 `feat(app): add the Gradio demo with sample business tool sets`
+- [x] M7.4 `feat(app): add the Gradio demo with sample business tool sets`
 - [ ] M7.5 `build(app): add the Dockerfile to run the API service locally`
 - [ ] M7.6 `build: deploy the demo to a free ZeroGPU Gradio Space`
 - [ ] M7.7 `docs: write the README with core results and release v0.1`
