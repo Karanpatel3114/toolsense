@@ -727,6 +727,65 @@ print("EVAL DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
+def gguf_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 07 Merge the adapter and export GGUF (M7.1)
+
+**Purpose:** turn the chosen adapter (`configs/release.yaml`) into small files that run on a
+laptop CPU. The adapter is merged into Phi-4-mini in fp16 (transformers + PEFT), converted with
+llama.cpp's converter at a pinned commit, quantized to Q4_K_M and Q8_0 with the prebuilt
+llama.cpp binary (sha256-checked), and served with `llama-server` on the CPU to answer dev
+examples as a sanity check. The GGUF files go to the owner's private model repo.
+
+- **Inputs:** the adapter pinned in `configs/eval.yaml`, the dev split, llama.cpp b12373.
+- **Outputs:** `toolsense-phi4mini-Q4_K_M.gguf` and `-Q8_0.gguf` in the private repo
+  `toolsense-phi4mini-gguf`; a summary uploaded to the private dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode (default):** Q4_K_M only, 5 sanity answers, uploaded to a separate `-smoke`
+  repo. About 20 minutes. **Full mode:** both files, 30 sanity answers, about 35 minutes.
+"""
+    config = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+"""
+    work = """# Export (the output streams below; a failure stops with the step that broke).
+!python -m toolsense.export --config configs/release.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
+assert _exit_code == 0, "The export failed; report the error above to Claude."
+"""
+    summary = """# Summary: report this back to Claude.
+import json
+from pathlib import Path
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+out = Path("/kaggle/working/outputs")
+summary = json.loads((out / "export_summary.json").read_text())
+print(json.dumps(summary, indent=2))
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/07_gguf{'-smoke' if SMOKE else ''}"
+upload_results(out, cfg.results_repo, path)
+print("uploaded the summary to the private dataset", cfg.results_repo, "at", path)
+print("GGUF DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=40,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -739,6 +798,7 @@ BUILDERS = {
     "04_sft": lambda commit: sft_notebook(commit, PROVEN_LIBS),
     "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
     "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
+    "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
 }
 
 
