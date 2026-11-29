@@ -179,6 +179,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** drop the affected examples (loses 7% of the raw data, almost all of it call examples); keep the old labels (the model would learn to refuse valid requests, and refusal accuracy would be meaningless).
 - **Consequences:** train now has 12,856 call examples and 3,867 `[]` examples (was 9,364 and 7,397); dev 574 and 203 (was 418 and 361); test 565 and 226 (was 428 and 366). The seed is unchanged and 983 of 986 tool names keep their split (3 small tools moved because example counts per tool shifted), so the split sizes changed only slightly (16,723 / 777 / 791). The test split is still unseen by any training. The first baseline's dev and test numbers used the wrong labels and are discarded; its BFCL numbers stand. The remaining `[]` examples are mostly requests that lack required details ("I want to create a user profile"). No GPU time was spent training on the wrong labels.
 
+## D-034: Evaluate every adapter in a fresh process
+- **Context:** the SFT notebook evaluated each adapter in the same Python process right after training it. About 30% of dev calls came out with garbled names and argument keys (`search_ events`, `calculate_fuel__cost`, `start_ location`), patterns that never occur in the training data, and the garbling grew with prompt length. The diagnostic notebook (05_diagnose) ran the same plain adapter on the 80 dev call examples with the longest prompts (43% garbled before) under four engines, each in its own process: Unsloth 4-bit with batches of 8 and 1, and plain transformers + PEFT in 4-bit and fp16. All four gave 0 garbled names and keys out of 80, with identical prompts (same hash), and 72 to 76 of 80 exact matches.
+- **Decision:** generation always runs in a fresh process: `python -m toolsense.generate` per model. The SFT notebook evaluates its new adapter through that command, and 06_eval scores the M6 adapters, pinned by revision in `configs/eval.yaml`.
+- **Alternatives:** retrain with a different recipe (about 4 GPU hours for a problem that wasn't in the weights); switch evaluation to plain PEFT (it matches Unsloth when both run fresh, so this changes nothing and drops the speed-up).
+- **Consequences:** the 6909d0b dev and BFCL dev scores of the SFT adapters are discarded, and the adapters are kept. The root cause inside the training process (state Unsloth leaves after training) isn't pinned down further; process isolation avoids it. A new test also checks that every notebook cell parses, after two builds shipped an escaped newline that broke a cell.
+
 ---
 
 ## Run log
@@ -187,4 +193,5 @@ Every Kaggle failure and its fix, so it never happens twice (see the `kaggle-deb
 | Date | Notebook | Problem | Fix (commit) |
 |---|---|---|---|
 | 2026-11-28 | 01_preflight | "Save & Run All" background run stayed QUEUED for about an hour (no reason shown by Kaggle) | Cancelled it and used Run All in the editor, which started at once; prefer interactive runs for short jobs when the queue is long |
+| 2026-11-29 | 04_sft | Adapters evaluated in the training process garbled about 30% of names (the weights were fine) | Evaluate in a fresh process (D-034, ad108b8) |
 | | | | |

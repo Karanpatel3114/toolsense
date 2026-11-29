@@ -15,4 +15,7 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-28 | M5.1 | 03_baselines | smoke (interactive) | ~0.25 | ~24.1 h | Passed: 20 answers per set and model, 0 errors; projected full run about 1.75 h | 8a004cb |
 | 2026-11-28 | M5.2, M5.3 | 03_baselines | full (interactive) | ~1.9 | ~22.2 h | Phi-4-mini and Qwen3-8B on dev, test and full BFCL, 0 errors. Dev and test labels turned out wrong (D-033), so only the BFCL results are kept | 8a004cb |
 | 2026-11-29 | M5.2, M5.3 | 03_baselines | full, dev and test only (interactive) | ~0.9 | ~16.9 h | Re-run on the relabelled dev and test splits, 0 errors | e87ed15 |
+| 2026-11-29 | M6.1 | 04_sft | smoke (interactive) | ~0.2 | ~16.7 h | Passed: both variants trained 20 steps, pushed to private -smoke repos, W&B logged | 9a8501d |
+| 2026-11-29 | M6.2, M6.3 | 04_sft | full (interactive) | ~3.8 | ~12.9 h | Both adapters trained 1,000 steps (about 1.5 h each, final loss about 0.01); the in-process evaluation garbled names, so its scores are discarded (D-034) | 6909d0b |
+| 2026-11-29 | M6.4 | 05_diagnose | full (interactive) | ~0.25 | ~12.6 h | 0 of 80 garbled names under all four engines in fresh processes; adapters are fine | e38c3fd |
 | | | | | | | | |
