@@ -156,6 +156,8 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
     t = cfg.training
     examples = read_jsonl(fetch(cfg.train_data, Path("/kaggle/working/data")))
     max_steps = t.max_steps
+    if cfg.train_subset is not None and not smoke:
+        examples = smoke_subset(examples, cfg.train_subset, t.seed)  # same seeded sample per run
     if smoke:
         examples = smoke_subset(examples, cfg.smoke.examples, t.seed)
         max_steps = cfg.smoke.max_steps
@@ -178,6 +180,8 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
     use_wandb = bool(os.environ.get("WANDB_API_KEY"))
     if use_wandb:
         os.environ.setdefault("WANDB_PROJECT", cfg.wandb_project)
+        if cfg.wandb_group:
+            os.environ["WANDB_RUN_GROUP"] = cfg.wandb_group
     trainer = SFTTrainer(
         model=model,
         processing_class=tokenizer,
