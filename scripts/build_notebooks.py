@@ -995,6 +995,130 @@ print("MERGE CHECK DONE")
     )
 
 
+def dpo_collect_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 10a DPO: collect the SFT model's answers on train prompts (M10.1)
+
+**Purpose:** the shipped SFT adapter answers a seeded sample of 6,000 training prompts with the
+same prompt and greedy decoding as every evaluation. The Mac turns its wrong answers into DPO
+pairs (gold = chosen, its own answer = rejected). Train prompts only; dev and test are not used.
+
+- **Inputs:** the adapter pinned in `configs/eval.yaml`, the private training set.
+- **Outputs:** `dpo_collect/predictions.jsonl` and `collect.json`, uploaded to the private
+  dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode (default):** 40 prompts, about 8 minutes. **Full mode:** 6,000 prompts, about
+  1 hour (about 1 GPU hour).
+"""
+    config = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+"""
+    work = """# Collect in a fresh process (D-034).
+!python -m toolsense.dpo.collect --config configs/dpo.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
+collect_exit_code = _exit_code
+"""
+    summary = """# Summary: report this back to Claude.
+import json
+from pathlib import Path
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+out = Path("/kaggle/working/outputs")
+meta = out / "dpo_collect" / "collect.json"
+if meta.is_file():
+    print(meta.read_text())
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/10a_dpo_collect{'-smoke' if SMOKE else ''}"
+upload_results(out, cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert collect_exit_code == 0, "Collection failed; report the error above."
+print("DPO COLLECT DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
+def dpo_train_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 10b DPO: train on the SFT model's mistakes and compare on dev (M10.3, M10.4)
+
+**Purpose:** DPO starting from the shipped SFT adapter, with the same adapter frozen as the
+reference, on the pairs built from its own wrong answers (gold = chosen, its answer = rejected).
+Then the DPO adapter answers dev and the BFCL dev subset in a fresh process (D-034), to compare
+with SFT. Test is not touched.
+
+- **Inputs:** the SFT adapter (pinned), the private DPO pairs (pinned in `configs/dpo.yaml`).
+- **Outputs:** the adapter in the private repo `toolsense-phi4mini-dpo` (checkpoints pushed, so a
+  stopped run resumes), a W&B run, and prediction folders uploaded to `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
+- **Smoke mode (default):** 32 pairs, 4 steps, 20 answers per split. About 15 minutes.
+  **Full mode:** one epoch over the pairs plus evaluation, about 1-2 hours.
+"""
+    config = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+"""
+    work = """# Train in one fresh process, evaluate in another (D-034).
+import json
+from pathlib import Path
+!python -m toolsense.dpo.train --config configs/dpo.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
+train_exit_code = _exit_code
+eval_exit_code = None
+if train_exit_code == 0:
+    ADAPTER_DIR = json.loads(Path("/kaggle/working/outputs/dpo_train.json").read_text())["adapter_dir"]
+    !python -m toolsense.generate --model dpo --commit {COMMIT} --adapter-dir {ADAPTER_DIR} --splits {" ".join(EVAL_SPLITS)} {"--smoke" if SMOKE else ""}
+    eval_exit_code = _exit_code
+"""
+    summary = """# Summary: report this back to Claude.
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+out = Path("/kaggle/working/outputs")
+if (out / "dpo_train.json").is_file():
+    print((out / "dpo_train.json").read_text())
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/10b_dpo_train{'-smoke' if SMOKE else ''}"
+upload_results(out, cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert train_exit_code == 0 and eval_exit_code == 0, "Training or evaluation failed; report the error above."
+print("DPO DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN", "WANDB_API_KEY"],
+                    need_dataset=True,
+                    min_disk_gb=20,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -1013,6 +1137,8 @@ BUILDERS = {
     "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
     "08_studies": lambda commit: studies_notebook(commit, PROVEN_LIBS),
     "08b_merge_check": lambda commit: merge_check_notebook(commit, PROVEN_LIBS),
+    "10a_dpo_collect": lambda commit: dpo_collect_notebook(commit, PROVEN_LIBS),
+    "10b_dpo_train": lambda commit: dpo_train_notebook(commit, PROVEN_LIBS),
 }
 
 

@@ -1,0 +1,32 @@
+# DPO on the SFT model's own mistakes (M10), loaded into toolsense.dpo.config.DPOConfig.
+eval_config: configs/eval.yaml
+sft_model: sft_plain  # the shipped adapter (D-035), pinned in eval.yaml
+train_data:
+  repo: toolsense-data
+  revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3
+  filename: train_plain.jsonl
+pairs:  # built on the Mac from the collected answers, then published privately (M10.2)
+  repo: toolsense-data
+  revision: TBD  # set after the pairs are published
+  filename: dpo_pairs.jsonl
+collect:
+  examples: 6000  # seeded sample of train prompts; about 1 hour on a T4
+  smoke_examples: 40
+  seed: 20261210
+training:
+  beta: 0.1  # standard DPO strength
+  learning_rate: 5.0e-6  # small: the SFT model is already good, DPO only nudges it
+  epochs: 1
+  per_device_batch_size: 2
+  gradient_accumulation_steps: 8  # effective batch 16, as in SFT
+  max_length: 1024  # prompt plus answer, as in SFT
+  warmup_ratio: 0.1
+  logging_steps: 5
+  save_steps: 25
+  seed: 20261211
+  smoke_pairs: 32
+  smoke_steps: 4
+run_name: dpo
+adapter_repo_prefix: toolsense-phi4mini  # private repo toolsense-phi4mini-dpo
+output_dir: /kaggle/working/checkpoints
+wandb_project: toolsense
