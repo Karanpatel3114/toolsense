@@ -1,0 +1,149 @@
+"""Serve tool calls from the GGUF model with schema-constrained output (M7.2).
+
+The FastAPI service (``app/api.py``) and the Gradio demo (``app/app.py``) both call
+:class:`ToolCaller`. The prompt is the same as in training and evaluation
+(``toolsense.prompting``), and decoding is constrained by a JSON schema built from the
+request's own tools, so the model can only produce a JSON array whose items name one of
+those tools with arguments matching its schema (or ``[]``).
+
+The model runs through llama-cpp-python, imported only when a GGUF path is given; without
+one, :class:`FakeEngine` answers deterministically so the API and demo work in tests.
+Tool calls are only returned, never executed.
+"""
+
+import json
+import re
+import time
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any, Protocol
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from toolsense.config import StrictModel
+from toolsense.parsing import parse_output
+from toolsense.prompting import ChatMessage, prompt_messages
+from toolsense.schema import Message, Tool, ToolCall
+
+
+class ServeConfig(StrictModel):
+    """configs/serve.yaml."""
+
+    n_ctx: int = Field(gt=0)
+    n_threads: int = Field(gt=0)
+    max_new_tokens: int = Field(gt=0)
+    max_calls: int = Field(gt=0)  # longest array the constrained output allows
+    constrained: bool = True
+
+
+class CallRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tools: list[Tool]
+    message: str = Field(min_length=1)
+
+
+class CallResponse(BaseModel):
+    calls: list[ToolCall]
+    valid: bool  # valid JSON, known names and schema-valid arguments
+    errors: list[str]
+    raw: str
+    latency_ms: float
+    model: str
+    constrained: bool
+
+
+def output_schema(tools: Sequence[Tool], max_calls: int) -> dict[str, Any]:
+    """JSON schema of a valid answer: an array of calls to these tools, or ``[]``."""
+    items = [
+        {
+            "type": "object",
+            "properties": {
+                "name": {"const": t.name},
+                "arguments": t.parameters or {"type": "object"},
+            },
+            "required": ["name", "arguments"],
+            "additionalProperties": False,
+        }
+        for t in tools
+    ]
+    schema: dict[str, Any] = {"type": "array", "maxItems": max_calls}
+    if items:
+        schema["items"] = items[0] if len(items) == 1 else {"anyOf": items}
+    else:
+        schema["maxItems"] = 0
+    return schema
+
+
+class Engine(Protocol):
+    name: str
+
+    def complete(self, messages: list[ChatMessage], schema: dict[str, Any] | None) -> str: ...
+
+
+class LlamaEngine:
+    """A GGUF model through llama-cpp-python (CPU), greedy, with an optional JSON schema."""
+
+    def __init__(self, gguf: Path, cfg: ServeConfig) -> None:
+        from llama_cpp import Llama
+
+        self.name = gguf.name
+        self._max_tokens = cfg.max_new_tokens
+        self._llm = Llama(
+            model_path=str(gguf), n_ctx=cfg.n_ctx, n_threads=cfg.n_threads, verbose=False
+        )
+
+    def complete(self, messages: list[ChatMessage], schema: dict[str, Any] | None) -> str:
+        kwargs: dict[str, Any] = {}
+        if schema is not None:
+            kwargs["response_format"] = {"type": "json_object", "schema": schema}
+        out = self._llm.create_chat_completion(
+            messages=messages, temperature=0.0, max_tokens=self._max_tokens, **kwargs
+        )
+        return str(out["choices"][0]["message"]["content"] or "").strip()
+
+
+class FakeEngine:
+    """Stand-in model for tests and the demo without a GGUF file: calls the first tool whose
+    name words (after the verb, e.g. ``weather`` in ``get_weather``) all appear in the
+    message, with no arguments; otherwise answers ``[]``."""
+
+    name = "fake"
+
+    def complete(self, messages: list[ChatMessage], schema: dict[str, Any] | None) -> str:
+        text = messages[-1]["content"].lower()
+        tools = json.loads(messages[0]["content"].split("\n")[1])  # line 2 holds the tools
+        for tool in tools:
+            words = [w for w in re.split(r"[_\W]+", tool["name"].lower()) if len(w) > 2]
+            if words and all(w in text for w in words[1:] or words):
+                return json.dumps([{"name": tool["name"], "arguments": {}}])
+        return "[]"
+
+
+class ToolCaller:
+    """One request in, validated tool calls out."""
+
+    def __init__(self, engine: Engine, cfg: ServeConfig) -> None:
+        self.engine = engine
+        self.cfg = cfg
+
+    def call(self, request: CallRequest) -> CallResponse:
+        messages = prompt_messages(request.tools, [Message(role="user", content=request.message)])
+        schema = output_schema(request.tools, self.cfg.max_calls) if self.cfg.constrained else None
+        t0 = time.perf_counter()
+        raw = self.engine.complete(messages, schema)
+        latency_ms = (time.perf_counter() - t0) * 1000
+        parsed = parse_output(raw, request.tools)
+        errors = ([parsed.error] if parsed.error else []) + [
+            f"unknown function: {n}" for n in parsed.unknown_names
+        ]
+        errors += parsed.schema_errors
+        return CallResponse(
+            calls=parsed.calls if parsed.valid_json else [],
+            valid=parsed.ok,
+            errors=errors,
+            raw=raw,
+            latency_ms=round(latency_ms, 1),
+            model=self.engine.name,
+            constrained=self.cfg.constrained,
+        )

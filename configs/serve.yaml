@@ -1,0 +1,6 @@
+# Serving settings for the API and the demo (M7.2), loaded into toolsense.serve.ServeConfig.
+n_ctx: 2048  # prompt plus answer; the longest dev prompt is about 600 tokens
+n_threads: 4
+max_new_tokens: 256  # same as evaluation
+max_calls: 5  # longest array the constrained output allows
+constrained: true  # JSON-schema-constrained decoding through llama.cpp's grammar
