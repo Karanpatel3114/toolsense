@@ -1,6 +1,6 @@
 import json
 
-from toolsense.diagnose import corruption_report, longest_call_examples
+from toolsense.diagnose import corruption_report, longest_call_examples, mixed_examples
 from toolsense.schema import Example, Message, Tool, ToolCall
 
 TOOL = Tool(
@@ -40,4 +40,13 @@ def test_corruption_report_counts_garbled_names_and_keys() -> None:
         "calls": 3,
         "unknown_name_calls": 1,
         "unknown_key_calls": 1,
+        "refusal_examples": 0,
+        "correct_refusals": 0,
     }
+
+
+def test_mixed_examples_takes_half_refusals_half_calls_in_order() -> None:
+    exs = [example(0, "a"), example(1, "b", False), example(2, "c"), example(3, "d", False)]
+    assert [e.id for e in mixed_examples(exs, 4)] == ["e1", "e3", "e0", "e2"]
+    report = corruption_report([exs[1]], ["[]"])
+    assert (report["refusal_examples"], report["correct_refusals"]) == (1, 1)

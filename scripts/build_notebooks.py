@@ -852,6 +852,92 @@ print("STUDIES DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
+def merge_check_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 08b Merge check (M8)
+
+**Purpose:** the GGUF files scored about 73% on dev against 90% for the adapter, almost all of
+it on refusals, and even the F16 file did. This checks where the behaviour is lost. The shipped
+adapter answers the same 200 dev examples (100 refusals, 100 calls) four ways, each in its own
+process: on the 4-bit base (as trained and evaluated), on the fp16 base unmerged, merged into
+the fp16 base (what the first export did), and merged by Unsloth into the de-quantized 4-bit
+base (`merged_16bit`).
+
+- **Inputs:** the private adapter `toolsense-phi4mini-sft-plain` (pinned), the dev split.
+- **Outputs:** one JSON report per way, uploaded to the private dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **About 20 minutes** in total (it is already smoke-sized, so it runs in full directly).
+"""
+    config = """# Config. The whole notebook takes about 20 minutes.
+N = 200  # 100 refusal and 100 call examples from dev, in order
+MERGED_DIR = "/tmp/unsloth-merged"
+COMMON = ["--select", "mixed", "--n", str(N), "--batch", "8"]
+STEPS = [  # (name, arguments); a step without --out only prepares files
+    ("peft_4bit", ["--engine", "peft", "--quant", "4bit"]),
+    ("peft_fp16", ["--engine", "peft", "--quant", "fp16"]),
+    ("merged_fp16", ["--engine", "merged_fp16", "--quant", "fp16"]),
+    ("save_unsloth_merged", ["--save-unsloth-merged", MERGED_DIR]),
+    ("unsloth_merged16", ["--engine", "dir", "--model-dir", MERGED_DIR]),
+]
+"""
+    work = """# Each step runs in its own process.
+import json, subprocess, sys, time
+from pathlib import Path
+out_dir = Path("/kaggle/working/outputs/merge_check")
+out_dir.mkdir(parents=True, exist_ok=True)
+reports, failures = {}, {}
+t0 = time.time()
+for name, args in STEPS:
+    print("running", name, "...", flush=True)
+    out = out_dir / f"{name}.json"
+    cmd = [sys.executable, "-m", "toolsense.diagnose", *args]
+    if not name.startswith("save_"):
+        cmd += [*COMMON, "--out", str(out)]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    (out_dir / f"{name}.log").write_text(proc.stdout + proc.stderr)
+    if proc.returncode != 0:
+        failures[name] = proc.stderr[-2000:]
+        print(name, "FAILED:", failures[name])
+    elif out.is_file():
+        reports[name] = json.loads(out.read_text())["report"]
+"""
+    summary = """# Summary: report this back to Claude.
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+summary = {"commit": COMMIT, "n": N, "reports": reports, "failed": sorted(failures),
+           "minutes_total": round((time.time() - t0) / 60, 1)}
+(out_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+for name, r in reports.items():
+    print(f"{name:18s} refusals {r['correct_refusals']:3d}/{r['refusal_examples']:3d}  "
+          f"exact {r['exact_match']:3d}/{r['examples']}  valid {r['valid_json']}")
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/08b_merge_check"
+upload_results(Path("/kaggle/working/outputs"), cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert not failures, f"These steps failed: {sorted(failures)}; report this output."
+print("MERGE CHECK DONE")
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=30,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -866,6 +952,7 @@ BUILDERS = {
     "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
     "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
     "08_studies": lambda commit: studies_notebook(commit, PROVEN_LIBS),
+    "08b_merge_check": lambda commit: merge_check_notebook(commit, PROVEN_LIBS),
 }
 
 
