@@ -46,6 +46,7 @@ class ChatMarkers(StrictModel):
 class SmokeConfig(StrictModel):
     examples: int = Field(gt=0)
     max_steps: int = Field(gt=0)
+    save_steps: int = Field(gt=0)  # small, so smoke exercises the checkpoint push
 
 
 class TrainConfig(StrictModel):

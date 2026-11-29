@@ -43,6 +43,19 @@ models:
     max_seq_length: 2048
     template_kwargs:
       enable_thinking: false  # answer directly, like the other models
+  # Trained adapters (M6), in the owner's private Hub repos, pinned to their final upload.
+  sft_plain:
+    repo_id: toolsense-phi4mini-sft-plain
+    revision: 250f9006a94536b5a75cd2e665d1191f931514e8
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
+  sft_augmented:
+    repo_id: toolsense-phi4mini-sft-augmented
+    revision: 65e4efe3aafd09a217b350d321bd0c728486cf9e
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
 data:
   dev:
     repo: toolsense-data  # the owner's private Hub dataset (M1.6)
