@@ -1,0 +1,108 @@
+{
+  "metrics": {
+    "bfcl_simple_python": {
+      "value": 0.4275,
+      "low": 0.3825,
+      "high": 0.475,
+      "n": 400
+    },
+    "bfcl_multiple": {
+      "value": 0.63,
+      "low": 0.565,
+      "high": 0.69,
+      "n": 200
+    },
+    "bfcl_parallel": {
+      "value": 0.485,
+      "low": 0.42,
+      "high": 0.555,
+      "n": 200
+    },
+    "bfcl_parallel_multiple": {
+      "value": 0.545,
+      "low": 0.475,
+      "high": 0.61,
+      "n": 200
+    },
+    "bfcl_irrelevance": {
+      "value": 0.6291666666666667,
+      "low": 0.5666666666666667,
+      "high": 0.6875,
+      "n": 240
+    },
+    "bfcl_overall": {
+      "value": 0.5433333333333333,
+      "low": 0.5165,
+      "high": 0.5711666666666667,
+      "n": 1240
+    },
+    "bfcl_ast_mean": {
+      "value": 0.521875,
+      "low": 0.49125,
+      "high": 0.555625,
+      "n": 1000
+    },
+    "valid_json": {
+      "value": 0.8580645161290322,
+      "low": 0.839516129032258,
+      "high": 0.8774193548387097,
+      "n": 1240
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0006373486297004461,
+      "low": 0.0,
+      "high": 0.001953125,
+      "n": 1569
+    }
+  },
+  "errors": {
+    "simple_function_checker:missing_required": 179,
+    "correct": 654,
+    "invalid_output": 176,
+    "value_error:others": 7,
+    "wrong_count": 34,
+    "value_error:string": 13,
+    "type_error:nested": 3,
+    "type_error:simple": 6,
+    "simple_function_checker:missing_optional": 1,
+    "simple_function_checker:wrong_func_name": 1,
+    "value_error:dict_value": 1,
+    "parallel:cannot_find_match": 146,
+    "called_a_tool": 19
+  },
+  "n": 1240,
+  "latency": {
+    "mean_s": 1.5763184483467743,
+    "p50_s": 1.2926039674999856,
+    "p90_s": 2.879581864000045,
+    "n": 1240.0
+  },
+  "run": {
+    "model": "phi4mini_base",
+    "model_revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "split": "bfcl_full",
+    "git_commit": "8a004cb7b7901f67c3efecad9ea220989b43424d",
+    "date": "2026-11-28",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "microsoft/Phi-4-mini-instruct",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {},
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "data_source": "bfcl-eval 2026.3.23",
+    "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a"
+  }
+}

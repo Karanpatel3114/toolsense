@@ -1,0 +1,83 @@
+{
+  "metrics": {
+    "exact_match": {
+      "value": 0.6653796653796654,
+      "low": 0.6332046332046332,
+      "high": 0.6975546975546976,
+      "n": 777
+    },
+    "exact_match_calls": {
+      "value": 0.8310104529616724,
+      "low": 0.798932384341637,
+      "high": 0.8607142857142858,
+      "n": 574
+    },
+    "refusal_accuracy": {
+      "value": 0.19704433497536947,
+      "low": 0.14218009478672985,
+      "high": 0.2513089005235602,
+      "n": 203
+    },
+    "false_refusal_rate": {
+      "value": 0.01916376306620209,
+      "low": 0.008802816901408451,
+      "high": 0.030560271646859084,
+      "n": 574
+    },
+    "valid_json": {
+      "value": 0.8970398970398971,
+      "low": 0.8751608751608752,
+      "high": 0.9176319176319176,
+      "n": 777
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 648
+    }
+  },
+  "errors": {
+    "correct": 517,
+    "missed_refusal": 106,
+    "invalid_output": 80,
+    "wrong_arguments": 61,
+    "false_refusal": 11,
+    "wrong_function": 2
+  },
+  "n": 777,
+  "latency": {
+    "mean_s": 0.8617533046422136,
+    "p50_s": 0.6668313422500063,
+    "p90_s": 1.358037954249994,
+    "n": 777.0
+  },
+  "run": {
+    "model": "phi4mini_base",
+    "model_revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+    "split": "dev",
+    "git_commit": "e87ed15c763ce24bc001281f2f3613ee00ba18aa",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "microsoft/Phi-4-mini-instruct",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {},
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "data_revision": "d80dd40dc1208cdf92f2988d868cce1fc6f11ab3",
+    "data_sha256": "a9c9f5a58d87cd216352a6e0fcef309f1847f6976448c16bbd69d93ff3da95ec"
+  }
+}
