@@ -468,11 +468,10 @@ import logging
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s", force=True)
 """
     work = """# Train each variant, then evaluate its adapter on dev and the BFCL dev subset.
-import gc, json, time, traceback
+import gc, json, subprocess, sys, time, traceback
 import torch
 from toolsense.config import load_config
-from toolsense.eval_config import EvalConfig, ModelSpec
-from toolsense.generate import run_spec_splits
+from toolsense.eval_config import EvalConfig
 from toolsense.train.sft import run as train_sft
 
 cfg = load_config(EVAL_CONFIG, EvalConfig)
@@ -485,11 +484,15 @@ for name, train_config in VARIANTS.items():
     try:
         train_summary = train_sft(train_config, smoke=SMOKE, git_commit=COMMIT)
         gc.collect(); torch.cuda.empty_cache()
-        adapter = ModelSpec(repo_id=train_summary["adapter_dir"], revision="main",
-                            load_in_4bit=True, max_seq_length=2048)
-        dirs = run_spec_splits(cfg, name, adapter, EVAL_SPLITS, smoke=SMOKE,
-                               git_commit=COMMIT, hardware="Kaggle T4 (1 GPU)")
-        results[name] = {"train": train_summary, "runs": [str(d) for d in dirs]}
+        # Evaluate in a FRESH process (D-034): generating in the process that just trained
+        # garbled about 30% of names; the same adapter loaded fresh is clean.
+        cmd = [sys.executable, "-m", "toolsense.generate", "--model", name, "--commit", COMMIT,
+               "--adapter-dir", train_summary["adapter_dir"], "--splits", *EVAL_SPLITS]
+        proc = subprocess.run(cmd + (["--smoke"] if SMOKE else []), capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise RuntimeError(f"evaluation of {name} failed:\n{proc.stderr[-3000:]}")
+        dirs = [line for line in proc.stdout.splitlines() if line.startswith("/kaggle/")]
+        results[name] = {"train": train_summary, "runs": dirs}
     except Exception:
         results[name] = {"error": traceback.format_exc()[-3000:]}
         print(results[name]["error"])
@@ -635,6 +638,95 @@ print("DIAGNOSE DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
+def eval_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 06 Evaluate trained adapters (M6.4)
+
+**Purpose:** score the trained adapters on dev and the BFCL dev subset, each model in its own
+fresh process. The SFT notebook evaluated each adapter in the process that had just trained
+it, which garbled about 30% of names; the same adapters loaded fresh are clean (D-034).
+Test is not touched.
+
+- **Inputs:** adapters pinned in `configs/eval.yaml` (private Hub repos), the dev split, BFCL.
+- **Outputs:** one prediction folder per model and split, uploaded to the private dataset
+  `toolsense-results`, scored on the Mac.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode:** 20 answers per split and model, about 8 minutes. **Full mode:** 777 dev + 300
+  BFCL answers per model, about 35 minutes.
+"""
+    config = """# Config: run smoke mode first for a new notebook; set SMOKE = False after it passes.
+SMOKE = True
+MODELS = ["sft_plain", "sft_augmented"]
+EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+"""
+    work = """# Each model runs in its own process (D-034).
+import json, subprocess, sys, time
+from pathlib import Path
+out_root = Path("/kaggle/working/outputs")
+results, failures = {}, {}
+t0 = time.time()
+for model in MODELS:
+    print("evaluating", model, "...", flush=True)
+    cmd = [sys.executable, "-m", "toolsense.generate", "--model", model, "--commit", COMMIT,
+           "--splits", *EVAL_SPLITS] + (["--smoke"] if SMOKE else [])
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / f"{model}.log").write_text(proc.stdout + proc.stderr)
+    if proc.returncode == 0:
+        results[model] = [line for line in proc.stdout.splitlines() if line.startswith("/kaggle/")]
+        print(model, "->", results[model])
+    else:
+        failures[model] = proc.stderr[-3000:]
+        print(model, "FAILED:", failures[model])
+"""
+    summary = """# Summary: report this back to Claude.
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.generate import load_examples
+from toolsense.hub import upload_results
+from toolsense.parsing import parse_output
+cfg = load_config("configs/eval.yaml", EvalConfig)
+summary = {"smoke": SMOKE, "commit": COMMIT, "models": {}, "failed": sorted(failures),
+           "minutes_total": round((time.time() - t0) / 60, 1)}
+for model, dirs in results.items():
+    entry = {}
+    for run_dir in map(Path, dirs):
+        split = json.loads((run_dir / "run.json").read_text())["split"]
+        tools = {e.id: e.tools for e in load_examples(split, cfg, Path("/kaggle/working/data"))}
+        preds = [json.loads(line) for line in open(run_dir / "predictions.jsonl")]
+        parsed = [parse_output(p["output"], tools[p["id"]]) for p in preds if not p.get("error")]
+        entry[split] = {"predictions": len(preds), "errors": sum(bool(p.get("error")) for p in preds),
+                        "valid_json": sum(r.valid_json for r in parsed),
+                        "unknown_names": sum(bool(r.unknown_names) for r in parsed)}
+    summary["models"][model] = entry
+(out_root / "eval_summary.json").write_text(json.dumps(summary, indent=2))
+print(json.dumps(summary, indent=2))
+path = f"{COMMIT[:7]}/06_eval{'-smoke' if SMOKE else ''}"
+upload_results(out_root, cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert not failures, f"These models failed: {sorted(failures)}; report this output."
+print("EVAL DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -646,6 +738,7 @@ BUILDERS = {
     "03_baselines": lambda commit: baselines_notebook(commit, PROVEN_LIBS),
     "04_sft": lambda commit: sft_notebook(commit, PROVEN_LIBS),
     "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
+    "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
 }
 
 

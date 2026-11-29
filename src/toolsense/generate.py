@@ -1,10 +1,12 @@
 """Generate predictions for any model and split on a Kaggle GPU (never on the Mac).
 
-Called from an evaluation notebook::
+Run from a notebook, ONE MODEL PER PROCESS (D-034: generating in the process that just
+trained an adapter garbled names; a fresh process doesn't)::
 
-    from toolsense.generate import run
-    dirs = run("configs/eval.yaml", model="phi4mini_base", splits=["dev", "test"],
-               smoke=SMOKE, git_commit=COMMIT, hardware="Kaggle T4")
+    !python -m toolsense.generate --model sft_plain --splits dev bfcl_dev --commit $COMMIT
+    !python -m toolsense.generate --model sft_plain --adapter-dir /kaggle/working/.../adapter ...
+
+or in Python with ``run(...)``.
 
 Every model gets the same prompt (``toolsense.prompting``), greedy decoding and
 ``max_new_tokens``. Output is a run folder (``run.json`` + ``predictions.jsonl``) that
@@ -13,6 +15,7 @@ of memory) is retried one example at a time, and an example that still fails is 
 with its error, so it counts as wrong instead of disappearing.
 """
 
+import argparse
 import datetime as dt
 import json
 import logging
@@ -263,3 +266,48 @@ def run(
     return run_spec_splits(
         cfg, model, spec, splits, smoke, git_commit, hardware, out_root, allow_test
     )
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="configs/eval.yaml")
+    parser.add_argument("--model", required=True, help="a model name from the config")
+    parser.add_argument(
+        "--splits", nargs="+", required=True, choices=["dev", "test", "bfcl_dev", "bfcl_full"]
+    )
+    parser.add_argument("--commit", required=True, help="the toolsense git commit")
+    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--allow-test", action="store_true", help="M5 and M12 only")
+    parser.add_argument("--hardware", default="Kaggle T4 (1 GPU)")
+    parser.add_argument("--out-root", type=Path, default=Path("/kaggle/working/outputs"))
+    parser.add_argument(
+        "--adapter-dir", type=Path, help="evaluate a local adapter folder under --model's name"
+    )
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
+    import unsloth  # noqa: F401  (first, so its patches apply before transformers loads)
+
+    cfg = load_config(args.config, EvalConfig)
+    if args.adapter_dir is not None:
+        spec = ModelSpec(
+            repo_id=str(args.adapter_dir), revision="main", load_in_4bit=True, max_seq_length=2048
+        )
+    else:
+        spec = cfg.models[args.model]
+    dirs = run_spec_splits(
+        cfg,
+        args.model,
+        spec,
+        args.splits,
+        args.smoke,
+        args.commit,
+        args.hardware,
+        args.out_root,
+        args.allow_test,
+    )
+    for d in dirs:
+        print(d)
+
+
+if __name__ == "__main__":
+    main()
