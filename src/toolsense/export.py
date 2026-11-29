@@ -10,7 +10,8 @@ Steps, each a plain command so a failure says exactly where it stopped:
    its own virtual environment (the converter pins its own transformers version).
 3. Quantize to Q4_K_M and Q8_0 with the prebuilt llama.cpp binary (sha256-checked).
 4. Sanity check: serve the Q4_K_M file with ``llama-server`` on the CPU and answer dev
-   examples, counting valid JSON, garbled names and exact matches.
+   examples, without and with the API's JSON-schema constraint, counting valid JSON,
+   garbled names and exact matches.
 5. Upload the GGUF files to the owner's private model repo.
 """
 
@@ -37,6 +38,7 @@ from toolsense.eval_config import EvalConfig, ModelSpec
 from toolsense.generate import load_examples
 from toolsense.hub import owner_repo, upload_model_files
 from toolsense.prompting import ChatTokenizer, example_messages, render_prompt
+from toolsense.serve import output_schema
 
 logger = logging.getLogger(__name__)
 
@@ -53,6 +55,7 @@ class Sanity(StrictModel):
     examples: int = Field(gt=0)
     smoke_examples: int = Field(gt=0)
     server_port: int = Field(gt=1024)
+    max_calls: int = Field(gt=0)
     threads: int = Field(gt=0)
 
 
@@ -150,9 +153,15 @@ def _post(url: str, payload: dict[str, Any], timeout: float) -> dict[str, Any]:
 
 
 def sanity_check(
-    bin_dir: Path, gguf: Path, prompts: list[str], cfg: Sanity, max_new_tokens: int
+    bin_dir: Path,
+    gguf: Path,
+    prompts: list[str],
+    cfg: Sanity,
+    max_new_tokens: int,
+    schemas: list[dict[str, Any]] | None = None,
 ) -> tuple[list[str], list[float]]:
-    """Answer each prompt with llama-server (CPU, greedy); return outputs and latencies."""
+    """Answer each prompt with llama-server (CPU, greedy), optionally constrained by a JSON
+    schema per prompt (as the API does); return outputs and latencies."""
     env = {**os.environ, "LD_LIBRARY_PATH": str(bin_dir)}
     cmd = [str(bin_dir / "llama-server"), "-m", str(gguf), "-c", "2048"]
     cmd += ["-t", str(cfg.threads), "--host", "127.0.0.1", "--port", str(cfg.server_port)]
@@ -173,18 +182,17 @@ def sanity_check(
         else:
             raise TimeoutError("llama-server did not become healthy in 3 minutes")
         outputs, latencies = [], []
-        for prompt in prompts:
+        for i, prompt in enumerate(prompts):
+            payload: dict[str, Any] = {
+                "prompt": prompt,
+                "n_predict": max_new_tokens,
+                "temperature": 0.0,
+                "cache_prompt": False,
+            }
+            if schemas is not None:
+                payload["json_schema"] = schemas[i]
             t0 = time.perf_counter()
-            reply = _post(
-                f"{base}/completion",
-                {
-                    "prompt": prompt,
-                    "n_predict": max_new_tokens,
-                    "temperature": 0.0,
-                    "cache_prompt": False,
-                },
-                timeout=300,
-            )
+            reply = _post(f"{base}/completion", payload, timeout=300)
             latencies.append(time.perf_counter() - t0)
             outputs.append(str(reply.get("content", "")).strip())
         return outputs, latencies
@@ -224,9 +232,10 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
     dev = load_examples("dev", ecfg, Path("/kaggle/working/data"))[:n]
     prompts = [render_prompt(example_messages(ex), tok) for ex in dev]
     gguf = work / gguf_name("Q4_K_M")
-    outputs, latencies = sanity_check(
-        bin_dir, gguf, prompts, cfg.sanity, ecfg.generation.max_new_tokens
-    )
+    max_new = ecfg.generation.max_new_tokens
+    outputs, latencies = sanity_check(bin_dir, gguf, prompts, cfg.sanity, max_new)
+    schemas = [output_schema(ex.tools, cfg.sanity.max_calls) for ex in dev]
+    c_outputs, c_latencies = sanity_check(bin_dir, gguf, prompts, cfg.sanity, max_new, schemas)
     repo = cfg.gguf_repo + (cfg.smoke.repo_suffix if smoke else "")
     repo_id = upload_model_files(
         files, repo, f"GGUF of {cfg.adapter}@{adapter.revision[:7]} (toolsense {git_commit[:7]})"
@@ -244,13 +253,18 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
             "mean_latency_s": round(sum(latencies) / len(latencies), 2),
             "hardware": f"Kaggle CPU, {cfg.sanity.threads} threads, llama-server",
         },
+        "sanity_q4_k_m_constrained": {
+            **corruption_report(dev, c_outputs),
+            "mean_latency_s": round(sum(c_latencies) / len(c_latencies), 2),
+        },
         "minutes": round((time.time() - t0) / 60, 1),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "export_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     with (out_dir / "sanity_outputs.jsonl").open("w") as f:
-        for ex, o, s in zip(dev, outputs, latencies, strict=True):
-            f.write(json.dumps({"id": ex.id, "output": o, "latency_s": s}) + "\n")
+        for ex, o, s, co in zip(dev, outputs, latencies, c_outputs, strict=True):
+            f.write(json.dumps({"id": ex.id, "output": o, "latency_s": s, "constrained": co}))
+            f.write("\n")
     return summary
 
 

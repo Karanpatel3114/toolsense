@@ -15,6 +15,7 @@ sanity:
   examples: 30  # dev examples answered by the Q4_K_M file through llama-server (CPU)
   smoke_examples: 5
   server_port: 8089
+  max_calls: 5  # same as configs/serve.yaml
   threads: 4
 smoke:
   quantizations: [Q4_K_M]
