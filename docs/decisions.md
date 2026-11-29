@@ -203,6 +203,12 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** SFT augmented (equal on dev, 12 points better on BFCL irrelevance, but 6 points worse on BFCL AST mean: simple calls 92% to 83% and parallel multiple 53% to 42%); retraining with a different augmentation mix (more GPU time, and the test split must stay untouched until M12).
 - **Consequences:** the honest ablation result is that our augmentations traded call accuracy for refusals on BFCL and made no difference on dev; the write-up says so. Both adapters fix Phi-4-mini's format and "details missing" errors (dev exact match +24 points, correct `[]` from 20% to 91-93%). Parallel calls stay weak, as D-019 predicted (Glaive has one call per turn), and are the main gap to Qwen3-8B on BFCL; a multi-call augmentation is a candidate for the extras. These are dev numbers; test is scored once, in M12.
 
+## D-036: Tag v0.1 before the live demo is deployed
+- **Context:** M7 is "done" when the demo runs on a free ZeroGPU Space and v0.1 is tagged. The owner's Hugging Face account was created on 2026-11-28, and free Spaces need an account older than 30 days (D-018), so the Space can't be created before about 2026-12-28. Everything else in the core is finished: the model, the evaluation, the GGUF export, the API, the demo app and the Dockerfile.
+- **Decision:** tag v0.1 now with the demo runnable locally, and deploy the Space (M7.6) as soon as the account is eligible, as a v0.1.1 release that adds the live link. The extras (M8 onward) may start in the meantime, since the only blocker is the calendar.
+- **Alternatives:** wait about a month to tag (the project sits unfinished for no technical reason); pay for Hugging Face PRO (breaks golden rule 1); host the demo elsewhere (free hosts have about 1 GB of RAM, too small, see D-018).
+- **Consequences:** the README says the live demo is pending and how to run it locally. M7.6 stays open in docs/PLAN.md.
+
 ---
 
 ## Run log

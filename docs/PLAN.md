@@ -106,7 +106,7 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [x] M7.4 `feat(app): add the Gradio demo with sample business tool sets`
 - [x] M7.5 `build(app): add the Dockerfile to run the API service locally`
 - [ ] M7.6 `build: deploy the demo to a free ZeroGPU Gradio Space`
-- [ ] M7.7 `docs: write the README with core results and release v0.1`
+- [x] M7.7 `docs: write the README with core results and release v0.1`
 
 ---
 
