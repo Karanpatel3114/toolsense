@@ -45,6 +45,20 @@ def peak_rss_mb(pid: int) -> float | None:
     return None
 
 
+def gpu_memory_mb() -> float | None:
+    """Memory used on the first GPU, from nvidia-smi; None without one."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return float(out.stdout.split()[0])
+    except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+        return None
+
+
 def server_env(bin_dir: Path) -> dict[str, str]:
     """Environment for llama.cpp binaries: their folder first on the library path (keeping
     the system's, where the GPU driver lives), one GPU, and a large CUDA kernel cache."""
@@ -121,6 +135,7 @@ def llama_server(
     cmd += ["-np", str(parallel), "-t", str(threads), "-ngl", str(gpu_layers)]
     cmd += ["--host", "127.0.0.1", "--port", str(port)]
     base = f"http://127.0.0.1:{port}"
+    vram_before = gpu_memory_mb() if gpu_layers else None
     with log.open("w") as log_file:
         process = subprocess.Popen(cmd, env=env, stdout=log_file, stderr=subprocess.STDOUT)
         try:
@@ -137,8 +152,13 @@ def llama_server(
                 time.sleep(1)
             else:
                 raise TimeoutError("llama-server did not become healthy in time")
-            if gpu_layers and "offloaded" not in log.read_text():
-                raise RuntimeError("llama-server didn't offload layers to the GPU (CPU fallback)")
+            if vram_before is not None:  # a silent CPU fallback would leave GPU memory unused
+                vram_after = gpu_memory_mb()
+                if vram_after is None or vram_after - vram_before < 500:
+                    raise RuntimeError(
+                        f"llama-server isn't using the GPU "
+                        f"(memory {vram_before} -> {vram_after} MB)"
+                    )
             yield LlamaServer(base, process)
         except Exception:
             logger.error("llama-server log tail:\n%s", log.read_text()[-3000:])

@@ -37,7 +37,7 @@ from toolsense.export import (
     merge_adapter,
 )
 from toolsense.generate import data_fingerprint, load_examples, write_run
-from toolsense.gguf_eval import generate_gguf, has_cuda_device, llama_server
+from toolsense.gguf_eval import generate_gguf, gpu_memory_mb, has_cuda_device, llama_server
 from toolsense.hub import owner_repo
 from toolsense.prompting import PROMPT_VERSION, ChatTokenizer, example_messages, render_prompt
 from toolsense.schema import Example
@@ -89,19 +89,6 @@ def latency_stats(values: Sequence[float]) -> dict[str, float]:
     }
 
 
-def gpu_memory_mb() -> float | None:
-    try:
-        out = subprocess.run(
-            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        return float(out.stdout.split()[0])
-    except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
-        return None
-
-
 def gpu_binaries(cfg: StudiesConfig, rcfg: ReleaseConfig, work: Path) -> Path:
     """A llama-server that sees the GPU: the prebuilt CUDA build if this system can run it
     (it needs a recent glibc), otherwise llama.cpp compiled here for the T4 (sm_75)."""
@@ -114,6 +101,7 @@ def gpu_binaries(cfg: StudiesConfig, rcfg: ReleaseConfig, work: Path) -> Path:
     ok, detail = has_cuda_device(gpu_bin)
     if ok:
         logger.info("using the prebuilt CUDA llama-server")
+        (work / "gpu_build.txt").write_text("prebuilt")
         return gpu_bin
     logger.warning("prebuilt CUDA llama-server can't run here (%s); compiling for the T4", detail)
     src = checkout_llama_cpp(rcfg.llama_cpp, work)
@@ -134,6 +122,7 @@ def gpu_binaries(cfg: StudiesConfig, rcfg: ReleaseConfig, work: Path) -> Path:
     ok, detail = has_cuda_device(gpu_bin)
     if not ok:
         raise RuntimeError(f"the compiled llama-server doesn't see the GPU: {detail}")
+    (work / "gpu_build.txt").write_text("compiled for sm_75")
     return gpu_bin
 
 
@@ -210,6 +199,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
     summary: dict[str, Any] = {
         "smoke": smoke,
         "commit": git_commit,
+        "gpu_build": (work / "gpu_build.txt").read_text(),
         "files": {},
         "gpu": {},
         "cpu": {},
