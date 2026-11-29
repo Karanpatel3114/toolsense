@@ -156,8 +156,8 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
     t = cfg.training
     examples = read_jsonl(fetch(cfg.train_data, Path("/kaggle/working/data")))
     max_steps = t.max_steps
-    if cfg.train_subset is not None and not smoke:
-        examples = smoke_subset(examples, cfg.train_subset, t.seed)  # same seeded sample per run
+    if cfg.train_subset is not None:  # same seeded sample per run (smoke then samples from it)
+        examples = smoke_subset(examples, cfg.train_subset, t.seed)
     if smoke:
         examples = smoke_subset(examples, cfg.smoke.examples, t.seed)
         max_steps = cfg.smoke.max_steps

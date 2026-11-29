@@ -476,7 +476,7 @@ The runs are grouped as `rank-study` in W&B. Test is not touched.
   100 steps, so a stopped run resumes), W&B runs, and prediction folders uploaded to the
   private dataset `toolsense-results`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
-- **Smoke mode (default):** 20 steps per rank and 20 answers each. About 15 minutes.
+- **Smoke mode (default):** 20 steps per rank and 20 answers each. About 20 minutes.
 - **Full mode:** about 36 minutes of training plus about 8 minutes of evaluation per rank,
   about 2.3 hours in total (about 2.3 GPU hours). Keep the tab open and the Mac awake.
 - **If the tab disconnects:** click Run All again; training resumes from the last Hub
@@ -569,6 +569,11 @@ print("SFT DONE" + (" (smoke)" if SMOKE else ""))
 """
     config = config.replace("__VARIANTS__", repr(variants))
     summary = summary.replace("__RESULTS__", results_name)
+    if results_name != "04_sft":  # name the job in its own files and messages
+        first = next(iter(variants))
+        config = config.replace('e.g. {"sft_plain"}', f'e.g. {{"{first}"}}')
+        summary = summary.replace("sft_summary.json", f"{results_name}_summary.json")
+        summary = summary.replace('"SFT DONE"', f'"{results_name.upper()} DONE"')
     return notebook(
         [
             markdown(header),
