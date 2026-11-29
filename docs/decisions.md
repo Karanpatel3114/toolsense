@@ -198,8 +198,9 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
   | BFCL dev parallel / parallel multiple | 48% / 52% | 85% / 90% | 42% / 53% | 38% / 42% |
   | BFCL dev irrelevance | 60% | 85% | 78% | 90% |
 
-- **Decision:** ship **SFT plain** (`toolsense-phi4mini-sft-plain` at `250f900`) as the v0.1 model and export it to GGUF (`configs/release.yaml`).
-- **Alternatives:** SFT augmented (equal on dev, 12 points better on BFCL irrelevance, but 6 points worse on BFCL AST mean, mostly simple calls); retraining with a different augmentation mix (more GPU time, and the test split must stay untouched until M12).
+  Base and Qwen3-8B BFCL dev numbers come from their M5 full-BFCL generations filtered to the same 300 questions (`scripts/derive_bfcl_dev.py`, results folders `2026-11-28-8a004cb-*-bfcl_dev`).
+- **Decision:** ship **SFT plain** (`toolsense-phi4mini-sft-plain` at `250f900`) as the v0.1 model and export it to GGUF (`configs/release.yaml`, added in M7).
+- **Alternatives:** SFT augmented (equal on dev, 12 points better on BFCL irrelevance, but 6 points worse on BFCL AST mean: simple calls 92% to 83% and parallel multiple 53% to 42%); retraining with a different augmentation mix (more GPU time, and the test split must stay untouched until M12).
 - **Consequences:** the honest ablation result is that our augmentations traded call accuracy for refusals on BFCL and made no difference on dev; the write-up says so. Both adapters fix Phi-4-mini's format and "details missing" errors (dev exact match +24 points, correct `[]` from 20% to 91-93%). Parallel calls stay weak, as D-019 predicted (Glaive has one call per turn), and are the main gap to Qwen3-8B on BFCL; a multi-call augmentation is a candidate for the extras. These are dev numbers; test is scored once, in M12.
 
 ---
