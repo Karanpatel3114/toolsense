@@ -2,10 +2,10 @@
 
     !python -m toolsense.dpo.train --config configs/dpo.yaml --commit $COMMIT [--smoke]
 
-The policy starts as the shipped SFT adapter and is trained with DPO; the reference is the
-same SFT adapter, frozen (loaded twice under two adapter names), so DPO measures change
-relative to SFT rather than to the base model. Plain transformers + PEFT + bitsandbytes
-(4-bit NF4 base, fp16 on the T4): TRL's two-adapter reference needs plain PEFT. Checkpoints
+The policy starts as the shipped SFT adapter and is trained with DPO. Given a PeftModel, TRL
+copies the starting adapter into a frozen "ref" adapter and uses it for the reference pass,
+so DPO measures change relative to SFT rather than to the base model. Plain transformers +
+PEFT + bitsandbytes (4-bit NF4 base, fp16 compute on one T4). Checkpoints
 go to a private Hub repo so a stopped session resumes; the final adapter is pushed there too.
 """
 
@@ -81,7 +81,9 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         )
     (output_dir / RUN_META).write_text(json.dumps(meta))
 
-    tokenizer = AutoTokenizer.from_pretrained(base.repo_id, revision=base.revision)
+    sft_repo = owner_repo(sft.repo_id)
+    # The SFT adapter's own tokenizer files, so DPO and the eval use SFT's exact template.
+    tokenizer = AutoTokenizer.from_pretrained(sft_repo, revision=sft.revision)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     model = AutoModelForCausalLM.from_pretrained(
@@ -94,11 +96,9 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         device_map={"": 0},
     )
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-    sft_repo = owner_repo(sft.repo_id)
     model = PeftModel.from_pretrained(
         model, sft_repo, revision=sft.revision, adapter_name="default", is_trainable=True
     )
-    model.load_adapter(sft_repo, revision=sft.revision, adapter_name="reference")
 
     use_wandb = bool(os.environ.get("WANDB_API_KEY"))
     if use_wandb:
@@ -120,8 +120,6 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         bf16=False,
         gradient_checkpointing=True,
         seed=t.seed,
-        model_adapter_name="default",
-        ref_adapter_name="reference",
         report_to="wandb" if use_wandb else "none",
         run_name=f"{cfg.run_name}-{git_commit[:7]}{suffix}",
         push_to_hub=True,
@@ -135,6 +133,19 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
         train_dataset=Dataset.from_list(pairs),
         processing_class=tokenizer,
     )
+    # TRL casts trainable LoRA weights on 4-bit models to bf16, where updates at lr 5e-6
+    # mostly round away; keep them in fp32.
+    for param in trainer.model.parameters():
+        if param.requires_grad:
+            param.data = param.data.float()
+    if resume is not None:
+        # Checkpoints keep "ref" in a subfolder, so the Trainer would reload only that one;
+        # restore the trained "default" adapter from the checkpoint's root explicitly.
+        from peft import set_peft_model_state_dict
+        from safetensors.torch import load_file
+
+        state = load_file(str(Path(resume) / "adapter_model.safetensors"))
+        set_peft_model_state_dict(trainer.model, state, adapter_name="default")
     start = time.time()
     try:
         stats = trainer.train(resume_from_checkpoint=str(resume) if resume else None)
@@ -144,7 +155,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
 
             wandb.finish()
     logs = [entry for entry in trainer.state.log_history if "loss" in entry]
-    model.delete_adapter("reference")  # ship only the trained adapter
+    model.delete_adapter("ref")  # TRL's frozen reference copy; ship only the trained adapter
     adapter_dir = output_dir / "adapter"
     model.save_pretrained(str(adapter_dir))
     tokenizer.save_pretrained(str(adapter_dir))
@@ -177,6 +188,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
+    # One GPU: with both T4s visible, the Trainer would double the batch (Unsloth limited
+    # itself to one GPU, plain transformers doesn't).
+    os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
     summary = run(args.config, args.smoke, args.commit)
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     args.summary.write_text(json.dumps(summary, indent=2, default=str) + "\n")
