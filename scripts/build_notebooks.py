@@ -742,8 +742,9 @@ examples as a sanity check. The GGUF files go to the owner's private model repo.
   `toolsense-phi4mini-gguf`; a summary uploaded to the private dataset `toolsense-results`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
 - **Smoke mode (default):** Q4_K_M only, 5 sanity answers, uploaded to a separate `-smoke`
-  repo. About 25 minutes, about 0.4 GPU hours. **Full mode:** both files, 30 sanity answers,
-  about 45 minutes, about 0.75 GPU hours.
+  repo, and a 20-example re-check. About 25 minutes. **Full mode:** both files, 30 CPU sanity
+  answers, then the fresh Q4_K_M file re-checked on all of dev and BFCL dev on the GPU
+  (unconstrained and constrained). About 45 minutes, about 0.75 GPU hours.
 """
     config = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True
@@ -751,6 +752,14 @@ SMOKE = True
     work = """# Export (the output streams below; a failure stops with the step that broke).
 !python -m toolsense.export --config configs/release.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
 assert _exit_code == 0, "The export failed; report the error above to Claude."
+"""
+    check = """# Re-check the fresh Q4_K_M file on dev and BFCL dev on the GPU, unconstrained and
+# constrained (toolsense.studies, without the CPU timing measured in 08).
+import json
+from pathlib import Path
+REVISION = json.loads(Path("/kaggle/working/outputs/export_summary.json").read_text())["hub_revision"]
+!python -m toolsense.studies --config configs/studies.yaml --commit {COMMIT} --quantizations Q4_K_M --gguf-revision {REVISION} --no-cpu --out-root /kaggle/working/outputs/check {"--smoke" if SMOKE else ""}
+check_exit_code = _exit_code
 """
     summary = """# Summary: report this back to Claude.
 import json
@@ -761,10 +770,14 @@ from toolsense.hub import upload_results
 out = Path("/kaggle/working/outputs")
 summary = json.loads((out / "export_summary.json").read_text())
 print(json.dumps(summary, indent=2))
+check_file = out / "check" / "studies_summary.json"
+if check_file.is_file():
+    print(json.dumps(json.loads(check_file.read_text())["gpu"], indent=2))
 cfg = load_config("configs/eval.yaml", EvalConfig)
 path = f"{COMMIT[:7]}/07_gguf{'-smoke' if SMOKE else ''}"
 upload_results(out, cfg.results_repo, path)
-print("uploaded the summary to the private dataset", cfg.results_repo, "at", path)
+print("uploaded the outputs to the private dataset", cfg.results_repo, "at", path)
+assert check_exit_code == 0, "The Q4_K_M re-check failed; report the error above (outputs uploaded)."
 print("GGUF DONE" + (" (smoke)" if SMOKE else ""))
 """
     return notebook(
@@ -782,6 +795,7 @@ print("GGUF DONE" + (" (smoke)" if SMOKE else ""))
             code(clone_install(commit, libs)),
             code(config),
             code(work),
+            code(check),
             code(summary),
         ]
     )
