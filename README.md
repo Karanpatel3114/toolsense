@@ -67,11 +67,13 @@ invalid output counts as wrong. Brackets are 95% bootstrap intervals.
   call per turn, so the model never learned them. That's the main gap to Qwen3-8B.
 - **Augmentation didn't help overall** (D-035): the augmented model tied on dev, gained 12
   points on BFCL irrelevance and lost 6 on BFCL calls, so the plain model ships.
-- Phi-4-mini didn't hallucinate function names in this single-turn setting, before or after.
+- Phi-4-mini didn't hallucinate function names on our split, before or after fine-tuning
+  (0.3% of calls on BFCL dev after).
 
 **Laptop-sized model:** the Q4_K_M GGUF (2.5 GB) on a 4-core CPU answered 30 of 30 dev
-requests with valid JSON (25 fully correct) at about 10 seconds per answer, with or without
-schema-constrained decoding.
+requests with valid JSON (25 fully correct), both with and without schema-constrained
+decoding. A fresh request took about 10 seconds; the constrained pass took about 4 seconds,
+but it reused the prompt cache from the first pass, so that is not a fair speed comparison.
 
 These are dev numbers. The test split is scored once, at the final evaluation (M12), so
 nothing was tuned on it. Details: [baselines](docs/notes/m5.md), [fine-tuning](docs/notes/m6.md),
@@ -93,9 +95,11 @@ uv run python app/app.py                       # Gradio demo (fake model, no dow
 uv run uvicorn app.api:app --port 8000          # API: POST /predict, GET /health
 ```
 
-With the real model (needs `llama-cpp-python` and the GGUF file):
+With the real model (install `llama-cpp-python`, which compiles llama.cpp, and download the
+GGUF file):
 
 ```bash
+uv pip install llama-cpp-python==0.3.38
 TOOLSENSE_GGUF=models/toolsense-phi4mini-Q4_K_M.gguf uv run python app/app.py
 docker build -f app/Dockerfile -t toolsense-api . && \
   docker run --rm -p 8000:8000 -v "$PWD/models:/models:ro" \
