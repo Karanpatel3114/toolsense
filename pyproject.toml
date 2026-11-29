@@ -1,6 +1,6 @@
 [project]
 name = "toolsense"
-version = "0.0.1"
+version = "0.1.0"
 description = "QLoRA fine-tuning of Phi-4-mini for reliable, cheap tool calling."
 readme = "README.md"
 license = "MIT"
