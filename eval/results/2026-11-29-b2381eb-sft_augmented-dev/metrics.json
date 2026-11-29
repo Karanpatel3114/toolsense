@@ -1,0 +1,82 @@
+{
+  "metrics": {
+    "exact_match": {
+      "value": 0.9047619047619048,
+      "low": 0.8841698841698842,
+      "high": 0.924066924066924,
+      "n": 777
+    },
+    "exact_match_calls": {
+      "value": 0.9024390243902439,
+      "low": 0.8775862068965518,
+      "high": 0.926056338028169,
+      "n": 574
+    },
+    "refusal_accuracy": {
+      "value": 0.9113300492610837,
+      "low": 0.8697674418604651,
+      "high": 0.9479768786127167,
+      "n": 203
+    },
+    "false_refusal_rate": {
+      "value": 0.010452961672473868,
+      "low": 0.0034662045060658577,
+      "high": 0.020072992700729927,
+      "n": 574
+    },
+    "valid_json": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 777
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 586
+    }
+  },
+  "errors": {
+    "correct": 703,
+    "wrong_arguments": 50,
+    "missed_refusal": 18,
+    "false_refusal": 6
+  },
+  "n": 777,
+  "latency": {
+    "mean_s": 0.6547133125546976,
+    "p50_s": 0.6136927618750008,
+    "p90_s": 0.7672832532500138,
+    "n": 777.0
+  },
+  "run": {
+    "model": "sft_augmented",
+    "model_revision": "65e4efe3aafd09a217b350d321bd0c728486cf9e",
+    "split": "dev",
+    "git_commit": "b2381eb90b541c5968ac61103c07138ffeab2a61",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "toolsense-phi4mini-sft-augmented",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {},
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "adapter_base_model": "microsoft/Phi-4-mini-instruct",
+    "data_revision": "d80dd40dc1208cdf92f2988d868cce1fc6f11ab3",
+    "data_sha256": "a9c9f5a58d87cd216352a6e0fcef309f1847f6976448c16bbd69d93ff3da95ec"
+  }
+}

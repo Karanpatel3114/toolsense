@@ -1,0 +1,105 @@
+{
+  "metrics": {
+    "bfcl_simple_python": {
+      "value": 0.8333333333333334,
+      "low": 0.7333333333333333,
+      "high": 0.9166666666666666,
+      "n": 60
+    },
+    "bfcl_multiple": {
+      "value": 0.9333333333333333,
+      "low": 0.8666666666666667,
+      "high": 0.9833333333333333,
+      "n": 60
+    },
+    "bfcl_parallel": {
+      "value": 0.38333333333333336,
+      "low": 0.26666666666666666,
+      "high": 0.5,
+      "n": 60
+    },
+    "bfcl_parallel_multiple": {
+      "value": 0.4166666666666667,
+      "low": 0.2833333333333333,
+      "high": 0.5333333333333333,
+      "n": 60
+    },
+    "bfcl_irrelevance": {
+      "value": 0.9,
+      "low": 0.8166666666666667,
+      "high": 0.9666666666666667,
+      "n": 60
+    },
+    "bfcl_overall": {
+      "value": 0.6933333333333334,
+      "low": 0.6466666666666667,
+      "high": 0.7366666666666667,
+      "n": 300
+    },
+    "bfcl_ast_mean": {
+      "value": 0.6416666666666667,
+      "low": 0.5875,
+      "high": 0.6916666666666667,
+      "n": 240
+    },
+    "valid_json": {
+      "value": 0.97,
+      "low": 0.95,
+      "high": 0.9866666666666667,
+      "n": 300
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 350
+    }
+  },
+  "errors": {
+    "correct": 208,
+    "simple_function_checker:missing_required": 3,
+    "value_error:string": 4,
+    "value_error:others": 5,
+    "invalid_output": 9,
+    "simple_function_checker:missing_optional": 1,
+    "parallel:cannot_find_match": 8,
+    "wrong_count": 56,
+    "called_a_tool": 6
+  },
+  "n": 300,
+  "latency": {
+    "mean_s": 1.1617445540266726,
+    "p50_s": 0.9167924395,
+    "p90_s": 2.1093960711249906,
+    "n": 300.0
+  },
+  "run": {
+    "model": "sft_augmented",
+    "model_revision": "65e4efe3aafd09a217b350d321bd0c728486cf9e",
+    "split": "bfcl_dev",
+    "git_commit": "b2381eb90b541c5968ac61103c07138ffeab2a61",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "toolsense-phi4mini-sft-augmented",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {},
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "adapter_base_model": "microsoft/Phi-4-mini-instruct",
+    "data_source": "bfcl-eval 2026.3.23",
+    "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a"
+  }
+}

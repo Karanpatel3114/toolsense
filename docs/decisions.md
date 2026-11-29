@@ -177,6 +177,7 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Context:** the M5 baseline error analysis found that most "missed refusals" on dev and test were not refusals at all. In 7,826 Glaive conversations the assistant first says something like "Sure, let me check that for you" and only makes the `<functioncall>` in the next assistant turn. The converter (D-019) read only the first assistant turn, so it labelled these examples `[]`. Example: "status of flight BA 283 on 2022-03-15" with a `get_flight_status` tool was labelled "no call".
 - **Decision:** the target is the first call in the consecutive assistant turns that follow the user message, before the user or a function speaks again. Rebuild the splits, the augmented sets and the golden set, republish the private dataset (revision `d80dd40d`), and repin every config to it. Re-run only the dev and test parts of the baseline, since BFCL doesn't use our data.
 - **Alternatives:** drop the affected examples (loses 7% of the raw data, almost all of it call examples); keep the old labels (the model would learn to refuse valid requests, and refusal accuracy would be meaningless).
+- **Test-split note:** the bug was spotted in the first baseline's dev and test errors, and test was generated a second time after the fix. This is a one-time, label-only correction of the data (no model, prompt or setting was tuned on test); from here on, error analysis uses dev only.
 - **Consequences:** train now has 12,856 call examples and 3,867 `[]` examples (was 9,364 and 7,397); dev 574 and 203 (was 418 and 361); test 565 and 226 (was 428 and 366). The seed is unchanged and 983 of 986 tool names keep their split (3 small tools moved because example counts per tool shifted), so the split sizes changed only slightly (16,723 / 777 / 791). The test split is still unseen by any training. The first baseline's dev and test numbers used the wrong labels and are discarded; its BFCL numbers stand. The remaining `[]` examples are mostly requests that lack required details ("I want to create a user profile"). No GPU time was spent training on the wrong labels.
 
 ## D-034: Evaluate every adapter in a fresh process
@@ -184,6 +185,23 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Decision:** generation always runs in a fresh process: `python -m toolsense.generate` per model. The SFT notebook evaluates its new adapter through that command, and 06_eval scores the M6 adapters, pinned by revision in `configs/eval.yaml`.
 - **Alternatives:** retrain with a different recipe (about 4 GPU hours for a problem that wasn't in the weights); switch evaluation to plain PEFT (it matches Unsloth when both run fresh, so this changes nothing and drops the speed-up).
 - **Consequences:** the 6909d0b dev and BFCL dev scores of the SFT adapters are discarded, and the adapters are kept. The root cause inside the training process (state Unsloth leaves after training) isn't pinned down further; process isolation avoids it. A new test also checks that every notebook cell parses, after two builds shipped an escaped newline that broke a cell.
+
+## D-035: Ship the plain SFT adapter; augmentation didn't help overall
+- **Context:** the M6 ablation trained two adapters with the same 1,000 steps, seed and settings, differing only in training data (plain vs augmented, same size). Scored in fresh processes (D-034) on dev (777) and the BFCL dev subset (300, 60 per category):
+
+  | | Base | Qwen3-8B | SFT plain | SFT augmented |
+  |---|---|---|---|---|
+  | Dev exact match | 66.5% | 68.0% | 90.0% [87.8, 92.0] | 90.5% [88.4, 92.4] |
+  | Dev correct calls / correct `[]` | 83.1% / 19.7% | 88.3% / 10.3% | 88.9% / 93.1% | 90.2% / 91.1% |
+  | BFCL dev AST mean | 52.9% | 91.7% | 70.4% [65.0, 75.4] | 64.2% [58.8, 69.2] |
+  | BFCL dev simple / multiple | 42% / 70% | 97% / 95% | 92% / 95% | 83% / 93% |
+  | BFCL dev parallel / parallel multiple | 48% / 52% | 85% / 90% | 42% / 53% | 38% / 42% |
+  | BFCL dev irrelevance | 60% | 85% | 78% | 90% |
+
+  Base and Qwen3-8B BFCL dev numbers come from their M5 full-BFCL generations filtered to the same 300 questions (`scripts/derive_bfcl_dev.py`, results folders `2026-11-28-8a004cb-*-bfcl_dev`).
+- **Decision:** ship **SFT plain** (`toolsense-phi4mini-sft-plain` at `250f900`) as the v0.1 model and export it to GGUF (`configs/release.yaml`, added in M7).
+- **Alternatives:** SFT augmented (equal on dev, 12 points better on BFCL irrelevance, but 6 points worse on BFCL AST mean: simple calls 92% to 83% and parallel multiple 53% to 42%); retraining with a different augmentation mix (more GPU time, and the test split must stay untouched until M12).
+- **Consequences:** the honest ablation result is that our augmentations traded call accuracy for refusals on BFCL and made no difference on dev; the write-up says so. Both adapters fix Phi-4-mini's format and "details missing" errors (dev exact match +24 points, correct `[]` from 20% to 91-93%). Parallel calls stay weak, as D-019 predicted (Glaive has one call per turn), and are the main gap to Qwen3-8B on BFCL; a multi-call augmentation is a candidate for the extras. These are dev numbers; test is scored once, in M12.
 
 ---
 

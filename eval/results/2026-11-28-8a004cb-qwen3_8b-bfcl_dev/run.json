@@ -1,0 +1,31 @@
+{
+  "model": "qwen3_8b",
+  "model_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "split": "bfcl_dev",
+  "git_commit": "8a004cb7b7901f67c3efecad9ea220989b43424d",
+  "date": "2026-11-28",
+  "smoke": false,
+  "hardware": "Kaggle T4 (1 GPU)",
+  "model_repo": "Qwen/Qwen3-8B",
+  "load_in_4bit": true,
+  "max_seq_length": 2048,
+  "template_kwargs": {
+    "enable_thinking": false
+  },
+  "prompt_version": "v1",
+  "do_sample": false,
+  "max_new_tokens": 256,
+  "batch_size": 8,
+  "latency_mode": "batched (batch time / batch size)",
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.17.0",
+    "unsloth": "2026.11.12",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "trl": "1.15.0"
+  },
+  "data_source": "bfcl-eval 2026.3.23",
+  "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a",
+  "derived_from": "2026-11-28-8a004cb-qwen3_8b-bfcl_full"
+}

@@ -1,0 +1,29 @@
+{
+  "model": "sft_augmented",
+  "model_revision": "65e4efe3aafd09a217b350d321bd0c728486cf9e",
+  "split": "bfcl_dev",
+  "git_commit": "b2381eb90b541c5968ac61103c07138ffeab2a61",
+  "date": "2026-11-29",
+  "smoke": false,
+  "hardware": "Kaggle T4 (1 GPU)",
+  "model_repo": "toolsense-phi4mini-sft-augmented",
+  "load_in_4bit": true,
+  "max_seq_length": 2048,
+  "template_kwargs": {},
+  "prompt_version": "v1",
+  "do_sample": false,
+  "max_new_tokens": 256,
+  "batch_size": 8,
+  "latency_mode": "batched (batch time / batch size)",
+  "libraries": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.17.0",
+    "unsloth": "2026.11.12",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.50.2",
+    "trl": "1.15.0"
+  },
+  "adapter_base_model": "microsoft/Phi-4-mini-instruct",
+  "data_source": "bfcl-eval 2026.3.23",
+  "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a"
+}
