@@ -802,16 +802,18 @@ would serve it. Test is not touched.
 - **Outputs:** one prediction folder per file, mode and split, plus `studies_summary.json`,
   uploaded to the private dataset `toolsense-results` and scored on the Mac.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
-- **Smoke mode (default):** Q4_K_M only, 20 answers per split and mode. About 15 minutes,
-  about 0.25 GPU hours. **Full mode:** all three files, 777 dev + 300 BFCL answers per file and
+- **Smoke mode (default):** Q4_K_M only, 20 answers per split and mode. About 15 minutes, or
+  about 30 if llama.cpp must be compiled for the T4 (the prebuilt CUDA build needs a newer
+  system library than some images have); the notebook checks this in its first minutes. **Full mode:** all three files, 777 dev + 300 BFCL answers per file and
   mode, plus the CPU measurements. About 1.5 hours, about 1.5 GPU hours.
 """
     config = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True
 """
-    work = """# Run the study (progress streams below; a failure stops with the step that broke).
+    work = """# Run the study (progress streams below). The next cell uploads whatever finished,
+# even if this step failed, so a late failure doesn't lose the earlier results.
 !python -m toolsense.studies --config configs/studies.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
-assert _exit_code == 0, "The study failed; report the error above to Claude."
+study_exit_code = _exit_code
 """
     summary = """# Summary: report this back to Claude.
 import json
@@ -820,11 +822,14 @@ from toolsense.config import load_config
 from toolsense.eval_config import EvalConfig
 from toolsense.hub import upload_results
 out = Path("/kaggle/working/outputs")
-print(json.dumps(json.loads((out / "studies_summary.json").read_text()), indent=2))
+out.mkdir(parents=True, exist_ok=True)
+if (out / "studies_summary.json").is_file():
+    print(json.dumps(json.loads((out / "studies_summary.json").read_text()), indent=2))
 cfg = load_config("configs/eval.yaml", EvalConfig)
 path = f"{COMMIT[:7]}/08_studies{'-smoke' if SMOKE else ''}"
 upload_results(out, cfg.results_repo, path)
 print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert study_exit_code == 0, "The study failed; report the error above (outputs so far were uploaded)."
 print("STUDIES DONE" + (" (smoke)" if SMOKE else ""))
 """
     return notebook(

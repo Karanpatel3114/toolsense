@@ -45,6 +45,48 @@ def peak_rss_mb(pid: int) -> float | None:
     return None
 
 
+def gpu_memory_mb() -> float | None:
+    """Memory used on the first GPU, from nvidia-smi; None without one."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return float(out.stdout.split()[0])
+    except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
+        return None
+
+
+def server_env(bin_dir: Path) -> dict[str, str]:
+    """Environment for llama.cpp binaries: their folder first on the library path (keeping
+    the system's, where the GPU driver lives), one GPU, and a large CUDA kernel cache."""
+    old = os.environ.get("LD_LIBRARY_PATH", "")
+    return {
+        **os.environ,
+        "LD_LIBRARY_PATH": f"{bin_dir}:{old}" if old else str(bin_dir),
+        "CUDA_VISIBLE_DEVICES": os.environ.get("CUDA_VISIBLE_DEVICES", "0"),
+        "CUDA_CACHE_MAXSIZE": "4294967296",
+    }
+
+
+def has_cuda_device(bin_dir: Path) -> tuple[bool, str]:
+    """Whether this llama-server build can see a CUDA GPU (``--list-devices``)."""
+    try:
+        out = subprocess.run(
+            [str(bin_dir / "llama-server"), "--list-devices"],
+            env=server_env(bin_dir),
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return False, f"{type(e).__name__}: {e}"
+    text = out.stdout + out.stderr
+    return "CUDA0" in text, text[-1500:]
+
+
 class LlamaServer:
     """A running ``llama-server``; use :func:`llama_server` to start one."""
 
@@ -88,15 +130,17 @@ def llama_server(
     ``n_ctx`` is the total context, shared by the ``parallel`` slots. The log goes to a file
     (an unread pipe can fill up and hang the server).
     """
-    env = {**os.environ, "LD_LIBRARY_PATH": str(bin_dir)}
+    env = server_env(bin_dir)
     cmd = [str(bin_dir / "llama-server"), "-m", str(gguf), "-c", str(n_ctx * parallel)]
     cmd += ["-np", str(parallel), "-t", str(threads), "-ngl", str(gpu_layers)]
     cmd += ["--host", "127.0.0.1", "--port", str(port)]
     base = f"http://127.0.0.1:{port}"
+    vram_before = gpu_memory_mb() if gpu_layers else None
     with log.open("w") as log_file:
         process = subprocess.Popen(cmd, env=env, stdout=log_file, stderr=subprocess.STDOUT)
         try:
-            for _ in range(300):
+            # The first GPU start may compile CUDA kernels for the card, which takes minutes.
+            for _ in range(900 if gpu_layers else 300):
                 if process.poll() is not None:
                     raise RuntimeError(f"llama-server exited: {log.read_text()[-2000:]}")
                 try:
@@ -107,14 +151,25 @@ def llama_server(
                     pass
                 time.sleep(1)
             else:
-                raise TimeoutError("llama-server did not become healthy in 5 minutes")
+                raise TimeoutError("llama-server did not become healthy in time")
+            if vram_before is not None:  # a silent CPU fallback would leave GPU memory unused
+                vram_after = gpu_memory_mb()
+                if vram_after is None or vram_after - vram_before < 500:
+                    raise RuntimeError(
+                        f"llama-server isn't using the GPU "
+                        f"(memory {vram_before} -> {vram_after} MB)"
+                    )
             yield LlamaServer(base, process)
         except Exception:
             logger.error("llama-server log tail:\n%s", log.read_text()[-3000:])
             raise
         finally:
             process.terminate()
-            process.wait(timeout=60)
+            try:
+                process.wait(timeout=60)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=30)
 
 
 def generate_gguf(

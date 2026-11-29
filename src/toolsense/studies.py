@@ -15,6 +15,7 @@ import logging
 import shutil
 import statistics
 import subprocess
+import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -27,6 +28,7 @@ from toolsense.eval_config import EvalConfig
 from toolsense.evaluate import RunInfo, SplitName
 from toolsense.export import (
     ReleaseConfig,
+    checkout_llama_cpp,
     converter_python,
     fetch_archive,
     fetch_binaries,
@@ -35,7 +37,7 @@ from toolsense.export import (
     merge_adapter,
 )
 from toolsense.generate import data_fingerprint, load_examples, write_run
-from toolsense.gguf_eval import generate_gguf, llama_server
+from toolsense.gguf_eval import generate_gguf, gpu_memory_mb, has_cuda_device, llama_server
 from toolsense.hub import owner_repo
 from toolsense.prompting import PROMPT_VERSION, ChatTokenizer, example_messages, render_prompt
 from toolsense.schema import Example
@@ -87,17 +89,41 @@ def latency_stats(values: Sequence[float]) -> dict[str, float]:
     }
 
 
-def gpu_memory_mb() -> float | None:
-    try:
-        out = subprocess.run(
-            ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        return float(out.stdout.split()[0])
-    except (OSError, subprocess.CalledProcessError, ValueError, IndexError):
-        return None
+def gpu_binaries(cfg: StudiesConfig, rcfg: ReleaseConfig, work: Path) -> Path:
+    """A llama-server that sees the GPU: the prebuilt CUDA build if this system can run it
+    (it needs a recent glibc), otherwise llama.cpp compiled here for the T4 (sm_75)."""
+    gpu_root = fetch_archive(cfg.gpu_binary.url, cfg.gpu_binary.sha256, work / "llama-gpu")
+    fetch_archive(cfg.gpu_runtime.url, cfg.gpu_runtime.sha256, gpu_root)
+    gpu_bin = find_binary(gpu_root, "llama-server").parent
+    for lib in gpu_root.rglob("libcu*.so*"):  # the runtime libraries next to the server
+        if lib.parent != gpu_bin and not (gpu_bin / lib.name).exists():
+            shutil.copy(lib, gpu_bin / lib.name, follow_symlinks=True)
+    ok, detail = has_cuda_device(gpu_bin)
+    if ok:
+        logger.info("using the prebuilt CUDA llama-server")
+        (work / "gpu_build.txt").write_text("prebuilt")
+        return gpu_bin
+    logger.warning("prebuilt CUDA llama-server can't run here (%s); compiling for the T4", detail)
+    src = checkout_llama_cpp(rcfg.llama_cpp, work)
+    nvcc = shutil.which("nvcc") or "/usr/local/cuda/bin/nvcc"
+    if not Path(nvcc).is_file():
+        raise RuntimeError(f"no usable CUDA llama-server and no nvcc to build one: {detail}")
+    if shutil.which("cmake") is None:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "cmake"], check=True)
+    build = src / "build-cuda"
+    configure = ["cmake", "-S", str(src), "-B", str(build), "-DGGML_CUDA=ON"]
+    configure += ["-DCMAKE_CUDA_ARCHITECTURES=75", f"-DCMAKE_CUDA_COMPILER={nvcc}"]
+    configure += ["-DGGML_NATIVE=OFF", "-DLLAMA_CURL=OFF", "-DCMAKE_BUILD_TYPE=Release"]
+    subprocess.run(configure, check=True)
+    subprocess.run(
+        ["cmake", "--build", str(build), "--target", "llama-server", "-j", "4"], check=True
+    )
+    gpu_bin = find_binary(build, "llama-server").parent
+    ok, detail = has_cuda_device(gpu_bin)
+    if not ok:
+        raise RuntimeError(f"the compiled llama-server doesn't see the GPU: {detail}")
+    (work / "gpu_build.txt").write_text("compiled for sm_75")
+    return gpu_bin
 
 
 def prepare_files(
@@ -107,12 +133,7 @@ def prepare_files(
     from huggingface_hub import hf_hub_download
 
     cpu_bin = fetch_binaries(rcfg.llama_cpp, work)
-    gpu_root = fetch_archive(cfg.gpu_binary.url, cfg.gpu_binary.sha256, work / "llama-gpu")
-    fetch_archive(cfg.gpu_runtime.url, cfg.gpu_runtime.sha256, gpu_root)
-    gpu_bin = find_binary(gpu_root, "llama-server").parent
-    for lib in gpu_root.rglob("libcu*.so*"):  # the runtime libraries next to the server
-        if lib.parent != gpu_bin and not (gpu_bin / lib.name).exists():
-            shutil.copy(lib, gpu_bin / lib.name, follow_symlinks=True)
+    gpu_bin = gpu_binaries(cfg, rcfg, work)  # checked first, before the large downloads
     files: dict[str, Path] = {}
     repo = owner_repo(rcfg.gguf_repo)
     for quant in quants:
@@ -168,9 +189,17 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
     def render(ex: Example) -> str:
         return prompts[ex.id]
 
+    adapter_rev = ecfg.models[rcfg.adapter].revision
+    summary_file = out_root / "studies_summary.json"
+
+    def save() -> None:  # after every step, so a late failure keeps what finished
+        summary["minutes_total"] = round((time.time() - t0) / 60, 1)
+        summary_file.write_text(json.dumps(summary, indent=2) + "\n")
+
     summary: dict[str, Any] = {
         "smoke": smoke,
         "commit": git_commit,
+        "gpu_build": (work / "gpu_build.txt").read_text(),
         "files": {},
         "gpu": {},
         "cpu": {},
@@ -199,7 +228,8 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
                     info = RunInfo.model_validate(
                         {
                             "model": name,
-                            "model_revision": cfg.gguf_revision,
+                            # F16 is rebuilt from the adapter; the others are the GGUF repo's.
+                            "model_revision": adapter_rev if quant == "F16" else cfg.gguf_revision,
                             "split": split,
                             "git_commit": git_commit,
                             "date": dt.date.today().isoformat(),
@@ -223,6 +253,9 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
                         "minutes": round((time.time() - t1) / 60, 1),
                     }
                     logger.info("%s on %s done", name, split)
+                    save()
+                    if server.process.poll() is not None:
+                        raise RuntimeError(f"llama-server stopped during {name} on {split}")
     # What a laptop would see: one request at a time on the CPU build.
     sample = data["dev"][: cfg.cpu_latency.examples]
     for quant in [q for q in cfg.cpu_latency.quantizations if q in files]:
@@ -237,11 +270,11 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_root: Path) -
                 entry["constrained" if constrained else "free"] = latency_stats(lat) if lat else {}
             entry["peak_rss_mb"] = server.peak_memory_mb()
             summary["cpu"][quant] = entry
+            save()
     summary["cpu_hardware"] = (
         f"Kaggle CPU, {cfg.cpu_latency.threads} threads, one request at a time"
     )
-    summary["minutes_total"] = round((time.time() - t0) / 60, 1)
-    (out_root / "studies_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    save()
     return summary
 
 
