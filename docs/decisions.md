@@ -185,6 +185,22 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** retrain with a different recipe (about 4 GPU hours for a problem that wasn't in the weights); switch evaluation to plain PEFT (it matches Unsloth when both run fresh, so this changes nothing and drops the speed-up).
 - **Consequences:** the 6909d0b dev and BFCL dev scores of the SFT adapters are discarded, and the adapters are kept. The root cause inside the training process (state Unsloth leaves after training) isn't pinned down further; process isolation avoids it. A new test also checks that every notebook cell parses, after two builds shipped an escaped newline that broke a cell.
 
+## D-035: Ship the plain SFT adapter; augmentation didn't help overall
+- **Context:** the M6 ablation trained two adapters with the same 1,000 steps, seed and settings, differing only in training data (plain vs augmented, same size). Scored in fresh processes (D-034) on dev (777) and the BFCL dev subset (300, 60 per category):
+
+  | | Base | Qwen3-8B | SFT plain | SFT augmented |
+  |---|---|---|---|---|
+  | Dev exact match | 66.5% | 68.0% | 90.0% [87.8, 92.0] | 90.5% [88.4, 92.4] |
+  | Dev correct calls / correct `[]` | 83.1% / 19.7% | 88.3% / 10.3% | 88.9% / 93.1% | 90.2% / 91.1% |
+  | BFCL dev AST mean | 52.9% | 91.7% | 70.4% [65.0, 75.4] | 64.2% [58.8, 69.2] |
+  | BFCL dev simple / multiple | 42% / 70% | 97% / 95% | 92% / 95% | 83% / 93% |
+  | BFCL dev parallel / parallel multiple | 48% / 52% | 85% / 90% | 42% / 53% | 38% / 42% |
+  | BFCL dev irrelevance | 60% | 85% | 78% | 90% |
+
+- **Decision:** ship **SFT plain** (`toolsense-phi4mini-sft-plain` at `250f900`) as the v0.1 model and export it to GGUF (`configs/release.yaml`).
+- **Alternatives:** SFT augmented (equal on dev, 12 points better on BFCL irrelevance, but 6 points worse on BFCL AST mean, mostly simple calls); retraining with a different augmentation mix (more GPU time, and the test split must stay untouched until M12).
+- **Consequences:** the honest ablation result is that our augmentations traded call accuracy for refusals on BFCL and made no difference on dev; the write-up says so. Both adapters fix Phi-4-mini's format and "details missing" errors (dev exact match +24 points, correct `[]` from 20% to 91-93%). Parallel calls stay weak, as D-019 predicted (Glaive has one call per turn), and are the main gap to Qwen3-8B on BFCL; a multi-call augmentation is a candidate for the extras. These are dev numbers; test is scored once, in M12.
+
 ---
 
 ## Run log

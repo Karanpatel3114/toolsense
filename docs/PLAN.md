@@ -95,7 +95,7 @@ Done when: plain and augmented SFT models are trained with the same steps and co
 - [x] M6.2 `chore(train): train SFT on the plain set` **(Kaggle, ~2.5h)**
 - [x] M6.3 `chore(train): train SFT on the augmented set with the same steps` **(Kaggle, ~2.5h)**
 - [x] M6.4 `chore(eval): compare plain and augmented SFT on dev` **(Kaggle, ~1.5h)**
-- [ ] M6.5 `docs(decisions): record the augmentation ablation and choose the model`
+- [x] M6.5 `docs(decisions): record the augmentation ablation and choose the model`
 
 ## M7: Core demo and the v0.1 release (branch `m7-demo`)
 Done when: the live demo runs the fine-tuned model with validated, schema-constrained output on a free ZeroGPU Gradio Space (D-018), and v0.1 is tagged. **Add ToolSense to the resumes now.**
