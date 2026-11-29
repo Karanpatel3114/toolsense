@@ -126,6 +126,9 @@ def merge_adapter(adapter: ModelSpec, base: ModelSpec, out_dir: Path) -> Path:
     ).merge_and_unload()
     model.save_pretrained(out_dir, safe_serialization=True)
     del model
+    import gc
+
+    gc.collect()
     torch.cuda.empty_cache()
     originals = Path(
         snapshot_download(base.repo_id, revision=base.revision, allow_patterns=BASE_FILES)
@@ -155,14 +158,24 @@ def fetch_binaries(cfg: LlamaCpp, work: Path) -> Path:
     return find_binary(target, "llama-quantize").parent
 
 
-def converter_python(cfg: LlamaCpp, work: Path) -> tuple[Path, Path]:
-    """Check out llama.cpp at the pinned commit and build a venv for its converter."""
+def checkout_llama_cpp(cfg: LlamaCpp, work: Path) -> Path:
+    """llama.cpp's source at the pinned commit (fetched once per work folder)."""
     src = work / "llama.cpp"
+    if (src / "convert_hf_to_gguf.py").is_file():
+        return src
     src.mkdir(parents=True, exist_ok=True)
     _sh(["git", "-C", src, "init", "-q"])
     _sh(["git", "-C", src, "fetch", "-q", "--depth", "1", LLAMA_CPP_REPO, cfg.commit])
     _sh(["git", "-C", src, "checkout", "-q", "FETCH_HEAD"])
+    return src
+
+
+def converter_python(cfg: LlamaCpp, work: Path) -> tuple[Path, Path]:
+    """Check out llama.cpp at the pinned commit and build a venv for its converter."""
+    src = checkout_llama_cpp(cfg, work)
     venv = work / "convert-venv"
+    if (venv / "bin" / "python").is_file():
+        return venv / "bin" / "python", src / "convert_hf_to_gguf.py"
     # --without-pip plus `pip --python` works even where the venv module lacks ensurepip.
     _sh([sys.executable, "-m", "venv", "--without-pip", venv])
     py = venv / "bin" / "python"
