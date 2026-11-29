@@ -1,0 +1,83 @@
+{
+  "metrics": {
+    "exact_match": {
+      "value": 0.8996138996138996,
+      "low": 0.8777348777348777,
+      "high": 0.9202059202059202,
+      "n": 777
+    },
+    "exact_match_calls": {
+      "value": 0.8885017421602788,
+      "low": 0.8631578947368421,
+      "high": 0.9134275618374559,
+      "n": 574
+    },
+    "refusal_accuracy": {
+      "value": 0.9310344827586207,
+      "low": 0.8956043956043956,
+      "high": 0.9629629629629629,
+      "n": 203
+    },
+    "false_refusal_rate": {
+      "value": 0.008710801393728223,
+      "low": 0.0017513134851138354,
+      "high": 0.017094017094017096,
+      "n": 574
+    },
+    "valid_json": {
+      "value": 0.9987129987129987,
+      "low": 0.9961389961389961,
+      "high": 1.0,
+      "n": 777
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 582
+    }
+  },
+  "errors": {
+    "correct": 699,
+    "wrong_arguments": 59,
+    "missed_refusal": 13,
+    "false_refusal": 5,
+    "invalid_output": 1
+  },
+  "n": 777,
+  "latency": {
+    "mean_s": 0.6553662066692407,
+    "p50_s": 0.5977448746249934,
+    "p90_s": 0.7606697606250066,
+    "n": 777.0
+  },
+  "run": {
+    "model": "sft_plain",
+    "model_revision": "250f9006a94536b5a75cd2e665d1191f931514e8",
+    "split": "dev",
+    "git_commit": "b2381eb90b541c5968ac61103c07138ffeab2a61",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4 (1 GPU)",
+    "model_repo": "toolsense-phi4mini-sft-plain",
+    "load_in_4bit": true,
+    "max_seq_length": 2048,
+    "template_kwargs": {},
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "batch_size": 8,
+    "latency_mode": "batched (batch time / batch size)",
+    "libraries": {
+      "torch": "2.11.0+cu130",
+      "transformers": "5.17.0",
+      "unsloth": "2026.11.12",
+      "peft": "0.21.2",
+      "bitsandbytes": "0.50.2",
+      "trl": "1.15.0"
+    },
+    "adapter_base_model": "microsoft/Phi-4-mini-instruct",
+    "data_revision": "d80dd40dc1208cdf92f2988d868cce1fc6f11ab3",
+    "data_sha256": "a9c9f5a58d87cd216352a6e0fcef309f1847f6976448c16bbd69d93ff3da95ec"
+  }
+}
