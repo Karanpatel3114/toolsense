@@ -490,7 +490,7 @@ for name, train_config in VARIANTS.items():
                "--adapter-dir", train_summary["adapter_dir"], "--splits", *EVAL_SPLITS]
         proc = subprocess.run(cmd + (["--smoke"] if SMOKE else []), capture_output=True, text=True)
         if proc.returncode != 0:
-            raise RuntimeError(f"evaluation of {name} failed:\n{proc.stderr[-3000:]}")
+            raise RuntimeError(f"evaluation of {name} failed: {proc.stderr[-3000:]}")
         dirs = [line for line in proc.stdout.splitlines() if line.startswith("/kaggle/")]
         results[name] = {"train": train_summary, "runs": dirs}
     except Exception:
