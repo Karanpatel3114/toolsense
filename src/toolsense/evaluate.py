@@ -26,11 +26,11 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from toolsense.bfcl import BfclConfig, BfclItem, load_bfcl
+from toolsense.bfcl import BfclItem, load_bfcl
 from toolsense.bfcl_checker import BfclResult, check_bfcl
-from toolsense.config import StrictModel, load_config
+from toolsense.config import load_config
 from toolsense.data.build import read_jsonl
-from toolsense.golden import GoldenConfig
+from toolsense.eval_config import EvalConfig
 from toolsense.metrics import (
     BootstrapConfig,
     ExampleScore,
@@ -46,14 +46,6 @@ from toolsense.schema import Example
 logger = logging.getLogger(__name__)
 
 SplitName = Literal["dev", "test", "bfcl_dev", "bfcl_full"]
-
-
-class EvalConfig(StrictModel):
-    bootstrap: BootstrapConfig
-    bfcl: BfclConfig
-    splits_dir: Path
-    results_dir: Path
-    golden: GoldenConfig
 
 
 class RunInfo(BaseModel):

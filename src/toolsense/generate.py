@@ -1,0 +1,179 @@
+"""Generate predictions for any model and split on a Kaggle GPU (never on the Mac).
+
+Called from an evaluation notebook::
+
+    from toolsense.generate import run
+    out = run("configs/eval.yaml", model="phi4mini_base", split="dev", smoke=SMOKE,
+              git_commit=COMMIT, hardware="Kaggle T4")
+
+Every model gets the same prompt (``toolsense.prompting``), greedy decoding and
+``max_new_tokens``. Output is a run folder (``run.json`` + ``predictions.jsonl``) that
+``python -m toolsense.evaluate`` scores on the Mac. A batch that fails (for example out
+of memory) is retried one example at a time, and an example that still fails is recorded
+with its error, so it counts as wrong instead of disappearing.
+"""
+
+import datetime as dt
+import json
+import logging
+import time
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Literal
+
+from toolsense.bfcl import load_bfcl
+from toolsense.config import load_config
+from toolsense.data.build import read_jsonl
+from toolsense.eval_config import EvalConfig, GenerationConfig, ModelSpec
+from toolsense.evaluate import Prediction, RunInfo, SplitName
+from toolsense.hub import fetch, owner_repo
+from toolsense.prompting import PROMPT_VERSION, ChatTokenizer, example_messages, render_prompt
+from toolsense.schema import Example
+
+logger = logging.getLogger(__name__)
+
+GenerateBatch = Callable[[list[str]], list[str]]
+
+
+def generate_predictions(
+    examples: Sequence[Example],
+    render: Callable[[Example], str],
+    generate_batch: GenerateBatch,
+    batch_size: int,
+) -> list[Prediction]:
+    """Run batched generation; per-example latency is the batch time divided by its size."""
+    preds: list[Prediction] = []
+    for start in range(0, len(examples), batch_size):
+        batch = list(examples[start : start + batch_size])
+        prompts = [render(ex) for ex in batch]
+        t0 = time.perf_counter()
+        try:
+            outputs = generate_batch(prompts)
+            if len(outputs) != len(batch):
+                raise RuntimeError(f"got {len(outputs)} outputs for {len(batch)} prompts")
+            per = (time.perf_counter() - t0) / len(batch)
+            preds += [
+                Prediction(id=ex.id, output=o, latency_s=per)
+                for ex, o in zip(batch, outputs, strict=True)
+            ]
+        except Exception as batch_error:
+            logger.warning("batch at %d failed (%s); retrying one by one", start, batch_error)
+            for ex, prompt in zip(batch, prompts, strict=True):
+                t1 = time.perf_counter()
+                try:
+                    (output,) = generate_batch([prompt])
+                    preds.append(
+                        Prediction(id=ex.id, output=output, latency_s=time.perf_counter() - t1)
+                    )
+                except Exception as e:
+                    preds.append(Prediction(id=ex.id, error=f"{type(e).__name__}: {e}"[:300]))
+        logger.info("generated %d / %d", len(preds), len(examples))
+    return preds
+
+
+def write_run(out_dir: Path, info: RunInfo, preds: Sequence[Prediction]) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "run.json").write_text(json.dumps(info.model_dump(), indent=2) + "\n")
+    with (out_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
+        for p in preds:
+            f.write(p.model_dump_json() + "\n")
+    return out_dir
+
+
+def load_generator(
+    spec: ModelSpec, gen: GenerationConfig
+) -> tuple[Callable[[Example], str], GenerateBatch]:
+    """Load a model with Unsloth (4-bit) and return (render, generate_batch)."""
+    import torch
+    from unsloth import FastLanguageModel  # before torch/transformers, so its patches apply
+
+    name = owner_repo(spec.repo_id) if spec.adapter else spec.repo_id
+    model, tokenizer = FastLanguageModel.from_pretrained(
+        model_name=name,
+        revision=spec.revision,
+        use_exact_model_name=True,  # honour the pinned repo and revision (no mirror swap)
+        max_seq_length=spec.max_seq_length,
+        load_in_4bit=spec.load_in_4bit,
+        dtype=None,
+    )
+    FastLanguageModel.for_inference(model)
+    tokenizer.padding_side = "left"
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    chat: ChatTokenizer = tokenizer
+
+    def render(ex: Example) -> str:
+        return render_prompt(example_messages(ex), chat, spec.template_kwargs)
+
+    def generate_batch(prompts: list[str]) -> list[str]:
+        enc = tokenizer(prompts, return_tensors="pt", padding=True, add_special_tokens=False)
+        enc = enc.to(model.device)
+        with torch.inference_mode():
+            out = model.generate(
+                **enc,
+                max_new_tokens=gen.max_new_tokens,
+                do_sample=False,
+                pad_token_id=tokenizer.pad_token_id,
+            )
+        new_tokens = out[:, enc["input_ids"].shape[1] :]
+        return [t.strip() for t in tokenizer.batch_decode(new_tokens, skip_special_tokens=True)]
+
+    return render, generate_batch
+
+
+def load_examples(split: SplitName, cfg: EvalConfig, cache: Path) -> list[Example]:
+    if split.startswith("bfcl"):
+        subset: Literal["dev", "full"] = "dev" if split == "bfcl_dev" else "full"
+        return [item.example for item in load_bfcl(cfg.bfcl, subset)]
+    file = cfg.data.dev if split == "dev" else cfg.data.test
+    return read_jsonl(fetch(file, cache))
+
+
+def run_spec(
+    cfg: EvalConfig,
+    name: str,
+    spec: ModelSpec,
+    split: SplitName,
+    smoke: bool,
+    git_commit: str,
+    hardware: str,
+    out_root: Path = Path("/kaggle/working/outputs"),
+) -> Path:
+    """Generate predictions with any model spec (e.g. a freshly trained local adapter)."""
+    examples = load_examples(split, cfg, out_root.parent / "data")
+    if smoke:
+        examples = examples[: cfg.generation.smoke_examples]
+    render, generate_batch = load_generator(spec, cfg.generation)
+    preds = generate_predictions(examples, render, generate_batch, cfg.generation.batch_size)
+    info = RunInfo.model_validate(
+        {
+            "model": name,
+            "split": split,
+            "git_commit": git_commit,
+            "date": dt.date.today().isoformat(),
+            "smoke": smoke,
+            "hardware": hardware,
+            "model_repo": spec.repo_id,
+            "model_revision": spec.revision,
+            "load_in_4bit": spec.load_in_4bit,
+            "prompt_version": PROMPT_VERSION,
+            "max_new_tokens": cfg.generation.max_new_tokens,
+            "batch_size": cfg.generation.batch_size,
+            "latency_mode": "batched (batch time / batch size)",
+        }
+    )
+    return write_run(out_root / f"{name}-{split}{'-smoke' if smoke else ''}", info, preds)
+
+
+def run(
+    config_path: str | Path,
+    model: str,
+    split: SplitName,
+    smoke: bool,
+    git_commit: str,
+    hardware: str,
+    out_root: Path = Path("/kaggle/working/outputs"),
+) -> Path:
+    """Generate predictions for one configured model on one split; return the run folder."""
+    cfg = load_config(config_path, EvalConfig)
+    return run_spec(cfg, model, cfg.models[model], split, smoke, git_commit, hardware, out_root)
