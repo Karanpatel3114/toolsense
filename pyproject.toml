@@ -22,12 +22,16 @@ serve = [
 demo = [
     "gradio>=5.0",
 ]
+registry = [
+    "mlflow>=3.0",
+]
 
 [dependency-groups]
 dev = [
     "fastapi>=0.115",
     "httpx>=0.27",
     "hypothesis>=6.100",
+    "mlflow>=3.0",
     "mypy>=1.13",
     "pytest>=8.3",
     "ruff>=0.8",

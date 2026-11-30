@@ -1,0 +1,46 @@
+# M9 LoRA rank study: rank 32. The three rank configs differ only in run_name, lora.r and
+# lora.alpha (alpha = 2 x rank, so the LoRA scale stays 2), which a test enforces. All three
+# train 400 steps on the same seeded 6,400-example subset (one pass at an effective batch of 16).
+run_name: rank32
+base_model:
+  repo_id: microsoft/Phi-4-mini-instruct  # MIT
+  revision: cfbefacb99257ffa30c83adab238a50856ac3083
+  max_seq_length: 1024  # the longest example is about 550 tokens plus the template
+  load_in_4bit: true  # QLoRA: 4-bit NF4 base weights, fp16 compute on the T4
+lora:
+  r: 32
+  alpha: 64
+  dropout: 0.0
+  # Phi-4-mini uses fused attention and MLP projections.
+  target_modules: [qkv_proj, o_proj, gate_up_proj, down_proj]
+training:
+  learning_rate: 2.0e-4
+  max_steps: 400  # one pass over the 6,400-example subset
+  per_device_batch_size: 4
+  gradient_accumulation_steps: 4
+  warmup_steps: 30
+  weight_decay: 0.01
+  lr_scheduler: linear
+  logging_steps: 10
+  save_steps: 100  # about every 9 minutes on a T4
+  save_total_limit: 2
+  seed: 20261201
+chat_markers:
+  # Phi-4-mini's chat template; the loss is computed on the assistant answer only.
+  instruction_part: "<|user|>"
+  response_part: "<|assistant|>"
+train_data:
+  repo: toolsense-data  # the owner's private Hub dataset (M1.6)
+  revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3  # private dataset, republished 2026-11-28 with the D-033 label fix
+  filename: train_plain.jsonl
+output_dir: /kaggle/working/checkpoints
+# Private Hub repo per run: <owner>/<prefix>-<run_name> (e.g. toolsense-phi4mini-sft-plain), so
+# the two ablation runs never share or resume each other's checkpoints.
+adapter_repo_prefix: toolsense-phi4mini
+wandb_project: toolsense
+smoke:
+  examples: 200
+  max_steps: 20
+  save_steps: 10  # smoke also pushes a checkpoint, testing the resume path
+train_subset: 6400
+wandb_group: rank-study

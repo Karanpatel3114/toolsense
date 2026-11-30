@@ -60,6 +60,9 @@ class TrainConfig(StrictModel):
     adapter_repo_prefix: str  # private Hub repo is <owner>/<prefix>-<run_name>, one per run
     wandb_project: str
     smoke: SmokeConfig
+    # Optional: train on a fixed seeded subset (the M9 rank study), and group W&B runs.
+    train_subset: int | None = Field(default=None, gt=0)
+    wandb_group: str | None = None
 
 
 def adapter_repo_name(cfg: TrainConfig) -> str:

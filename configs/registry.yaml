@@ -1,0 +1,25 @@
+# Local MLflow model registry (M9.2), loaded into toolsense.registry.RegistryConfig.
+# Weights live in private Hub repos; each version records its repo, revision and the scores
+# from its committed results folders. Rank-study and DPO versions are added as they finish.
+model_name: toolsense-phi4mini
+tracking_uri: sqlite:///mlflow.db  # gitignored; rebuilt from this file
+promote_metric: dev.exact_match  # dev only: test is scored once, in M12
+tie_break_metric: bfcl_dev.bfcl_ast_mean
+# Dev exact match's 95% interval is about +/-2 points, so versions within 1 point of the best
+# are a tie, settled by BFCL dev (D-035: plain and augmented tie on dev; plain wins BFCL).
+tie_margin: 0.01
+versions:
+  - label: sft_plain
+    hub_repo: toolsense-phi4mini-sft-plain
+    revision: 250f9006a94536b5a75cd2e665d1191f931514e8
+    description: QLoRA r16, 1,000 steps on the plain set (M6, shipped in v0.1)
+    results:
+      dev: eval/results/2026-11-29-b2381eb-sft_plain-dev
+      bfcl_dev: eval/results/2026-11-29-b2381eb-sft_plain-bfcl_dev
+  - label: sft_augmented
+    hub_repo: toolsense-phi4mini-sft-augmented
+    revision: 65e4efe3aafd09a217b350d321bd0c728486cf9e
+    description: QLoRA r16, 1,000 steps on the augmented set (M6 ablation)
+    results:
+      dev: eval/results/2026-11-29-b2381eb-sft_augmented-dev
+      bfcl_dev: eval/results/2026-11-29-b2381eb-sft_augmented-bfcl_dev

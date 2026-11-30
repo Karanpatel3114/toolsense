@@ -146,3 +146,18 @@ def test_ablation_configs_differ_only_in_run_name_and_data() -> None:
     assert augmented["train_data"].pop("filename") == "train_augmented.jsonl"
     assert (plain.pop("run_name"), augmented.pop("run_name")) == ("sft-plain", "sft-augmented")
     assert plain == augmented  # same model, LoRA, steps, seed, data revision
+
+
+def test_rank_study_configs_differ_only_in_rank() -> None:
+    dumps = {}
+    for r in (8, 16, 32):
+        cfg = load_config(ROOT / "configs" / "rank_study" / f"rank{r}.yaml", TrainConfig)
+        assert (cfg.lora.r, cfg.lora.alpha, cfg.run_name) == (r, 2 * r, f"rank{r}")
+        assert cfg.train_subset == 6400 and cfg.wandb_group == "rank-study"
+        dump = cfg.model_dump()
+        for key in ("run_name",):
+            dump.pop(key)
+        dump["lora"].pop("r")
+        dump["lora"].pop("alpha")
+        dumps[r] = dump
+    assert dumps[8] == dumps[16] == dumps[32]  # same data, steps, seed and everything else

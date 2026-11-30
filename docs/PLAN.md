@@ -120,7 +120,7 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 
 ## M9: Hyperparameter study and MLflow registry (branch `m9-registry`)
 - [ ] M9.1 `chore(train): run LoRA rank 8, 16 and 32 on a fixed subset grouped in W&B` **(Kaggle, ~4h)**
-- [ ] M9.2 `feat(registry): add a local MLflow registry pointing to Hub revisions`
+- [x] M9.2 `feat(registry): add a local MLflow registry pointing to Hub revisions`
 - [ ] M9.3 `chore(registry): register every model version with metrics and promote the best`
 - [ ] M9.4 `docs(decisions): record the rank study and promotion reasons`
 
