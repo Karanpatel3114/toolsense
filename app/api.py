@@ -20,6 +20,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 
 from toolsense.config import load_config
+from toolsense.monitor import DriftMonitor, MonitorConfig, Observer
 from toolsense.serve import (
     BadRequestError,
     CallRequest,
@@ -29,14 +30,21 @@ from toolsense.serve import (
     ToolCaller,
     load_engine,
 )
+from toolsense.tracing import tracer_from_env
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+monitor = DriftMonitor.from_config(load_config(ROOT / "configs/monitor.yaml", MonitorConfig), ROOT)
 
 
 def build_caller() -> ToolCaller:
     config = Path(os.environ.get("TOOLSENSE_CONFIG", ROOT / "configs" / "serve.yaml"))
     cfg = load_config(config, ServeConfig)
-    return ToolCaller(load_engine(cfg), cfg)
+    engine = load_engine(cfg)
+    tracer = tracer_from_env(engine.name)
+    observers: list[Observer] = [monitor.add] + ([tracer] if tracer else [])
+    return ToolCaller(engine, cfg, observers)
 
 
 caller = build_caller()
@@ -47,6 +55,12 @@ app = FastAPI(title="ToolSense", version="0.1.0", description=__doc__)
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok", "model": caller.engine.name}
+
+
+@app.get("/monitor")
+def drift() -> list[dict[str, object]]:
+    """PSI of recent requests against the training data (computed now, on demand)."""
+    return monitor.report()
 
 
 @app.post("/predict")

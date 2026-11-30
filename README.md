@@ -116,6 +116,18 @@ The API refuses oversized requests, limits requests per minute, constrains decod
 schema built from the request's own tools, and checks every answer. Calls are returned, never
 executed.
 
+### Monitoring and the CI gate (M11)
+- **Drift monitor:** every answered request is reduced to numbers and flags (input length,
+  tool count, refusal, invalid JSON, made-up name, latency), never its text. The demo's
+  **Monitoring** tab and `GET /monitor` compare recent requests with the training data using
+  the Population Stability Index (thresholds in `configs/monitor.yaml`).
+- **Tracing (optional):** with Langfuse keys in `.env` and `uv sync --extra monitor`, the same
+  record goes to Langfuse's free tier over its OpenTelemetry-based SDK.
+- **CI gate:** on pull requests that change prompting, parsing, serving or configs, GitHub
+  Actions runs the 50-request golden set through the pinned 4-bit model and the API's own
+  code, and fails below 86% exact match, 100% valid JSON or any made-up tool name
+  (`ci/thresholds.yaml`). It switches on when the model repo goes public at the v1.0 release. Details: [M11 notes](docs/notes/m11.md).
+
 ## Quickstart (development)
 
 ```bash

@@ -1,0 +1,13 @@
+# Drift monitor (M11.2), loaded into toolsense.monitor.MonitorConfig.
+reference: configs/drift_reference.json  # aggregates only: bin edges and shares, no examples
+train_data:
+  repo: toolsense-data  # the owner's private Hub dataset
+  revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3
+  filename: train_plain.jsonl  # what the shipped adapter was trained on (D-035)
+bins: 10  # training-quantile bins for input length and tool count
+reference_invalid_rate: 0.001  # served Q4_K_M, constrained, dev: 0 of 777 invalid; floored
+window: 500  # most recent requests kept in memory
+min_samples: 30  # fewer requests than this: PSI is too noisy to report
+epsilon: 0.0001  # floor for empty bins
+psi_moderate: 0.1  # common rule of thumb: < 0.1 stable, 0.1-0.25 moderate, >= 0.25 drift
+psi_drift: 0.25

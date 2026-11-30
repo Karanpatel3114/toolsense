@@ -25,6 +25,9 @@ demo = [
 registry = [
     "mlflow>=3.0",
 ]
+monitor = [
+    "langfuse>=5.2,<6",
+]
 
 [dependency-groups]
 dev = [
@@ -63,7 +66,7 @@ addopts = "-ra"
 
 [[tool.mypy.overrides]]
 # GPU and serving libraries are installed only on Kaggle or the Space, never on the Mac.
-module = ["unsloth.*", "trl.*", "datasets.*", "transformers.*", "torch.*", "peft.*", "llama_cpp.*", "wandb.*", "safetensors.*"]
+module = ["unsloth.*", "trl.*", "datasets.*", "transformers.*", "torch.*", "peft.*", "llama_cpp.*", "wandb.*", "safetensors.*", "langfuse.*"]
 ignore_missing_imports = true
 
 [tool.ruff.lint.per-file-ignores]
