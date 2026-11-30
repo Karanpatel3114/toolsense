@@ -88,8 +88,8 @@ prompts and was exactly right on 5,744; each wrong answer is a pair with the gol
 final evaluation, never for choosing models or settings.
 
 ## Intended use and limitations
-For research and portfolio use in training and evaluating tool-calling models. Not for
-commercial use. The data is synthetic and inherits the source's style and any errors that
+For research and portfolio use in training and evaluating tool-calling models (a
+non-commercial portfolio project). The data is synthetic and inherits the source's style and any errors that
 filtering didn't catch. `[]` covers both "no tool fits" and "details are missing". Glaive
 has at most one call per turn, so parallel calls are not represented.
 

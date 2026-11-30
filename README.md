@@ -72,7 +72,8 @@ invalid output counts as wrong. Brackets are 95% bootstrap intervals.
 
 **Laptop-sized model (M8):** the Q4_K_M GGUF (2.5 GB) matches the full adapter on dev: 90.5%
 exact match, 0% hallucinated names, and **100% valid JSON with schema-constrained decoding**,
-which costs no measurable time (about 10.7 s per request on a 4-core CPU, 5.1 GB of memory).
+which costs no measurable time (about 10 s per request on a 4-core CPU and about 5 GB of
+memory, measured on a Q4_K_M file of the same size in the M8 study).
 Q4_K_M and Q8_0 are within noise of F16 ([quantization study](docs/notes/m8.md)).
 
 **Engine caveat (honest reading):** under llama.cpp, base Phi-4-mini scores much higher on BFCL

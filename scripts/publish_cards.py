@@ -15,7 +15,7 @@ import argparse
 import re
 from pathlib import Path
 
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, hf_hub_download
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_CARD = ROOT / "docs" / "cards" / "model-card.md"
@@ -25,6 +25,11 @@ RELEASE = [  # (repo name under the owner's account, repo type, card)
     ("toolsense-phi4mini-sft-plain", "model", MODEL_CARD),
     ("toolsense-data", "dataset", DATASET_CARD),
 ]
+# Phi-4-mini's MIT license and Microsoft's notice ship with every model repo, from the exact
+# base revision the adapter was trained on (costs-and-licenses.md).
+BASE_REPO = "microsoft/Phi-4-mini-instruct"
+BASE_REVISION = "cfbefacb99257ffa30c83adab238a50856ac3083"
+BASE_NOTICES = ("LICENSE", "NOTICE.md")
 PLACEHOLDER = re.compile(r"\b(TEST_TABLE|BFCL_TABLE|DPO_RESULT|TBD)\b")
 
 
@@ -41,9 +46,20 @@ def main() -> None:
     args = parser.parse_args()
     api = HfApi()
     owner = api.whoami()["name"]
+    for _, _, card in RELEASE:  # every card is complete before anything is uploaded
+        check_card(card)
+    notices = [hf_hub_download(BASE_REPO, f, revision=BASE_REVISION) for f in BASE_NOTICES]
     for name, repo_type, card in RELEASE:
         repo = f"{owner}/{name}"
-        check_card(card)
+        if repo_type == "model":
+            for local, filename in zip(notices, BASE_NOTICES, strict=True):
+                api.upload_file(
+                    path_or_fileobj=local,
+                    path_in_repo=filename,
+                    repo_id=repo,
+                    repo_type=repo_type,
+                    commit_message=f"Add Phi-4-mini's {filename} (Microsoft, MIT)",
+                )
         api.upload_file(
             path_or_fileobj=str(card),
             path_in_repo="README.md",

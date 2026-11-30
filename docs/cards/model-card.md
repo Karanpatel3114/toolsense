@@ -44,6 +44,8 @@ tools = [
 # toolsense.serve (output_schema) in the repository; the API applies both for you.
 ```
 
+This repo includes Phi-4-mini's `LICENSE` and Microsoft's `NOTICE.md`.
+
 Constrained decoding (llama.cpp's JSON-schema grammar, built from the request's own tools)
 guarantees a valid array of known tool names with schema-valid arguments. Calls are only
 returned, never executed.
@@ -97,14 +99,16 @@ BFCL_TABLE
 
 | ToolSense GGUF | Size | Dev exact match | Valid JSON (constrained) | CPU latency, 4 threads | Memory |
 |---|---|---|---|---|---|
-| Q4_K_M (served) | 2.49 GB | 90.5% [88.3, 92.4] | 100% | about 10.7 s per request | 5.1 GB RAM |
+| Q4_K_M (served) | 2.49 GB | 90.5% [88.3, 92.4] | 100% | about 9.5 s per request* | about 5.1 GB RAM** |
 
-On base-model GGUFs, Q4_K_M and Q8_0 are within noise of F16 on every metric, and
-constrained decoding costs no measurable CPU time (10.6 s vs 10.7 s per request).
+\* Mean over the export's 30-request CPU sanity check. \*\* Measured on a GGUF of the same
+architecture and size (the base model's Q4_K_M, M8 study), where Q4_K_M and Q8_0 are within
+noise of F16 on every metric and constrained decoding costs no measurable CPU time (10.6 s vs
+10.7 s per request, 4 threads).
 
 **Engine caveat:** under llama.cpp, base Phi-4-mini scores much higher on BFCL dev (76-87% AST)
 than under 4-bit NF4 transformers (52.9%), and ToolSense's BFCL lead over the base model
-mostly disappears there (78-79%). The gain on the held-out split holds in both engines
+mostly disappears there (78-79%). The gain on the dev split holds in both engines
 (73% to 90.5% under llama.cpp).
 
 ## Intended use and limitations
