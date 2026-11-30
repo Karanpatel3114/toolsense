@@ -681,8 +681,17 @@ print("DIAGNOSE DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
-def eval_notebook(commit: str, libs: list[str]) -> dict[str, object]:
-    header = """
+def eval_notebook(
+    commit: str,
+    libs: list[str],
+    header: str | None = None,
+    config: str | None = None,
+    results_name: str = "06_eval",
+    done_text: str = "EVAL DONE",
+) -> dict[str, object]:
+    header = (
+        header
+        or """
 # 06 Evaluate trained adapters (M6.4)
 
 **Purpose:** score the trained adapters on dev and the BFCL dev subset, each model in its own
@@ -697,21 +706,25 @@ Test is not touched.
 - **Smoke mode:** 20 answers per split and model, about 8 minutes. **Full mode:** 777 dev + 300
   BFCL answers per model, about 35 minutes.
 """
-    config = """# Config: run smoke mode first for a new notebook; set SMOKE = False after it passes.
+    )
+    config = (
+        config
+        or """# Config: run smoke mode first for a new notebook; set SMOKE = False after it passes.
 SMOKE = True
-MODELS = ["sft_plain", "sft_augmented"]
-EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+PLAN = {model: ["dev", "bfcl_dev"] for model in ["sft_plain", "sft_augmented"]}  # no test here
+EXTRA_ARGS = []
 """
+    )
     work = """# Each model runs in its own process (D-034).
 import json, subprocess, sys, time
 from pathlib import Path
 out_root = Path("/kaggle/working/outputs")
 results, failures = {}, {}
 t0 = time.time()
-for model in MODELS:
-    print("evaluating", model, "...", flush=True)
+for model, splits in PLAN.items():
+    print("evaluating", model, "on", splits, "...", flush=True)
     cmd = [sys.executable, "-m", "toolsense.generate", "--model", model, "--commit", COMMIT,
-           "--splits", *EVAL_SPLITS] + (["--smoke"] if SMOKE else [])
+           "--splits", *splits, *EXTRA_ARGS] + (["--smoke"] if SMOKE else [])
     proc = subprocess.run(cmd, capture_output=True, text=True)
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / f"{model}.log").write_text(proc.stdout + proc.stderr)
@@ -744,12 +757,13 @@ for model, dirs in results.items():
     summary["models"][model] = entry
 (out_root / "eval_summary.json").write_text(json.dumps(summary, indent=2))
 print(json.dumps(summary, indent=2))
-path = f"{COMMIT[:7]}/06_eval{'-smoke' if SMOKE else ''}"
+path = f"{COMMIT[:7]}/__RESULTS__{'-smoke' if SMOKE else ''}"
 upload_results(out_root, cfg.results_repo, path)
 print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
 assert not failures, f"These models failed: {sorted(failures)}; report this output."
-print("EVAL DONE" + (" (smoke)" if SMOKE else ""))
+print("__DONE__" + (" (smoke)" if SMOKE else ""))
 """
+    summary = summary.replace("__RESULTS__", results_name).replace("__DONE__", done_text)
     return notebook(
         [
             markdown(header),
@@ -768,6 +782,32 @@ print("EVAL DONE" + (" (smoke)" if SMOKE else ""))
             code(summary),
         ]
     )
+
+
+FINAL_HEADER = """
+# 11 Final evaluation on the held-out sets (M12.1)
+
+**Purpose:** the one-time final evaluation (the test split was last touched at the M5
+baseline). Every trained model answers the grouped test split; the production model also
+answers the full BFCL set. Base Phi-4-mini and Qwen3-8B already have both from M5. Each model
+runs in its own fresh process from a kernel that never trains, loaded from its pinned Hub
+revision (D-034, D-038).
+
+- **Inputs:** adapters pinned in `configs/eval.yaml`, the private test split, BFCL.
+- **Outputs:** one prediction folder per model and split, uploaded to `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode (default):** 20 answers per split and model, about 10 minutes. **Full mode:**
+  test for each model (about 14 minutes each) and full BFCL (1,240 answers, about 35 minutes)
+  for the production model, about 1 hour 15 minutes.
+"""
+
+FINAL_CONFIG = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+PRODUCTION = "sft_plain"  # the registry's production model (configs/registry.yaml)
+TRAINED = ["sft_plain", "sft_augmented"]  # every trained system in the comparison
+PLAN = {m: ["test", "bfcl_full"] if m == PRODUCTION else ["test"] for m in TRAINED}
+EXTRA_ARGS = ["--allow-test"]  # M12 only (docs/eval-plan.md)
+"""
 
 
 def gguf_notebook(commit: str, libs: list[str]) -> dict[str, object]:
@@ -1147,6 +1187,9 @@ BUILDERS = {
     ),
     "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
     "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
+    "11_final_eval": lambda commit: eval_notebook(
+        commit, PROVEN_LIBS, FINAL_HEADER, FINAL_CONFIG, "11_final_eval", "FINAL EVAL DONE"
+    ),
     "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
     "08_studies": lambda commit: studies_notebook(commit, PROVEN_LIBS),
     "08b_merge_check": lambda commit: merge_check_notebook(commit, PROVEN_LIBS),

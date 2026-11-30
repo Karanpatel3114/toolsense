@@ -163,6 +163,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str) -> dict[str, Any]
     if callable(finish_push):
         finish_push()
     model.push_to_hub(repo, private=True, commit_message=f"{cfg.run_name} @ {git_commit[:7]}")
+    tokenizer.push_to_hub(repo, private=True)  # the evaluation loads it from this repo
     from huggingface_hub import HfApi
 
     hub_revision = HfApi().model_info(repo).sha  # the evaluation loads exactly this (D-038)
