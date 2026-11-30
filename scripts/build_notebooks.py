@@ -1007,8 +1007,9 @@ pairs (gold = chosen, its own answer = rejected). Train prompts only; dev and te
 - **Outputs:** `dpo_collect/predictions.jsonl` and `collect.json`, uploaded to the private
   dataset `toolsense-results`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
-- **Smoke mode (default):** 40 prompts, about 8 minutes. **Full mode:** 6,000 prompts, about
-  1 hour (about 1 GPU hour).
+- **Also:** re-evaluates the three rank-study adapters on dev and BFCL dev (D-038).
+- **Smoke mode (default):** 40 prompts and 20 answers per rank and split, about 15 minutes.
+  **Full mode:** 6,000 prompts plus the rank evaluation, about 1 hour 45 minutes.
 """
     config = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True
@@ -1016,6 +1017,14 @@ SMOKE = True
     work = """# Collect in a fresh process (D-034).
 !python -m toolsense.dpo.collect --config configs/dpo.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
 collect_exit_code = _exit_code
+"""
+    rank_eval = """# Rank study re-evaluation (D-038): the three rank adapters, pinned in configs/eval.yaml,
+# on dev and BFCL dev, each in its own fresh process. This kernel never trains, unlike 09's.
+rank_exit_codes = {}
+for rank in ["rank8", "rank16", "rank32"]:
+    !python -m toolsense.generate --model {rank} --commit {COMMIT} --splits dev bfcl_dev {"--smoke" if SMOKE else ""}
+    rank_exit_codes[rank] = _exit_code
+print(rank_exit_codes)
 """
     summary = """# Summary: report this back to Claude.
 import json
@@ -1032,6 +1041,7 @@ path = f"{COMMIT[:7]}/10a_dpo_collect{'-smoke' if SMOKE else ''}"
 upload_results(out, cfg.results_repo, path)
 print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
 assert collect_exit_code == 0, "Collection failed; report the error above."
+assert not any(rank_exit_codes.values()), f"A rank evaluation failed: {rank_exit_codes}"
 print("DPO COLLECT DONE" + (" (smoke)" if SMOKE else ""))
 """
     return notebook(
@@ -1049,6 +1059,7 @@ print("DPO COLLECT DONE" + (" (smoke)" if SMOKE else ""))
             code(clone_install(commit, libs)),
             code(config),
             code(work),
+            code(rank_eval),
             code(summary),
         ]
     )
@@ -1081,8 +1092,10 @@ from pathlib import Path
 train_exit_code = _exit_code
 eval_exit_code = None
 if train_exit_code == 0:
-    ADAPTER_DIR = json.loads(Path("/kaggle/working/outputs/dpo_train.json").read_text())["adapter_dir"]
-    !python -m toolsense.generate --model dpo --commit {COMMIT} --adapter-dir {ADAPTER_DIR} --splits {" ".join(EVAL_SPLITS)} {"--smoke" if SMOKE else ""}
+    # From the Hub at the pushed revision, never the training folder (D-038).
+    trained = json.loads(Path("/kaggle/working/outputs/dpo_train.json").read_text())
+    REPO, REV = trained["hub_repo"], trained["hub_revision"]
+    !python -m toolsense.generate --model dpo --commit {COMMIT} --adapter-repo {REPO} --adapter-revision {REV} --splits {" ".join(EVAL_SPLITS)} {"--smoke" if SMOKE else ""}
     eval_exit_code = _exit_code
 """
     summary = """# Summary: report this back to Claude.

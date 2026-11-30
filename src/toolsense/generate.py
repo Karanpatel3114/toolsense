@@ -283,12 +283,27 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--adapter-dir", type=Path, help="evaluate a local adapter folder under --model's name"
     )
+    parser.add_argument(
+        "--adapter-repo",
+        help="evaluate a Hub adapter (owner/name) under --model's name; needs --adapter-revision",
+    )
+    parser.add_argument("--adapter-revision", help="the pinned commit of --adapter-repo")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
+    if (args.adapter_repo is None) != (args.adapter_revision is None):
+        parser.error("--adapter-repo and --adapter-revision go together")
     import unsloth  # noqa: F401  (first, so its patches apply before transformers loads)
 
     cfg = load_config(args.config, EvalConfig)
-    if args.adapter_dir is not None:
+    if args.adapter_repo is not None:
+        # Loaded from the Hub, not the training session's folder (D-038).
+        spec = ModelSpec(
+            repo_id=args.adapter_repo,
+            revision=args.adapter_revision,
+            load_in_4bit=True,
+            max_seq_length=2048,
+        )
+    elif args.adapter_dir is not None:
         spec = ModelSpec(
             repo_id=str(args.adapter_dir), revision="main", load_in_4bit=True, max_seq_length=2048
         )

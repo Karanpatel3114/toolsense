@@ -209,6 +209,18 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** wait about a month to tag (the project sits unfinished for no technical reason); pay for Hugging Face PRO (breaks golden rule 1); host the demo elsewhere (free hosts have about 1 GB of RAM, too small, see D-018).
 - **Consequences:** the README says the live demo is pending and how to run it locally. M7.6 stays open in docs/PLAN.md.
 
+## D-037: The GGUF export shipped the base model's weights
+- **Context:** `copy_base_files` in `toolsense.export` copied the tokenizer and config files from the base model's snapshot into the merged folder, but its file patterns also matched the base model's weight shards, which overwrote the merged weights. Every GGUF built at 4c50d5a (the M7 release files, the demo, and the M8 studies) was the base Phi-4-mini, not ToolSense. The 08b merge check showed the merge itself was correct, which pointed at the copy step.
+- **Decision:** never copy weight files (`*.safetensors`, `*.bin`, `*.pt`, weight index files) from the base snapshot; a test covers it. Re-export with 07_gguf, which also re-checks Q4_K_M on dev and BFCL dev, then pin the new revision in `configs/serve.yaml` and `configs/studies.yaml`.
+- **Alternatives:** export through Unsloth's own GGUF saver (a second, untested path for one bug in one function).
+- **Consequences:** the M7 GGUF numbers (README, m7 notes) are base-model numbers and are replaced by the re-export's. The M8 comparisons are relative (constrained vs free decoding, Q4_K_M vs Q8_0 vs F16 of the same model) and stand as a study of the base model's GGUFs; the absolute numbers come from the re-export.
+
+## D-038: Evaluate adapters from the Hub in a session that never trained
+- **Context:** 09_rank_study trained rank 8, 16 and 32 adapters and evaluated each through `python -m toolsense.generate --adapter-dir <local folder>`, a fresh process as D-034 asks, but started from the notebook kernel that had just trained with Unsloth. About 30% of names came out garbled again (`calculate_fuel__cost`, `post_ social_media_status`), with hallucinated-name rates of 27% to 39% on dev and BFCL dev, while the base model and the shipped adapters score 0%. The local adapter is byte-identical to the Hub upload (same sha256), and the tokenizer files differ only in `padding_side`, which generation sets anyway. What the bad runs share is the session: 04 (in-process) and 09 (a child process of the training kernel, which inherits its environment and working folder) garble; 05 and 06, run from kernels that never trained, don't.
+- **Decision:** adapters are evaluated from their pinned Hub revision, from a kernel that hasn't trained. The rank adapters are re-evaluated inside 10a (whose kernel only starts child processes), so no extra session is needed. 10b loads the DPO adapter from the Hub at the revision its training pushed (`--adapter-repo`, `--adapter-revision`), from a kernel that only starts child processes.
+- **Alternatives:** find the exact variable or cache Unsloth leaves behind (more GPU time for a cause the fix already avoids); retrain the ranks (about 2.5 GPU hours for weights that are fine).
+- **Consequences:** the 7a9f2dc rank-study scores are discarded and not committed; the training runs and adapters stand. D-034's diagnosis is narrowed: the cause is the training session, not the process alone.
+
 ---
 
 ## Run log
@@ -218,4 +230,5 @@ Every Kaggle failure and its fix, so it never happens twice (see the `kaggle-deb
 |---|---|---|---|
 | 2026-11-28 | 01_preflight | "Save & Run All" background run stayed QUEUED for about an hour (no reason shown by Kaggle) | Cancelled it and used Run All in the editor, which started at once; prefer interactive runs for short jobs when the queue is long |
 | 2026-11-29 | 04_sft | Adapters evaluated in the training process garbled about 30% of names (the weights were fine) | Evaluate in a fresh process (D-034, ad108b8) |
+| 2026-11-30 | 09_rank_study | Rank adapters evaluated from a child process of the training kernel garbled names again (the weights were fine) | Re-evaluate from the Hub in 10a; 10b evaluates from the Hub (D-038) |
 | | | | |

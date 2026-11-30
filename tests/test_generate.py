@@ -184,3 +184,12 @@ def test_upload_results_requires_a_private_repo(monkeypatch, tmp_path: Path) -> 
     with pytest.raises(hub.PublicRepoError):
         hub.upload_results(tmp_path, "toolsense-results", "abc/run")
     assert calls[-1] == "create someone/toolsense-results private=True"
+
+
+def test_adapter_repo_needs_a_revision() -> None:
+    import pytest
+
+    from toolsense.generate import main
+
+    with pytest.raises(SystemExit):
+        main(["--model", "dpo", "--splits", "dev", "--commit", "c", "--adapter-repo", "o/r"])
