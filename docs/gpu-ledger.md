@@ -32,4 +32,6 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | full (interactive) | ~2.4 | ~6.25 h | 6,000 train prompts, 0 errors: 5,744 exact, 256 DPO pairs; ranks 8/16/32 re-scored cleanly: dev 91.0 / 90.6 / 90.7%, 0% hallucinated names | e105661 |
 | 2026-11-30 | M10.3 | 10b_dpo_train | smoke (interactive) | ~0.2 | ~6.05 h | Passed: 32 pairs, 4 steps, loss below 0.693; DPO adapter evaluated from the Hub, 0 garbled names | 94d8276 |
 | 2026-11-30 | M10.4 | 10b_dpo_train | full (interactive) | ~0.8 | ~5.25 h | 256 pairs, 3 epochs (48 steps, 19 min), loss 0.664; dev 89.96% and BFCL dev AST 70.42%, the same as SFT (D-041) | 94d8276 |
+| 2026-11-30 | M12.1 | 11_final_eval | smoke (interactive) | ~0.2 | ~5.05 h | Passed: three adapters from pinned Hub revisions, 0 errors, 0 garbled names | f1867a0 |
+| 2026-11-30 | M12.1 | 11_final_eval | full (interactive) | ~0.95 | ~4.1 h | 53 min, 0 errors: test exact match 92.9% (SFT), 93.3% (augmented), 92.7% (DPO); BFCL full AST 69.5% | f1867a0 |
 | | | | | | | | |
