@@ -132,8 +132,8 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [ ] M10.5 `docs(decisions): record the DPO results and update the production model if better`
 
 ## M11: Monitoring and the CI gate (branch `m11-mlops`)
-- [ ] M11.1 `feat(monitor): add Langfuse tracing through OpenTelemetry with masking`
-- [ ] M11.2 `feat(monitor): add the PSI drift monitor against training statistics`
+- [x] M11.1 `feat(monitor): add Langfuse tracing through OpenTelemetry with masking`
+- [x] M11.2 `feat(monitor): add the PSI drift monitor against training statistics`
 - [ ] M11.3 `feat(app): add the Monitoring tab to the Gradio demo`
 - [ ] M11.4 `ci: add the golden-set evaluation gate with a cached GGUF`
 - [ ] M11.5 `docs: document monitoring and the CI gate`

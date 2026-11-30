@@ -12,6 +12,7 @@ Tool calls are only returned, never executed.
 """
 
 import json
+import logging
 import os
 import re
 import threading
@@ -25,6 +26,7 @@ from jsonschema import Draft7Validator, SchemaError
 from pydantic import BaseModel, ConfigDict, Field
 
 from toolsense.config import StrictModel
+from toolsense.monitor import Observer, RequestRecord
 from toolsense.parsing import parse_output
 from toolsense.prompting import ChatMessage, prompt_messages, tools_json
 from toolsense.schema import Message, Tool, ToolCall
@@ -229,9 +231,12 @@ class RateLimiter:
 class ToolCaller:
     """One request in, validated tool calls out."""
 
-    def __init__(self, engine: Engine, cfg: ServeConfig) -> None:
+    def __init__(
+        self, engine: Engine, cfg: ServeConfig, observers: Sequence[Observer] = ()
+    ) -> None:
         self.engine = engine
         self.cfg = cfg
+        self.observers = list(observers)  # drift monitor, tracing: numbers and flags only
 
     def call(self, request: CallRequest) -> CallResponse:
         check_request(request, self.cfg)
@@ -245,6 +250,17 @@ class ToolCaller:
             f"unknown function: {n}" for n in parsed.unknown_names
         ]
         errors += parsed.schema_errors
+        self._notify(
+            RequestRecord(
+                input_chars=len(request.message),
+                n_tools=len(request.tools),
+                refusal=parsed.ok and not parsed.calls,
+                invalid_json=not parsed.valid_json,
+                hallucinated=bool(parsed.unknown_names),
+                latency_ms=latency_ms,
+                constrained=self.cfg.constrained,
+            )
+        )
         return CallResponse(
             calls=parsed.calls if parsed.valid_json else [],
             valid=parsed.ok,
@@ -254,3 +270,10 @@ class ToolCaller:
             model=self.engine.name,
             constrained=self.cfg.constrained,
         )
+
+    def _notify(self, record: RequestRecord) -> None:
+        for observer in self.observers:
+            try:
+                observer(record)
+            except Exception:  # monitoring must never break a request
+                logging.getLogger(__name__).exception("observer failed")

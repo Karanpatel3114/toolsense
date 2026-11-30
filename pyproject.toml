@@ -25,6 +25,9 @@ demo = [
 registry = [
     "mlflow>=3.0",
 ]
+monitor = [
+    "langfuse>=5.2,<6",
+]
 
 [dependency-groups]
 dev = [
