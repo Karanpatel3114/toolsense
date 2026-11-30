@@ -234,7 +234,7 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Consequences:** a 400-step run on 38% of the data already matches the full run, so the task saturates early; more SFT data or steps is not where the next gain is. Parallel calls (absent from Glaive) remain the main gap.
 
 ## D-041: DPO ties SFT; the SFT adapter stays in production
-- **Context:** DPO (D-039: 256 pairs from the SFT adapter's own mistakes, 3 epochs, 48 steps, beta 0.1, the SFT adapter as the frozen reference) trained cleanly: loss 0.693 to 0.664, reward accuracy 80% and a positive margin by the last steps. Scored from its Hub revision in a clean session (D-038) on dev (777) and the BFCL dev subset (300):
+- **Context:** DPO (D-039: 256 pairs from the SFT adapter's own mistakes, 3 epochs, 48 steps, beta 0.1, the SFT adapter as the frozen reference) trained cleanly: loss from 0.693 (no preference) to 0.655 at the last logged step (mean 0.664 over the run), with 80% reward accuracy and a positive margin. Scored from its Hub revision in a clean session (D-038) on dev (777) and the BFCL dev subset (300):
 
   | | SFT plain | SFT + DPO |
   |---|---|---|
@@ -249,6 +249,9 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** ship DPO for its better irrelevance score (a 5-point gain on 60 questions is inside the noise, and it would need a new GGUF export and re-check, about 1 GPU hour); a second DPO round with more pairs (the SFT model was already right on 96% of train prompts, so pairs are scarce).
 - **Consequences:** the final evaluation (M12.1) still scores DPO on the test split, so the comparison is reported in full. The reading: on this data, SFT already learned what the preference pairs teach; DPO needs harder or more varied mistakes than 256 single-call examples provide.
 
+---
+
+## Run log
 Every Kaggle failure and its fix, so it never happens twice (see the `kaggle-debug` skill).
 
 | Date | Notebook | Problem | Fix (commit) |
