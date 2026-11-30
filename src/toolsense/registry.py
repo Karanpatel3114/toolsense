@@ -29,6 +29,7 @@ class VersionEntry(StrictModel):
     revision: str = Field(min_length=7)
     description: str
     results: dict[str, Path]  # split -> committed results folder with metrics.json
+    candidate: bool = True  # False: registered for comparison only (e.g. a study run)
 
 
 class RegistryConfig(StrictModel):
@@ -99,7 +100,8 @@ def build(cfg: RegistryConfig, root: Path) -> dict[str, Any]:
             tags={"label": entry.label},
         )
         versions[entry.label] = str(version.version)
-    best = best_version(scored, cfg.promote_metric, cfg.tie_break_metric, cfg.tie_margin)
+    candidates = {e.label: scored[e.label] for e in cfg.versions if e.candidate}
+    best = best_version(candidates, cfg.promote_metric, cfg.tie_break_metric, cfg.tie_margin)
     client.set_registered_model_alias(cfg.model_name, "production", versions[best])
     return {
         "model": cfg.model_name,

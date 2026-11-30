@@ -221,6 +221,18 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** find the exact variable or cache Unsloth leaves behind (more GPU time for a cause the fix already avoids); retrain the ranks (about 2.5 GPU hours for weights that are fine).
 - **Consequences:** the 7a9f2dc rank-study scores are discarded and not committed; the training runs and adapters stand. D-034's diagnosis is narrowed: the cause is the training session, not the process alone.
 
+## D-039: Train DPO for 3 epochs over the 256 pairs
+- **Context:** the shipped SFT adapter answered 5,744 of 6,000 seeded training prompts exactly right (10a, e105661), so only 256 pairs remain (170 wrong arguments, 72 missed refusals, 14 false refusals; `docs/notes/m10-dpo-pairs.md`). At an effective batch of 16, one epoch is 16 optimizer steps at a learning rate of 5e-6, too few for DPO to move the policy measurably.
+- **Decision:** 3 epochs (48 steps), chosen from the pair count before any DPO run or dev result; the rest of the recipe is unchanged (beta 0.1, lr 5e-6, the SFT adapter as the frozen reference).
+- **Alternatives:** collect more prompts for more pairs (another hour of GPU for about 40 more pairs per 1,000 prompts); a higher learning rate (more risk of drifting from SFT on 256 examples).
+- **Consequences:** about 10 more GPU minutes. Overfitting to 256 pairs is the risk; the dev and BFCL dev comparison with SFT decides whether DPO ships (M10.5).
+
+## D-040: LoRA rank doesn't matter at this scale
+- **Context:** the rank study (M9.1) trained rank 8, 16 and 32 (alpha = 2 x rank) for 400 steps on the same 6,400-example subset and seed, and scored them from their Hub revisions in a clean session (D-038): dev exact match 91.0% [88.8, 92.9] (r8), 90.6% [88.4, 92.7] (r16), 90.7% [88.7, 92.7] (r32); BFCL dev AST mean 73.3%, 71.7%, 74.2%; 0% hallucinated names on dev for all three.
+- **Decision:** keep rank 16 for the shipped adapter; the three ranks are tied within their 95% intervals on every metric, and none beats the shipped SFT plain adapter (1,000 steps on the full set: 90.0% dev, 70.4% BFCL dev AST) by more than noise.
+- **Alternatives:** switch to rank 8 (half the adapter size, same quality) for the release; re-train the full run at another rank (no evidence it would help).
+- **Consequences:** a 400-step run on 38% of the data already matches the full run, so the task saturates early; more SFT data or steps is not where the next gain is. Parallel calls (absent from Glaive) remain the main gap.
+
 ---
 
 ## Run log

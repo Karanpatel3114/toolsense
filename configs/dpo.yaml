@@ -7,7 +7,7 @@ train_data:
   filename: train_plain.jsonl
 pairs:  # built on the Mac from the collected answers, then published privately (M10.2)
   repo: toolsense-data
-  revision: TBD  # set after the pairs are published
+  revision: 72c9a3f450c1fa285e7ea1261c8464ce58ec54fe  # 256 pairs from 10a (e105661)
   filename: dpo_pairs.jsonl
 collect:
   examples: 6000  # seeded sample of train prompts; about 1 hour on a T4
@@ -16,7 +16,7 @@ collect:
 training:
   beta: 0.1  # standard DPO strength
   learning_rate: 5.0e-6  # small: the SFT model is already good, DPO only nudges it
-  epochs: 1
+  epochs: 3  # 256 pairs: 1 epoch is only 16 steps; 3 gives 48 (set before the run, D-039)
   per_device_batch_size: 2
   gradient_accumulation_steps: 8  # effective batch 16, as in SFT
   max_length: 1024  # prompt plus answer, as in SFT
