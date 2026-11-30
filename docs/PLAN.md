@@ -113,10 +113,10 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 ## EXTRAS (start only after v0.1)
 
 ## M8: Constrained decoding and quantization (branch `m8-studies`)
-- [ ] M8.1 `feat(evaluate): add schema-constrained generation with llama.cpp to the evaluation entry point`
-- [ ] M8.2 `chore(eval): measure valid JSON and accuracy with and without constraints` **(Kaggle CPU)**
-- [ ] M8.3 `feat(notebooks): add the quantization study (fp16, Q8_0, Q4_K_M) for accuracy, latency and memory` **(Kaggle, ~1h GPU plus CPU)**
-- [ ] M8.4 `docs(eval): record the constrained-decoding and quantization results`
+- [x] M8.1 `feat(evaluate): add schema-constrained generation with llama.cpp to the evaluation entry point`
+- [x] M8.2 `chore(eval): measure valid JSON and accuracy with and without constraints` **(Kaggle CPU)**
+- [x] M8.3 `feat(notebooks): add the quantization study (fp16, Q8_0, Q4_K_M) for accuracy, latency and memory` **(Kaggle, ~1h GPU plus CPU)**
+- [x] M8.4 `docs(eval): record the constrained-decoding and quantization results`
 
 ## M9: Hyperparameter study and MLflow registry (branch `m9-registry`)
 - [ ] M9.1 `chore(train): run LoRA rank 8, 16 and 32 on a fixed subset grouped in W&B` **(Kaggle, ~4h)**

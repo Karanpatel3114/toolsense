@@ -1,0 +1,93 @@
+{
+  "metrics": {
+    "bfcl_simple_python": {
+      "value": 0.9,
+      "low": 0.8166666666666667,
+      "high": 0.9666666666666667,
+      "n": 60
+    },
+    "bfcl_multiple": {
+      "value": 0.9333333333333333,
+      "low": 0.8666666666666667,
+      "high": 0.9833333333333333,
+      "n": 60
+    },
+    "bfcl_parallel": {
+      "value": 0.5833333333333334,
+      "low": 0.45,
+      "high": 0.7,
+      "n": 60
+    },
+    "bfcl_parallel_multiple": {
+      "value": 0.75,
+      "low": 0.65,
+      "high": 0.85,
+      "n": 60
+    },
+    "bfcl_irrelevance": {
+      "value": 0.85,
+      "low": 0.75,
+      "high": 0.9333333333333333,
+      "n": 60
+    },
+    "bfcl_overall": {
+      "value": 0.8033333333333333,
+      "low": 0.76,
+      "high": 0.8433333333333334,
+      "n": 300
+    },
+    "bfcl_ast_mean": {
+      "value": 0.7916666666666667,
+      "low": 0.7416666666666667,
+      "high": 0.8375,
+      "n": 240
+    },
+    "valid_json": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 300
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 425
+    }
+  },
+  "errors": {
+    "correct": 241,
+    "value_error:others": 6,
+    "value_error:string": 3,
+    "simple_function_checker:missing_optional": 1,
+    "wrong_count": 32,
+    "parallel:cannot_find_match": 8,
+    "called_a_tool": 9
+  },
+  "n": 300,
+  "latency": {
+    "mean_s": 2.261679618733342,
+    "p50_s": 1.9450090005002494,
+    "p90_s": 4.433654046000356,
+    "n": 300.0
+  },
+  "run": {
+    "model": "gguf_q4_k_m_constrained",
+    "model_revision": "38a96ac62a4280c26bb43c0caaaf1fd9517b7f68",
+    "split": "bfcl_dev",
+    "git_commit": "904a799b7fd6243312823c332f6134177df158da",
+    "date": "2026-11-30",
+    "smoke": false,
+    "hardware": "Kaggle T4, llama.cpp CUDA, 4 slots",
+    "model_repo": "toolsense-phi4mini-gguf",
+    "gguf_file": "toolsense-phi4mini-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "constrained": true,
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "adapter": "sft_plain",
+    "data_source": "bfcl-eval 2026.3.23",
+    "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a"
+  }
+}

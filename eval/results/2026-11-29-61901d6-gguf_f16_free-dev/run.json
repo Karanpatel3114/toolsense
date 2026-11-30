@@ -1,0 +1,19 @@
+{
+  "model": "gguf_f16_free",
+  "model_revision": "250f9006a94536b5a75cd2e665d1191f931514e8",
+  "split": "dev",
+  "git_commit": "61901d6b68bca77cebe4048f263af07f6a1fdec1",
+  "date": "2026-11-29",
+  "smoke": false,
+  "hardware": "Kaggle T4, llama.cpp CUDA, 4 slots",
+  "model_repo": "toolsense-phi4mini-gguf",
+  "gguf_file": "toolsense-phi4mini-F16.gguf",
+  "quantization": "F16",
+  "constrained": false,
+  "prompt_version": "v1",
+  "do_sample": false,
+  "max_new_tokens": 256,
+  "adapter": "sft_plain",
+  "data_revision": "d80dd40dc1208cdf92f2988d868cce1fc6f11ab3",
+  "data_sha256": "a9c9f5a58d87cd216352a6e0fcef309f1847f6976448c16bbd69d93ff3da95ec"
+}

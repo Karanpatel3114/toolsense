@@ -1,0 +1,93 @@
+{
+  "metrics": {
+    "bfcl_simple_python": {
+      "value": 0.9333333333333333,
+      "low": 0.8666666666666667,
+      "high": 0.9833333333333333,
+      "n": 60
+    },
+    "bfcl_multiple": {
+      "value": 0.8833333333333333,
+      "low": 0.7833333333333333,
+      "high": 0.9666666666666667,
+      "n": 60
+    },
+    "bfcl_parallel": {
+      "value": 0.7833333333333333,
+      "low": 0.6833333333333333,
+      "high": 0.8833333333333333,
+      "n": 60
+    },
+    "bfcl_parallel_multiple": {
+      "value": 0.8833333333333333,
+      "low": 0.8,
+      "high": 0.95,
+      "n": 60
+    },
+    "bfcl_irrelevance": {
+      "value": 0.8333333333333334,
+      "low": 0.7333333333333333,
+      "high": 0.9166666666666666,
+      "n": 60
+    },
+    "bfcl_overall": {
+      "value": 0.8633333333333333,
+      "low": 0.82,
+      "high": 0.9,
+      "n": 300
+    },
+    "bfcl_ast_mean": {
+      "value": 0.8708333333333333,
+      "low": 0.825,
+      "high": 0.9083333333333333,
+      "n": 240
+    },
+    "valid_json": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0,
+      "n": 300
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 489
+    }
+  },
+  "errors": {
+    "correct": 259,
+    "value_error:string": 6,
+    "value_error:others": 2,
+    "wrong_count": 8,
+    "simple_function_checker:missing_optional": 1,
+    "parallel:cannot_find_match": 14,
+    "called_a_tool": 10
+  },
+  "n": 300,
+  "latency": {
+    "mean_s": 3.048078005713331,
+    "p50_s": 2.6468343644999095,
+    "p90_s": 6.2865670999999566,
+    "n": 300.0
+  },
+  "run": {
+    "model": "gguf_q8_0_constrained",
+    "model_revision": "2b197eab12b0d94268eb9561d6c7436e25c76def",
+    "split": "bfcl_dev",
+    "git_commit": "61901d6b68bca77cebe4048f263af07f6a1fdec1",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4, llama.cpp CUDA, 4 slots",
+    "model_repo": "toolsense-phi4mini-gguf",
+    "gguf_file": "toolsense-phi4mini-Q8_0.gguf",
+    "quantization": "Q8_0",
+    "constrained": true,
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "adapter": "sft_plain",
+    "data_source": "bfcl-eval 2026.3.23",
+    "data_sha256": "3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a"
+  }
+}

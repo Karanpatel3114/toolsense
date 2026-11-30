@@ -70,10 +70,16 @@ invalid output counts as wrong. Brackets are 95% bootstrap intervals.
 - Phi-4-mini didn't hallucinate function names on our split, before or after fine-tuning
   (0.3% of calls on BFCL dev after).
 
-**Laptop-sized model:** the Q4_K_M GGUF (2.5 GB) on a 4-core CPU answered 30 of 30 dev
-requests with valid JSON (25 fully correct), both with and without schema-constrained
-decoding. A fresh request took about 10 seconds; the constrained pass took about 4 seconds,
-but it reused the prompt cache from the first pass, so that is not a fair speed comparison.
+**Laptop-sized model (M8):** the Q4_K_M GGUF (2.5 GB) matches the full adapter on dev: 90.5%
+exact match, 0% hallucinated names, and **100% valid JSON with schema-constrained decoding**,
+which costs no measurable time (about 10.7 s per request on a 4-core CPU, 5.1 GB of memory).
+Q4_K_M and Q8_0 are within noise of F16 ([quantization study](docs/notes/m8.md)).
+
+**Engine caveat (honest reading):** under llama.cpp, base Phi-4-mini scores much higher on BFCL
+dev (76–87% AST) than in the 4-bit transformers evaluation above, and ToolSense's BFCL lead over
+the base model mostly disappears there (78–79%). The dev-split gain holds in both engines
+(73% to 90.5% under llama.cpp). Correction: the v0.1 GGUF was the base model by mistake (D-037);
+the numbers here come from the fixed export.
 
 These are dev numbers. The test split is scored once, at the final evaluation (M12), so
 nothing was tuned on it. Details: [baselines](docs/notes/m5.md), [fine-tuning](docs/notes/m6.md),
