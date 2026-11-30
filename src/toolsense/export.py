@@ -27,6 +27,7 @@ import tarfile
 import time
 import urllib.request
 from collections.abc import Sequence
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -126,36 +127,70 @@ def merge_adapter(adapter: ModelSpec, base: ModelSpec, out_dir: Path) -> Path:
     ).merge_and_unload()
     model.save_pretrained(out_dir, safe_serialization=True)
     del model
+    import gc
+
+    gc.collect()
     torch.cuda.empty_cache()
     originals = Path(
         snapshot_download(base.repo_id, revision=base.revision, allow_patterns=BASE_FILES)
     )
-    for f in originals.iterdir():
-        if f.is_file():
-            shutil.copy(f, out_dir / f.name)
+    copy_base_files(originals, out_dir)
     return out_dir
+
+
+def copy_base_files(snapshot: Path, out_dir: Path) -> list[str]:
+    """Copy only the BASE_FILES patterns from the base model's snapshot folder.
+
+    The snapshot folder also holds the base weights (downloaded when the model was loaded),
+    so copying everything would overwrite the merged weights with the untrained ones: the
+    first export (M7) did exactly that, and its GGUF files were the base model.
+    """
+    copied = []
+    for f in sorted(snapshot.iterdir()):
+        is_weights = f.suffix in {".safetensors", ".bin", ".pt"} or "index.json" in f.name
+        if f.is_file() and not is_weights and any(fnmatch(f.name, pat) for pat in BASE_FILES):
+            shutil.copy(f, out_dir / f.name)
+            copied.append(f.name)
+    return copied
+
+
+def fetch_archive(url: str, sha256: str, target: Path) -> Path:
+    """Download a .tar.gz, check its sha256 and extract it into ``target``."""
+    target.mkdir(parents=True, exist_ok=True)
+    archive = target.parent / (target.name + ".tar.gz")
+    urllib.request.urlretrieve(url, archive)
+    if sha256_of(archive) != sha256:
+        raise ChecksumError(f"{url} does not match its pinned sha256")
+    with tarfile.open(archive) as tar:
+        tar.extractall(target, filter="data")
+    archive.unlink()
+    return target
 
 
 def fetch_binaries(cfg: LlamaCpp, work: Path) -> Path:
     """Download and check the prebuilt llama.cpp binaries; return the folder holding them."""
-    archive = work / "llama-bin.tar.gz"
-    urllib.request.urlretrieve(cfg.binary_url, archive)
-    if sha256_of(archive) != cfg.binary_sha256:
-        raise ChecksumError(f"{cfg.binary_url} does not match its pinned sha256")
-    target = work / "llama-bin"
-    with tarfile.open(archive) as tar:
-        tar.extractall(target, filter="data")
+    target = fetch_archive(cfg.binary_url, cfg.binary_sha256, work / "llama-bin")
     return find_binary(target, "llama-quantize").parent
 
 
-def converter_python(cfg: LlamaCpp, work: Path) -> tuple[Path, Path]:
-    """Check out llama.cpp at the pinned commit and build a venv for its converter."""
+def checkout_llama_cpp(cfg: LlamaCpp, work: Path) -> Path:
+    """llama.cpp's source at the pinned commit (fetched once per work folder)."""
     src = work / "llama.cpp"
+    if (src / "convert_hf_to_gguf.py").is_file():
+        return src
     src.mkdir(parents=True, exist_ok=True)
     _sh(["git", "-C", src, "init", "-q"])
     _sh(["git", "-C", src, "fetch", "-q", "--depth", "1", LLAMA_CPP_REPO, cfg.commit])
     _sh(["git", "-C", src, "checkout", "-q", "FETCH_HEAD"])
+    return src
+
+
+def converter_python(cfg: LlamaCpp, work: Path) -> tuple[Path, Path]:
+    """Check out llama.cpp at the pinned commit and build a venv for its converter."""
+    src = checkout_llama_cpp(cfg, work)
     venv = work / "convert-venv"
+    if (venv / "bin" / "python").is_file():
+        return venv / "bin" / "python", src / "convert_hf_to_gguf.py"
     # --without-pip plus `pip --python` works even where the venv module lacks ensurepip.
     _sh([sys.executable, "-m", "venv", "--without-pip", venv])
     py = venv / "bin" / "python"
@@ -262,6 +297,9 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
         files, repo, f"GGUF of {cfg.adapter}@{adapter.revision[:7]} (toolsense {git_commit[:7]})"
     )
     logger.info("uploaded %s to %s", [f.name for f in files], repo_id)
+    from huggingface_hub import HfApi
+
+    hub_revision = HfApi().model_info(repo_id).sha  # the commit the study and the app pin
 
     from transformers import AutoTokenizer
 
@@ -284,6 +322,7 @@ def run(config_path: str | Path, smoke: bool, git_commit: str, out_dir: Path) ->
         "adapter_revision": adapter.revision,
         "files": {f.name: {"bytes": f.stat().st_size, "sha256": sha256_of(f)} for f in files},
         "hub_repo": repo_id,
+        "hub_revision": hub_revision,
         "sanity_q4_k_m": {
             **corruption_report(dev, outputs),
             "refusal_examples": sum(not ex.target_calls for ex in dev),
