@@ -135,8 +135,8 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [x] M11.1 `feat(monitor): add Langfuse tracing through OpenTelemetry with masking`
 - [x] M11.2 `feat(monitor): add the PSI drift monitor against training statistics`
 - [x] M11.3 `feat(app): add the Monitoring tab to the Gradio demo`
-- [ ] M11.4 `ci: add the golden-set evaluation gate with a cached GGUF`
-- [ ] M11.5 `docs: document monitoring and the CI gate`
+- [x] M11.4 `ci: add the golden-set evaluation gate with a cached GGUF`
+- [x] M11.5 `docs: document monitoring and the CI gate`
 
 ## M12: Final evaluation and the v1.0 release (branch `m12-release`)
 - [ ] M12.1 `chore(eval): run the final test and full BFCL evaluation of the production model` **(Kaggle, ~2h)**
