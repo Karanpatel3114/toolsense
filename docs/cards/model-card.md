@@ -69,7 +69,7 @@ returned, never executed.
 - **Ablations:** four code-based augmentations (schema perturbation, distractor tools, value
   swapping, refusal examples) tied on dev and lost on BFCL calls, so the plain model ships
   (D-035). LoRA rank 8, 16 and 32 tie within noise (D-040). DPO on the model's own mistakes:
-  DPO_RESULT.
+  it ties SFT on dev and test (92.7% vs 92.9% test exact match), trading a few correct calls for more correct refusals (96.0% vs 94.7% correct `[]`), so SFT ships (D-041).
 - **Merge and export:** the adapter merged into the fp16 base with PEFT, converted with
   llama.cpp's converter (pinned commit) and quantized with llama.cpp b12373.
 
@@ -80,7 +80,15 @@ Invalid JSON, crashes and timeouts count as wrong.
 
 **Held-out test split (tools never seen in training), scored once at the final evaluation:**
 
-TEST_TABLE
+| 791 examples | Exact match | Correct calls (565) | Correct `[]` (226) | Valid JSON | Hallucinated names |
+|---|---|---|---|---|---|
+| Phi-4-mini (base) | 64.7% [61.1, 67.8] | 81.4% | 23.0% | 93.4% | 0.0% |
+| Qwen3-8B (2x larger) | 65.7% [62.3, 68.9] | 88.0% | 10.2% | 99.7% | 0.0% |
+| **ToolSense (SFT, shipped)** | **92.9% [91.0, 94.6]** | 92.2% | 94.7% | 100.0% | 0.0% |
+| SFT + augmentation | 93.3% [91.5, 94.9] | 92.9% | 94.2% | 100.0% | 0.0% |
+| SFT + DPO | 92.7% [90.8, 94.4] | 91.3% | 96.0% | 100.0% | 0.0% |
+
+The three trained models tie within their intervals, as they did on dev.
 
 **Dev split (777 examples), 4-bit NF4 transformers:**
 
@@ -91,9 +99,19 @@ TEST_TABLE
 | Valid JSON | 89.7% | 100% | 99.9% |
 | Hallucinated function names | 0.0% | 0.0% | 0.0% |
 
-**BFCL** (single-turn: simple, multiple, parallel, parallel multiple, irrelevance):
+**BFCL** (single-turn: simple, multiple, parallel, parallel multiple, irrelevance).
 
-BFCL_TABLE
+Full single-turn set (1,240 questions), 4-bit NF4 transformers, scored once at the final evaluation:
+
+| | AST mean (1,000) | Simple (400) | Multiple (200) | Parallel (200) | Parallel multiple (200) | Irrelevance (240) |
+|---|---|---|---|---|---|---|
+| Phi-4-mini (base) | 52.2% [49.1, 55.6] | 42.8% | 63.0% | 48.5% | 54.5% | 62.9% |
+| Qwen3-8B (2x larger) | 92.8% [91.1, 94.4] | 96.0% | 93.0% | 92.0% | 90.0% | 85.4% |
+| **ToolSense (SFT, shipped)** | **69.5% [66.7, 72.2]** | 91.0% | 94.0% | 44.0% | 49.0% | 75.8% |
+
+Valid JSON rises from 85.8% to 99.4%. Without constrained decoding, 0.2% of ToolSense's calls
+on BFCL used a name not in the tool list (3 of 1,446; base model 0.1%); the served GGUF's
+constrained decoding rules this out.
 
 ## Quantization and serving (dev, llama.cpp b12373)
 
