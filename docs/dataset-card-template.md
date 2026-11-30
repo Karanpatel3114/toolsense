@@ -32,7 +32,9 @@ and "no hosted model API". This dataset relies on that statement.
 
 ## Processing
 1. Each conversation becomes one example: its first user message, and the assistant's next
-   action (one call, or `[]` for a text reply such as a refusal or a clarifying question).
+   action. The assistant's consecutive turns are read together, so a call that follows a
+   "Sure, let me check" turn is the target (D-033); a text-only reply such as a refusal or a
+   clarifying question becomes `[]`.
 2. Filtered (counts per reason):
 
 {filter_table}
