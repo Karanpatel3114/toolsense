@@ -139,7 +139,7 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [x] M11.5 `docs: document monitoring and the CI gate`
 
 ## M12: Final evaluation and the v1.0 release (branch `m12-release`)
-- [ ] M12.1 `chore(eval): run the final test and full BFCL evaluation of the production model` **(Kaggle, ~2h)**
+- [x] M12.1 `chore(eval): run the final test and full BFCL evaluation of the production model` **(Kaggle, ~2h)**
 - [ ] M12.2 `docs: finalize the model card and dataset card`
 - [ ] M12.3 `chore: secret-scan the history and make the Hub repos public`
 - [ ] M12.4 `docs: write the final README with results tables, demo GIF, architecture and limitations`

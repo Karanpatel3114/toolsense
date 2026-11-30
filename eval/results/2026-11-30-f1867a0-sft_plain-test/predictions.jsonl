@@ -1,0 +1,791 @@
+{"id":"glaive-000118","output":"[{\"name\": \"check_movie_showtimes\", \"arguments\": {\"movie_title\": \"Avengers: Endgame\", \"date\": \"2022-03-20\", \"location\": \"New York, NY\"}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000179","output":"[{\"name\": \"convert_weight\", \"arguments\": {\"weight\": 50, \"from_unit\": \"kilograms\", \"to_unit\": \"pounds\"}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000310","output":"[{\"name\": \"get_social_media_posts\", \"arguments\": {\"platform\": \"Instagram\", \"username\": \"john_doe\"}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000474","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\", \"year\": 2010, \"rating\": 7}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000483","output":"[{\"name\": \"calculate_grade\", \"arguments\": {\"score\": 85}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000504","output":"[{\"name\": \"find_movie_showtimes\", \"arguments\": {\"location\": \"New York\", \"date\": \"tomorrow\", \"movie\": \"Inception\"}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000514","output":"[]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000639","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 20}}]","latency_s":2.3769452616249964,"error":null}
+{"id":"glaive-000719","output":"[{\"name\": \"analyze_tweet\", \"arguments\": {\"tweet_id\": \"12345\"}}]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-000767","output":"[]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-000994","output":"[]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-001127","output":"[]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-001246","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"grocery store\", \"bank\", \"post office\"], \"mode_of_transport\": \"car\"}}]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-001352","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"UPS\"}}]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-001364","output":"[]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-001510","output":"[]","latency_s":0.5306000451249986,"error":null}
+{"id":"glaive-001539","output":"[{\"name\": \"search_parks\", \"arguments\": {\"location\": \"New York\", \"park_type\": \"city park\", \"amenities\": [\"playground\"]}}]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001608","output":"[{\"name\": \"calculate_fahrenheit_to_celsius\", \"arguments\": {\"fahrenheit\": 98.6}}]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001647","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"total_bill\": 50, \"tip_amount\": 10}}]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001703","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"FedEx\"}}]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001809","output":"[]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001863","output":"[]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001908","output":"[]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-001913","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_make\": \"Toyota\", \"car_model\": \"Corolla\", \"distance\": 150}}]","latency_s":0.5454508705000194,"error":null}
+{"id":"glaive-002004","output":"[{\"name\": \"find_similar_movies\", \"arguments\": {\"movie\": \"Inception\"}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002033","output":"[{\"name\": \"generate_anagram\", \"arguments\": {\"word\": \"listen\"}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002056","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\"}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002200","output":"[{\"name\": \"encode_base64\", \"arguments\": {\"text\": \"Hello, World!\"}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002245","output":"[]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002312","output":"[{\"name\": \"find_recipe\", \"arguments\": {\"dietary_restrictions\": [\"vegetarian\", \"lactose intolerant\"]}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002313","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 25}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002321","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_amount\": 50, \"tip_amount\": 10}}]","latency_s":0.4649244432499984,"error":null}
+{"id":"glaive-002339","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002351","output":"[]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002354","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-10\"}}]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002411","output":"[]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002428","output":"[{\"name\": \"generate_license_key\", \"arguments\": {}}]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002449","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"word\": \"accomodate\"}}]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002488","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"transportation\": \"car\", \"distance\": 100, \"energy_consumption\": 500}}]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002586","output":"[]","latency_s":0.6647499124999854,"error":null}
+{"id":"glaive-002609","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-002868","output":"[]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-002956","output":"[]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-003335","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-003620","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-10\"}}]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-003670","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"2022-05-05\", \"check_out_date\": \"2022-05-10\", \"number_of_rooms\": 2}}]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-003938","output":"[]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-004074","output":"[{\"name\": \"calculate_score\", \"arguments\": {\"criteria1\": 7, \"criteria2\": 8, \"criteria3\": 9}}]","latency_s":0.8123553759999993,"error":null}
+{"id":"glaive-004446","output":"[{\"name\": \"calculate_rental_cost\", \"arguments\": {\"rent_per_day\": 50, \"rental_duration\": 5, \"insurance\": true}}]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005025","output":"[{\"name\": \"make_payment\", \"arguments\": {\"amount\": 500, \"recipient\": \"John\"}}]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005076","output":"[{\"name\": \"generate_invoice_number\", \"arguments\": {\"prefix\": \"INV\", \"year\": 2022}}]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005124","output":"[{\"name\": \"get_random_recipe\", \"arguments\": {}}]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005216","output":"[]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005245","output":"[]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005357","output":"[]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005407","output":"[{\"name\": \"count_words\", \"arguments\": {\"text\": \"Artificial intelligence (AI) is intelligence demonstrated by machines, unlike the natural intelligence displayed by humans and animals, which involves consciousness and emotionality. The distinction between the former and the latter categories is often revealed by the acronym chosen. 'Strong' AI is usually labelled as AGI (Artificial General Intelligence) while attempts to emulate 'natural' intelligence have been called ABI (Artificial Biological Intelligence).\"}}]","latency_s":1.2819970171250077,"error":null}
+{"id":"glaive-005540","output":"[{\"name\": \"add_numbers\", \"arguments\": {\"num1\": 45, \"num2\": 67}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-005568","output":"[{\"name\": \"find_nearest_pizza_place\", \"arguments\": {\"location\": \"Times Square\"}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-005762","output":"[]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-005767","output":"[{\"name\": \"add_numbers\", \"arguments\": {\"num1\": 5, \"num2\": 7}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-006019","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"website\": \"www.google.com\"}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-006219","output":"[{\"name\": \"calculate_mean\", \"arguments\": {\"numbers\": [5, 10, 15, 20, 25]}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-006318","output":"[{\"name\": \"get_user_profile\", \"arguments\": {\"user_id\": 12345}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-006363","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"word\": \"recieve\"}}]","latency_s":0.47971708137501423,"error":null}
+{"id":"glaive-006387","output":"[]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-006475","output":"[{\"name\": \"get_time_zone\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-006538","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 50000, \"tax_rate\": 20}}]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-006603","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"date\": \"15th of next month\"}}]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-006672","output":"[]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-006834","output":"[{\"name\": \"check_word_anagram\", \"arguments\": {\"word1\": \"listen\", \"word2\": \"silent\"}}]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-006973","output":"[]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-007110","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"waypoints\": [\"Eiffel Tower\", \"Louvre Museum\", \"Notre-Dame Cathedral\"], \"mode\": \"driving\"}}]","latency_s":0.574456035874988,"error":null}
+{"id":"glaive-007407","output":"[]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007456","output":"[{\"name\": \"count_words\", \"arguments\": {\"text\": \"Artificial intelligence (AI) is intelligence demonstrated by machines, unlike the natural intelligence displayed by humans and animals. Leading AI textbooks define the field as the study of 'intelligent agents': any device that perceives its environment and takes actions that maximize its chance of successfully achieving its goals.\"}}]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007472","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"stock_symbol\": \"AAPL\"}}]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007519","output":"[]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007544","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {\"start_date\": \"2022-05-01\", \"end_date\": \"2022-05-15\"}}]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007552","output":"[{\"name\": \"calculate_rectangle_area\", \"arguments\": {\"width\": 5, \"height\": 10}}]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007567","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_id\": \"123ABC\"}}]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007635","output":"[{\"name\": \"book_flight\", \"arguments\": {\"date\": \"15th of next month\", \"destination\": \"Paris\", \"passenger_count\": 2}}]","latency_s":1.0226459149999982,"error":null}
+{"id":"glaive-007683","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I amm the bestt speller in the worlld.\"}}]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-007703","output":"[{\"name\": \"search_definition\", \"arguments\": {\"word\": \"serendipity\", \"language\": \"English\"}}]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-007890","output":"[{\"name\": \"book_flight\", \"arguments\": {\"source\": \"New York\", \"destination\": \"London\", \"date\": \"15th of next month\", \"passengers\": 2}}]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-007919","output":"[]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-008016","output":"[]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-008023","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"url\": \"www.google.com\"}}]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-008033","output":"[{\"name\": \"check_word_similarity\", \"arguments\": {\"word1\": \"happy\", \"word2\": \"joyful\"}}]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-008087","output":"[{\"name\": \"find_prime_numbers\", \"arguments\": {\"start\": 10, \"end\": 50}}]","latency_s":0.6422076610000147,"error":null}
+{"id":"glaive-008242","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_total\": 50, \"tip_amount\": 10}}]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-008294","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"Paris\", \"departure_date\": \"15th June\", \"return_date\": \"30th June\", \"passengers\": 2}}]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-008392","output":"[{\"name\": \"calculate_tip_percent\", \"arguments\": {\"bill_amount\": 50, \"tip_amount\": 10}}]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-008432","output":"[{\"name\": \"calculate_retirement_savings\", \"arguments\": {\"monthly_contributions\": 500, \"interest_rate\": 5, \"years_until_retirement\": 30}}]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-008750","output":"[]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-008854","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {}}]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-008981","output":"[]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-009034","output":"[]","latency_s":0.6727110406249892,"error":null}
+{"id":"glaive-009041","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Chicago\"], \"mode_of_transport\": \"driving\", \"optimize_route\": true}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009115","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 25}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009147","output":"[{\"name\": \"get_product_details\", \"arguments\": {\"product_id\": \"P12345\"}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009165","output":"[{\"name\": \"get_traffic_status\", \"arguments\": {\"location\": \"downtown\"}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009485","output":"[]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009608","output":"[{\"name\": \"calculate_fahrenheit_to_celsius\", \"arguments\": {\"fahrenheit\": 90}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009774","output":"[{\"name\": \"get_quotes\", \"arguments\": {\"company\": \"Microsoft\", \"date\": \"2021-09-15\"}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009885","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"FedEx\"}}]","latency_s":0.6350598188749927,"error":null}
+{"id":"glaive-009928","output":"[{\"name\": \"get_public_ip\", \"arguments\": {}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010081","output":"[{\"name\": \"get_synonyms\", \"arguments\": {\"word\": \"happy\"}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010189","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_title\": \"Inception\"}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010532","output":"[{\"name\": \"calculate_fahrenheit_to_celsius\", \"arguments\": {\"temperature\": 100}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010613","output":"[{\"name\": \"calculate_fahrenheit_to_celsius\", \"arguments\": {\"temperature_fahrenheit\": 98.6}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010679","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"start_location\": \"New York\", \"end_location\": \"Boston\", \"mode\": \"driving\"}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010714","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"limit\": 5}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010862","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Chicago\", \"Los Angeles\"]}}]","latency_s":0.5435676275000105,"error":null}
+{"id":"glaive-010867","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"waypoints\": [\"New York\", \"Chicago\", \"Los Angeles\"]}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-011090","output":"[{\"name\": \"get_latest_news\", \"arguments\": {\"categories\": [\"technology\", \"sports\"]}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-011109","output":"[{\"name\": \"generate_random_date\", \"arguments\": {\"start_date\": \"2022-01-01\", \"end_date\": \"2022-12-31\"}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-011202","output":"[{\"name\": \"get_random_dog_image\", \"arguments\": {}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-011414","output":"[{\"name\": \"search_artist\", \"arguments\": {\"artist_name\": \"The Beatles\"}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-011711","output":"[{\"name\": \"search_restaurants_by_cuisine\", \"arguments\": {\"cuisine\": \"Italian\"}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-011856","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"website_url\": \"www.google.com\"}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-012119","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_time\": \"2022-01-01T08:00:00Z\", \"end_time\": \"2022-01-01T10:00:00Z\"}}]","latency_s":0.7670564052499742,"error":null}
+{"id":"glaive-012137","output":"[]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012152","output":"[{\"name\": \"calculate_tip_share\", \"arguments\": {\"total_bill\": 150, \"num_people\": 5}}]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012482","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"url\": \"www.mywebsite.com\"}}]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012498","output":"[]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012558","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\"}}]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012701","output":"[{\"name\": \"get_user_profile\", \"arguments\": {\"user_id\": \"12345\"}}]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012898","output":"[{\"name\": \"find_cafe_nearby\", \"arguments\": {\"current_location\": \"New York City\"}}]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-012958","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"New York\", \"date\": \"15th of next month\", \"passengers\": 2}}]","latency_s":0.5893680340000174,"error":null}
+{"id":"glaive-013052","output":"[]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013146","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"FedEx\"}}]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013211","output":"[]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013274","output":"[]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013407","output":"[{\"name\": \"calculate_perimeter\", \"arguments\": {\"shape\": \"rectangle\", \"dimensions\": {\"length\": 10, \"width\": 5}}}]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013428","output":"[{\"name\": \"book_flight\", \"arguments\": {\"departure\": \"New York\", \"destination\": \"London\", \"departure_date\": \"2022-05-15\", \"passengers\": 2}}]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013549","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_amount\": 100, \"tip_amount\": 15}}]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013668","output":"[]","latency_s":0.7323030132500037,"error":null}
+{"id":"glaive-013773","output":"[{\"name\": \"find_movie_showtimes\", \"arguments\": {\"movie_name\": \"Inception\", \"location\": \"New York\"}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014105","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"url\": \"www.example.com\"}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014169","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {\"date\": \"15th of this month\"}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014322","output":"[]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014360","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"departure_date\": \"15th of next month\", \"return_date\": \"30th of next month\"}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014370","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in\": \"1st May\", \"check_out\": \"7th May\", \"guests\": 2}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014377","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {\"date\": \"15th of March\"}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014443","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I amm the bestt speller in the worlld.\"}}]","latency_s":0.7235741643749805,"error":null}
+{"id":"glaive-014556","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"word\": \"accomodate\"}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-014568","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_id\": \"12345\"}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-014573","output":"[]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-014849","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {\"date\": \"25th December\", \"location\": \"New York\"}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-014851","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\", \"mode\": \"driving\"}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-014932","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"category\": \"science\", \"limit\": 5}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-015016","output":"[{\"name\": \"get_exchange_rate\", \"arguments\": {\"from_currency\": \"EUR\", \"to_currency\": \"USD\"}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-015034","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-07-01\", \"check_out_date\": \"2022-07-07\", \"number_of_rooms\": 2}}]","latency_s":0.7954030506249978,"error":null}
+{"id":"glaive-015402","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"fuel_consumption\": 7, \"distance\": 500}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015559","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"url\": \"www.google.com\"}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015560","output":"[{\"name\": \"analyze_social_media\", \"arguments\": {\"platform\": \"Twitter\", \"hashtags\": [\"#AI\", \"#MachineLearning\"], \"start_date\": \"2022-01-01\", \"end_date\": \"2022-03-01\"}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015655","output":"[{\"name\": \"get_contact_info\", \"arguments\": {\"name\": \"John Doe\"}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015665","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"playlist_name\": \"Chill Vibes\", \"songs\": [{\"title\": \"Ocean Eyes\", \"artist\": \"Billie Eilish\"}, {\"title\": \"Stay\", \"artist\": \"Rihanna\"}, {\"title\": \"Peaches\", \"artist\": \"Justin Bieber\"}]}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015795","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015859","output":"[]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-015997","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_used\": 25}}]","latency_s":1.021360948999984,"error":null}
+{"id":"glaive-016113","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"distance\": 500, \"fuel_efficiency\": 0.07}}]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016281","output":"[{\"name\": \"find_route\", \"arguments\": {\"start_location\": \"New York\", \"end_location\": \"Los Angeles\", \"mode\": \"driving\"}}]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016608","output":"[{\"name\": \"get_random_quote_of_the_day\", \"arguments\": {}}]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016686","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"waypoints\": [\"New York\", \"Chicago\", \"Denver\", \"Los Angeles\"]}}]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016758","output":"[{\"name\": \"search_flickr_images\", \"arguments\": {\"search_query\": \"Eiffel Tower\", \"number_of_results\": 5}}]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016822","output":"[]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016836","output":"[]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-016862","output":"[{\"name\": \"check_word_anagram\", \"arguments\": {\"word1\": \"listen\", \"word2\": \"silent\"}}]","latency_s":0.5629755933750005,"error":null}
+{"id":"glaive-017076","output":"[]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017084","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"downtown Los Angeles\"}}]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017220","output":"[]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017294","output":"[{\"name\": \"search_parks\", \"arguments\": {\"location\": \"New York\", \"amenities\": [\"playgrounds\", \"picnic areas\"]}}]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017407","output":"[]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017566","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"distance\": 500, \"fuel_efficiency\": 8}}]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017630","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"url\": \"www.google.com\"}}]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017739","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"distance\": 500, \"fuel_efficiency\": 0.05}}]","latency_s":0.5526409617500008,"error":null}
+{"id":"glaive-017836","output":"[]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-017891","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"Paris\", \"departure_date\": \"1st May\", \"return_date\": \"15th May\"}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-018394","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\"}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-018401","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"author\": \"John Doe\"}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-018588","output":"[{\"name\": \"generate_anagram\", \"arguments\": {\"word\": \"listen\"}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-018723","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"category\": \"science\", \"limit\": 5}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-018731","output":"[{\"name\": \"get_file_size\", \"arguments\": {\"filename\": \"project_report.pdf\"}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-018932","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_make\": \"Toyota\", \"car_model\": \"Corolla\", \"distance\": 150}}]","latency_s":0.5921404473750158,"error":null}
+{"id":"glaive-019413","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_amount\": 100, \"tip_amount\": 15}}]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019456","output":"[]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019528","output":"[]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019628","output":"[]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019652","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_amount\": 50, \"tip_amount\": 10}}]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019743","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 75000, \"country\": \"United States\"}}]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019776","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in\": \"1st May\", \"check_out\": \"7th May\", \"num_guests\": 2}}]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-019992","output":"[{\"name\": \"search_recipes_by_ingredients\", \"arguments\": {\"ingredients\": [\"tomatoes\", \"onions\", \"pasta\"], \"max_prep_time\": 30}}]","latency_s":0.7100452538749948,"error":null}
+{"id":"glaive-020089","output":"[{\"name\": \"get_exchange_rate\", \"arguments\": {\"base_currency\": \"US Dollar\", \"target_currency\": \"Euro\"}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020143","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"url\": \"www.mywebsite.com\"}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020248","output":"[{\"name\": \"add_numbers\", \"arguments\": {\"num1\": 5, \"num2\": 7}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020408","output":"[]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020623","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_amount\": 100, \"tip_amount\": 15}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020839","output":"[{\"name\": \"calculate_loan_emi\", \"arguments\": {\"loan_amount\": 200000, \"interest_rate\": 5, \"tenure\": 240}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020904","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"1st May\", \"check_out_date\": \"5th May\", \"number_of_guests\": 2}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-020908","output":"[{\"name\": \"search_parks\", \"arguments\": {\"location\": \"New York\", \"amenities\": [\"playground\", \"picnic area\"]}}]","latency_s":0.7297030922500198,"error":null}
+{"id":"glaive-021194","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I am a inteligent person.\"}}]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-021446","output":"[{\"name\": \"find_route\", \"arguments\": {\"locations\": [\"Eiffel Tower\", \"Louvre Museum\", \"Notre-Dame Cathedral\"], \"mode_of_transport\": \"public_transport\"}}]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022069","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022212","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"limit\": 10}}]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022592","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022675","output":"[]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022735","output":"[]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022750","output":"[{\"name\": \"find_route\", \"arguments\": {\"start_location\": \"New York\", \"end_location\": \"Los Angeles\"}}]","latency_s":0.6109102475000157,"error":null}
+{"id":"glaive-022769","output":"[{\"name\": \"calculate_savings\", \"arguments\": {\"monthly_contribution\": 500, \"interest_rate\": 5, \"years\": 10}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023021","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"name\": \"Chill Vibes\", \"songs\": [\"Ocean Eyes\", \"Lovely\", \"Bellyache\"], \"public\": true}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023034","output":"[{\"name\": \"identify_plants\", \"arguments\": {\"image_url\": \"www.example.com/plant.jpg\"}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023091","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York\", \"cuisine\": \"Italian\"}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023238","output":"[{\"name\": \"recommend_products\", \"arguments\": {\"user_id\": \"12345\", \"category\": \"electronics\"}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023259","output":"[{\"name\": \"get_pokemon_details\", \"arguments\": {\"pokemon_name\": \"Pikachu\"}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023279","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"name\": \"Pump It Up\", \"songs\": [\"Eye of the Tiger\", \"Lose Yourself\", \"Stronger\"]}}]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023378","output":"[]","latency_s":0.6847359037500098,"error":null}
+{"id":"glaive-023382","output":"[]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-023509","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_name\": \"iPhone 12\", \"quantity\": 5}}]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-023593","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"website_url\": \"www.example.com\"}}]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-023821","output":"[]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-023982","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"fuel_consumption\": 7, \"distance\": 500}}]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-024428","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 80000, \"deductions\": 10000}}]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-024517","output":"[{\"name\": \"find_nearest_parking\", \"arguments\": {\"location\": \"Central Park\"}}]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-024701","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006, \"cuisine\": \"Italian\"}}]","latency_s":0.6116732419999948,"error":null}
+{"id":"glaive-024715","output":"[]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-024781","output":"[{\"name\": \"delete_note\", \"arguments\": {\"note_id\": \"note123\"}}]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-024823","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"start_location\": \"New York\", \"end_location\": \"Los Angeles\", \"mode\": \"driving\"}}]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-024829","output":"[{\"name\": \"generate_anagram\", \"arguments\": {\"word\": \"listen\"}}]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-025001","output":"[{\"name\": \"calculate_rental_profit\", \"arguments\": {\"rental_income\": 2000, \"expenses\": 500}}]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-025024","output":"[]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-025423","output":"[{\"name\": \"find_hotel\", \"arguments\": {\"destination\": \"Paris\", \"check_in_date\": \"2022-06-01\", \"check_out_date\": \"2022-06-07\", \"budget_range\": \"$200\"}}]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-025513","output":"[{\"name\": \"get_random_recipe\", \"arguments\": {}}]","latency_s":0.8009928028749869,"error":null}
+{"id":"glaive-025531","output":"[{\"name\": \"analyze_sentences\", \"arguments\": {\"sentences\": [\"I love the new design of the website.\", \"The customer service was terrible.\", \"I'm really looking forward to the company picnic.\"], \"language\": \"English\"}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-025536","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\"}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-025625","output":"[]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-025823","output":"[{\"name\": \"find_hotel\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-10\"}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-025982","output":"[{\"name\": \"calculate_rectangle_area\", \"arguments\": {\"length\": 5, \"width\": 3}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-025988","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"distance\": 500, \"vehicle_type\": \"diesel car\", \"fuel_type\": \"diesel\", \"passenger_count\": 3}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-026047","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {\"date\": \"today\"}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-026079","output":"[{\"name\": \"calculate_car_fuel_consumption\", \"arguments\": {\"distance\": 500, \"fuel_used\": 20}}]","latency_s":0.7795281958750024,"error":null}
+{"id":"glaive-026195","output":"[{\"name\": \"search_song_lyrics\", \"arguments\": {\"title\": \"Bohemian Rhapsody\", \"artist\": \"Queen\"}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-026218","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"downtown Los Angeles\"}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-026410","output":"[{\"name\": \"generate_id\", \"arguments\": {}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-026569","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"time1\": \"10:30\", \"time2\": \"15:45\"}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-026898","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"timestamp1\": \"2022-03-01T10:00:00Z\", \"timestamp2\": \"2022-03-01T15:00:00Z\"}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-027121","output":"[]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-027391","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 25}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-027480","output":"[{\"name\": \"search_artists\", \"arguments\": {\"keyword\": \"\", \"genre\": \"pop\"}}]","latency_s":0.7654792201250018,"error":null}
+{"id":"glaive-027549","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"source\": \"New York\", \"destination\": \"Los Angeles\", \"mode\": \"driving\"}}]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-027553","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"locations\": [\"New York\", \"Chicago\", \"Los Angeles\"]}}]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-027897","output":"[]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-028105","output":"[{\"name\": \"book_flight\", \"arguments\": {\"departure\": \"New York\", \"destination\": \"London\", \"date\": \"2022-05-15\", \"passengers\": 2}}]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-028133","output":"[]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-028423","output":"[]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-028548","output":"[]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-028557","output":"[{\"name\": \"calculate_battery_life\", \"arguments\": {\"battery_capacity\": 5000, \"power_consumption\": 10}}]","latency_s":0.6834484584999814,"error":null}
+{"id":"glaive-028566","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"distance\": 500, \"vehicle_type\": \"diesel car\", \"fuel_type\": \"diesel\"}}]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-028606","output":"[]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-028755","output":"[{\"name\": \"get_news_feed\", \"arguments\": {\"category\": \"technology\", \"country\": \"United States\"}}]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-028807","output":"[]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-029162","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"activity\": \"driving\", \"distance\": 300, \"duration\": 6}}]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-029186","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\", \"waypoints\": [\"Chicago\", \"Denver\"]}}]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-029256","output":"[{\"name\": \"calculate_retirement_savings\", \"arguments\": {\"current_age\": 30, \"retirement_age\": 60, \"annual_salary\": 50000, \"savings_percentage\": 10}}]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-030119","output":"[]","latency_s":0.7262766322500056,"error":null}
+{"id":"glaive-030158","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_title\": \"Inception\"}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-030267","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"name\": \"Pump It Up\", \"songs\": [\"Eye of the Tiger\", \"Lose Yourself\", \"Stronger\"]}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-030300","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-10\", \"number_of_guests\": 2}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-030719","output":"[{\"name\": \"generate_fake_data\", \"arguments\": {\"data_type\": \"name\", \"quantity\": 10}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-030847","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"word\": \"recieve\"}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-031104","output":"[{\"name\": \"add\", \"arguments\": {\"num1\": 5, \"num2\": 7}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-031130","output":"[{\"name\": \"evaluate_expression\", \"arguments\": {\"expression\": \"5*7\"}}]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-031281","output":"[]","latency_s":0.817289352125016,"error":null}
+{"id":"glaive-031563","output":"[{\"name\": \"calculate_loan_emi\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"loan_tenure\": 60}}]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-031752","output":"[{\"name\": \"send_notification\", \"arguments\": {\"user_id\": \"12345\", \"message\": \"Your order has been dispatched\"}}]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-031779","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_name\": \"iPhone 12 Pro\"}}]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-032101","output":"[]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-032118","output":"[{\"name\": \"calculate_rectangle_area\", \"arguments\": {\"width\": 5, \"height\": 7}}]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-032129","output":"[{\"name\": \"post_to_social_media\", \"arguments\": {\"platform\": \"Twitter\", \"message\": \"Hello World!\"}}]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-032263","output":"[]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-032374","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {}}]","latency_s":0.6214803372500057,"error":null}
+{"id":"glaive-032512","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_model\": \"Toyota Corolla\", \"distance\": 150, \"fuel_efficiency\": 7.1}}]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-032560","output":"[{\"name\": \"get_random_quote_of_the_day\", \"arguments\": {}}]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-032581","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-032697","output":"[]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-033167","output":"[{\"name\": \"generate_random_password_strength\", \"arguments\": {\"length\": 12, \"strength\": \"strong\"}}]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-033395","output":"[]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-033507","output":"[{\"name\": \"calculate_rectangle_diagonal\", \"arguments\": {\"length\": 5, \"width\": 3}}]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-033532","output":"[]","latency_s":0.6051666036250083,"error":null}
+{"id":"glaive-033548","output":"[{\"name\": \"post_to_social_media\", \"arguments\": {\"platform\": \"Twitter\", \"message\": \"Enjoying a beautiful sunset at the beach\"}}]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-033634","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"transportation_type\": \"car\", \"distance_traveled\": 200, \"energy_consumption\": 50}}]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-033722","output":"[]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-033824","output":"[{\"name\": \"generate_invoice_number\", \"arguments\": {\"prefix\": \"INV-2022\"}}]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-033828","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"distance\": 500, \"vehicle_type\": \"car\"}}]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-034140","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\", \"mode\": \"car\"}}]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-034146","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"source\": \"New York\", \"destination\": \"Los Angeles\", \"mode\": \"driving\"}}]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-034218","output":"[]","latency_s":0.6259969059999833,"error":null}
+{"id":"glaive-034364","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-034384","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_time\": 1617892800000, \"end_time\": 1617979200000}}]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-034410","output":"[{\"name\": \"calculate_vehicle_mileage\", \"arguments\": {\"start_mileage\": 5000, \"end_mileage\": 5500, \"fuel_consumed\": 50}}]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-034516","output":"[{\"name\": \"get_next_holiday\", \"arguments\": {}}]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-034660","output":"[]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-034874","output":"[{\"name\": \"check_word_anagram\", \"arguments\": {\"word1\": \"listen\", \"word2\": \"silent\"}}]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-035209","output":"[]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-035214","output":"[]","latency_s":0.6420978932499963,"error":null}
+{"id":"glaive-035447","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\", \"duration\": 120, \"actor\": \"Tom Cruise\"}}]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-035558","output":"[]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036218","output":"[{\"name\": \"generate_dummy_data\", \"arguments\": {\"data_type\": \"names\", \"quantity\": 100}}]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036508","output":"[]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036540","output":"[]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036682","output":"[{\"name\": \"rate_movie\", \"arguments\": {\"movie\": \"Inception\", \"review\": \"brilliant\"}}]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036697","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel\": 20}}]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036730","output":"[{\"name\": \"calculate_conversions\", \"arguments\": {\"quantity\": 5, \"from_unit\": \"gallons\", \"to_unit\": \"liters\"}}]","latency_s":0.5734161462500253,"error":null}
+{"id":"glaive-036816","output":"[]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-036845","output":"[]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-036965","output":"[]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-037118","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Paris\", \"departure_date\": \"2022-05-01\", \"return_date\": \"2022-05-15\", \"passengers\": 2}}]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-037781","output":"[]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-037919","output":"[{\"name\": \"check_spellings\", \"arguments\": {\"text\": \"I am the bestt student in the clas.\", \"language\": \"English\"}}]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-038152","output":"[{\"name\": \"calculate_vat\", \"arguments\": {\"amount\": 500, \"vat_percentage\": 20}}]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-038222","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"website_url\": \"www.google.com\"}}]","latency_s":0.8551984238750094,"error":null}
+{"id":"glaive-038303","output":"[{\"name\": \"play_audio\", \"arguments\": {\"file_path\": \"favoritesong.mp3\"}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-038418","output":"[]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-038444","output":"[{\"name\": \"check_movie_timing\", \"arguments\": {\"movie_title\": \"Inception\", \"theater_location\": \"AMC theater in New York\", \"date\": \"2022-05-15\"}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-038534","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 50}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-038540","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_title\": \"Inception\"}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-038736","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"activities\": [\"driving\", \"flying\", \"eating meat\"]}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-038810","output":"[{\"name\": \"check_availability\", \"arguments\": {\"product_id\": \"PROD123\", \"quantity\": 5}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-039109","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"waypoints\": [\"Chicago\", \"Denver\"], \"destination\": \"Los Angeles\"}}]","latency_s":0.6834990848749953,"error":null}
+{"id":"glaive-039346","output":"[]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-039431","output":"[{\"name\": \"take_notes\", \"arguments\": {\"title\": \"Project Update\", \"content\": \"Discussed the progress of the project. Identified areas of improvement. Next steps: finalize design, start development.\"}}]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-039950","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_id\": \"P1234\", \"quantity\": 5}}]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-040163","output":"[{\"name\": \"get_movie_showtimes\", \"arguments\": {\"movie\": \"Inception\", \"location\": \"New York\"}}]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-040294","output":"[]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-040324","output":"[]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-040391","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"waypoints\": [\"New York\", \"Chicago\", \"Los Angeles\"]}}]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-040476","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"timestamp1\": \"2022-03-01T10:00:00Z\", \"timestamp2\": \"2022-03-01T12:00:00Z\"}}]","latency_s":0.7624055692500065,"error":null}
+{"id":"glaive-040502","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_make\": \"Toyota\", \"car_model\": \"Prius\", \"distance\": 200}}]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-040611","output":"[]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-040980","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"budget\": 200, \"amenities\": [\"free Wi-Fi\", \"gym\"]}}]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-041064","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-06-01\", \"check_out_date\": \"2022-06-05\", \"budget\": 500}}]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-041093","output":"[]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-041307","output":"[]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-041415","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"FedEx\"}}]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-041445","output":"[{\"name\": \"calculate_rental_cost\", \"arguments\": {\"daily_rate\": 20, \"duration\": 5}}]","latency_s":0.7367271117500138,"error":null}
+{"id":"glaive-041557","output":"[{\"name\": \"get_location_coordinates\", \"arguments\": {\"address\": \"Eiffel Tower\"}}]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-041636","output":"[{\"name\": \"send_notification\", \"arguments\": {\"user_id\": \"12345\", \"message\": \"Your order has been shipped\"}}]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-041741","output":"[]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-041960","output":"[]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-041997","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-042120","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Chicago\"], \"start_location\": \"Boston\"}}]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-042348","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"number\": 10}}]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-042410","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006, \"cuisine_type\": \"Italian\"}}]","latency_s":0.6000443656249956,"error":null}
+{"id":"glaive-042795","output":"[{\"name\": \"calculate_loan_emis\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"loan_term\": 10}}]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-042846","output":"[{\"name\": \"calculate_bill\", \"arguments\": {\"items\": [{\"name\": \"apple\", \"quantity\": 2, \"price\": 1}, {\"name\": \"banana\", \"quantity\": 3, \"price\": 0.5}, {\"name\": \"orange\", \"quantity\": 1, \"price\": 1.5}]}}]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-043416","output":"[]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-043564","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-05\", \"guests\": 2}}]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-043618","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"activity\": \"driving car\", \"duration\": 5}}]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-043749","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"downtown Los Angeles\"}}]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-044132","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"Paris\", \"departure_date\": \"15th June\", \"return_date\": \"30th June\", \"passenger_count\": 4}}]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-044345","output":"[]","latency_s":1.0407443151250106,"error":null}
+{"id":"glaive-044350","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\", \"actors\": [\"Tom Cruise\", \"Scarlett Johansson\"], \"duration\": 120}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-044661","output":"[{\"name\": \"generate_fake_data\", \"arguments\": {\"data_type\": \"email\", \"quantity\": 50}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-044725","output":"[]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-044954","output":"[{\"name\": \"book_flight\", \"arguments\": {\"departure\": \"New York\", \"destination\": \"London\"}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-045106","output":"[{\"name\": \"find_nearest_restaurants\", \"arguments\": {\"location\": \"New York\", \"cuisine\": \"Italian\", \"radius\": 5}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-045123","output":"[{\"name\": \"get_holidays\", \"arguments\": {\"year\": 2022, \"country\": \"United States\"}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-045433","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_timestamp\": \"2022-03-01T10:00:00Z\", \"end_timestamp\": \"2022-03-02T12:00:00Z\"}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-045511","output":"[{\"name\": \"find_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\"}}]","latency_s":0.7488562442500211,"error":null}
+{"id":"glaive-045526","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"Brooklyn\", \"Manhattan\", \"Queens\", \"Brooklyn\"], \"travel_mode\": \"driving\"}}]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-045541","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"Paris\", \"date\": \"15th of next month\", \"passengers\": 2}}]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-045601","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"activities\": [\"driving\", \"flying\", \"electricity usage\"], \"quantities\": [100, 500, 50]}}]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-045740","output":"[{\"name\": \"find_factorial\", \"arguments\": {\"number\": 5}}]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-046113","output":"[]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-046190","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"date\": \"2022-05-15\", \"passengers\": 2}}]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-046213","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"timestamp1\": \"2022-03-01T12:00:00Z\", \"timestamp2\": \"2022-03-02T15:00:00Z\"}}]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-046392","output":"[]","latency_s":0.7393618846249979,"error":null}
+{"id":"glaive-046540","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"word\": \"accommodate\"}}]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-046577","output":"[{\"name\": \"generate_invoice_number\", \"arguments\": {\"prefix\": \"INV\", \"year\": 2022}}]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-046722","output":"[]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-046823","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"locations\": [\"New York\", \"Chicago\", \"Los Angeles\", \"New York\"]}}]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-046897","output":"[]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-046910","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"transportation\": \"car\", \"distance\": 30, \"electricity_usage\": 10, \"waste_production\": 2}}]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-047122","output":"[{\"name\": \"calculate_car_loan_payment\", \"arguments\": {\"car_price\": 25000, \"down_payment\": 5000, \"interest_rate\": 3.5, \"loan_term\": 60}}]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-047344","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.7103189124999858,"error":null}
+{"id":"glaive-047431","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_id\": 12345, \"limit\": 5}}]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-047549","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"title\": \"Inception\"}}]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-047736","output":"[{\"name\": \"convert_weight\", \"arguments\": {\"value\": 50, \"from\": \"kg\", \"to\": \"lb\"}}]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-048050","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"The quick brown fox jums over the lazy dog.\"}}]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-048246","output":"[]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-048266","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_amount\": 50, \"tip_amount\": 10}}]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-048353","output":"[{\"name\": \"get_news_feed\", \"arguments\": {\"category\": \"sports\", \"country\": \"United States\"}}]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-048420","output":"[]","latency_s":0.4827386483750047,"error":null}
+{"id":"glaive-048489","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 25}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-048668","output":"[]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049001","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\", \"rating\": 7}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049015","output":"[{\"name\": \"get_current_temperature\", \"arguments\": {\"location\": \"Los Angeles, CA\"}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049136","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"timestamp1\": \"2022-03-01 12:00:00\", \"timestamp2\": \"2022-03-02 15:00:00\"}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049157","output":"[{\"name\": \"check_movie_showtimes\", \"arguments\": {\"movie_title\": \"Inception\", \"location\": \"New York\", \"date\": \"2022-03-15\"}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049519","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_model\": \"Toyota Corolla\", \"distance\": 150}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049744","output":"[{\"name\": \"send_notification\", \"arguments\": {\"recipient\": \"John\", \"message\": \"Meeting at 3 PM\"}}]","latency_s":0.7670344181250073,"error":null}
+{"id":"glaive-049920","output":"[{\"name\": \"search_definition\", \"arguments\": {\"word\": \"serendipity\"}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050342","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_id\": \"12345\", \"quantity\": 10}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050375","output":"[{\"name\": \"add_note\", \"arguments\": {\"title\": \"Grocery Shopping\", \"content\": \"Buy milk and bread\"}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050380","output":"[{\"name\": \"add_to_cart\", \"arguments\": {\"product_id\": \"B123\", \"quantity\": 2}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050541","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-07\", \"preferences\": [\"gym\", \"pool\"]}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050574","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"departure_date\": \"2022-05-01\", \"return_date\": \"2022-05-10\", \"num_passengers\": 2}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050852","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in\": \"2022-05-01\", \"check_out\": \"2022-05-07\", \"budget\": \"200\"}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-050853","output":"[{\"name\": \"make_note\", \"arguments\": {\"title\": \"Grocery Shopping\", \"content\": \"Remember to buy groceries tomorrow\"}}]","latency_s":0.8586006682500056,"error":null}
+{"id":"glaive-051426","output":"[{\"name\": \"get_holidays\", \"arguments\": {\"country\": \"JP\", \"year\": 2023}}]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-051550","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"route\": [\"New York\", \"Chicago\", \"Los Angeles\", \"New York\"]}}]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-051717","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\", \"rating\": 7.5, \"year\": 2010}}]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-051945","output":"[]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-051977","output":"[]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-052068","output":"[]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-052388","output":"[{\"name\": \"get_holidays\", \"arguments\": {\"country\": \"Japan\", \"year\": 2022}}]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-052389","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"category\": \"car commute\", \"quantity\": 30}}]","latency_s":0.5629267492499821,"error":null}
+{"id":"glaive-052452","output":"[]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-052872","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"energy_usage\": 800, \"household_size\": 4, \"transportation_method\": \"car\"}}]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053056","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"website_url\": \"www.google.com\"}}]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053132","output":"[{\"name\": \"calculate_savings\", \"arguments\": {\"income\": 5000, \"expenses\": 3000}}]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053147","output":"[]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053219","output":"[]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053298","output":"[{\"name\": \"get_hot_deals\", \"arguments\": {\"category\": \"electronics\", \"max_results\": 5}}]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053328","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"length\": 10}}]","latency_s":0.6155253562500036,"error":null}
+{"id":"glaive-053411","output":"[]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-053626","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\"}}]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-053769","output":"[{\"name\": \"get_exchange_rate\", \"arguments\": {\"base_currency\": \"USD\", \"target_currency\": \"EUR\"}}]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-053964","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-053982","output":"[]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-054150","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"1st June\", \"check_out_date\": \"5th June\", \"num_guests\": 2}}]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-054281","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"date\": \"2022-05-15\", \"passengers\": 2}}]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-054336","output":"[{\"name\": \"get_random_quote_by_author\", \"arguments\": {\"author\": \"Albert Einstein\"}}]","latency_s":0.7202268194999988,"error":null}
+{"id":"glaive-054730","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I am lerning to spel.\"}}]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-054943","output":"[]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055038","output":"[]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055058","output":"[]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055152","output":"[]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055349","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I amm the bestt spelller in the worlld.\"}}]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055391","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Chicago\", \"Miami\"], \"mode_of_transport\": \"driving\", \"optimize\": true}}]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055405","output":"[]","latency_s":0.6601485692499978,"error":null}
+{"id":"glaive-055572","output":"[]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-055700","output":"[{\"name\": \"analyze_tweet\", \"arguments\": {\"tweet\": \"I am having a fantastic day! #blessed\"}}]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-055753","output":"[]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-055928","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York City\"}}]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-056065","output":"[]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-056066","output":"[]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-056175","output":"[{\"name\": \"check_grammar\", \"arguments\": {\"sentence\": \"I goes to the park every day.\", \"language\": \"English\"}}]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-056295","output":"[]","latency_s":0.4851790560000211,"error":null}
+{"id":"glaive-056329","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"website_url\": \"www.google.com\"}}]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-056458","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"15th June\", \"check_out_date\": \"20th June\", \"num_guests\": 2}}]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-056481","output":"[]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-056713","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_make\": \"Toyota\", \"car_model\": \"Corolla\", \"distance\": 1000, \"fuel_efficiency\": 15}}]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-057054","output":"[{\"name\": \"generate_invoice_number\", \"arguments\": {}}]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-057068","output":"[{\"name\": \"calculate_commission\", \"arguments\": {\"sales_amount\": 5000, \"commission_rate\": 10}}]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-057240","output":"[{\"name\": \"get_news_feed\", \"arguments\": {\"preferences\": [\"technology\", \"sports\"], \"num_articles\": 5}}]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-057440","output":"[]","latency_s":0.7240843418749989,"error":null}
+{"id":"glaive-057523","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 30}}]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-057676","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"departure_date\": \"15th June\", \"return_date\": \"30th June\"}}]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-058005","output":"[{\"name\": \"analyze_stock_portfolio\", \"arguments\": {\"stocks\": [\"Apple\", \"Microsoft\", \"Tesla\"], \"investment\": 50000, \"start_date\": \"2020-01-01\", \"end_date\": \"2022-12-31\"}}]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-058089","output":"[]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-058182","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 80000, \"deductions\": 10000, \"tax_rate\": 20}}]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-058315","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"destination\": \"Paris\", \"check_in_date\": \"2022-07-01\", \"check_out_date\": \"2022-07-07\", \"num_of_guests\": 2}}]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-058319","output":"[]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-058777","output":"[]","latency_s":0.8691231235000032,"error":null}
+{"id":"glaive-059020","output":"[{\"name\": \"calculate_lifespan\", \"arguments\": {\"age\": 30, \"life_expectancy\": 80}}]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-059176","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_time\": \"2022-03-01T08:00:00Z\", \"end_time\": \"2022-03-01T10:00:00Z\"}}]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-059211","output":"[]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-059319","output":"[]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-059859","output":"[{\"name\": \"check_availability\", \"arguments\": {\"product_id\": \"P1234\"}}]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-059899","output":"[{\"name\": \"analyze_social_media\", \"arguments\": {\"platform\": \"Twitter\", \"username\": \"JohnDoe\"}}]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-059968","output":"[]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-060028","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"word\": \"accomodate\"}}]","latency_s":0.7531658346249799,"error":null}
+{"id":"glaive-060098","output":"[{\"name\": \"get_movie_showtimes\", \"arguments\": {\"location\": \"New York\", \"date\": \"tomorrow\"}}]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-060191","output":"[]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-060410","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"title\": \"Inception\", \"review_count\": 10}}]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-060491","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York, NY\"}}]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-060763","output":"[{\"name\": \"make_payment\", \"arguments\": {\"amount\": 500, \"recipient\": \"John\", \"payment_method\": \"credit card\"}}]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-060899","output":"[{\"name\": \"get_bus_schedule\", \"arguments\": {\"route_number\": \"23\"}}]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-060925","output":"[]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-061614","output":"[]","latency_s":0.5001972147499885,"error":null}
+{"id":"glaive-061640","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"published_date\": \"2021-09-01\"}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-061698","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"check_in_date\": \"2022-07-01\", \"check_out_date\": \"2022-07-07\", \"number_of_rooms\": 2}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-061709","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-062136","output":"[{\"name\": \"calculate_discount_percent\", \"arguments\": {\"original_price\": 200, \"discounted_price\": 150}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-062154","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"price_range\": {\"min_price\": 100, \"max_price\": 200}}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-062202","output":"[{\"name\": \"search_stock_price\", \"arguments\": {\"symbol\": \"AAPL\", \"date\": \"2022-01-01\"}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-062539","output":"[{\"name\": \"get_quote\", \"arguments\": {}}]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-062653","output":"[]","latency_s":0.7940283915000066,"error":null}
+{"id":"glaive-062769","output":"[]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-062990","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I am lerning to speek English.\", \"language\": \"English\"}}]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-064084","output":"[]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-064129","output":"[{\"name\": \"get_user_profile\", \"arguments\": {\"user_id\": \"12345\"}}]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-064183","output":"[]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-064418","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York\", \"cuisine\": \"Italian\"}}]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-065019","output":"[{\"name\": \"check_website_status\", \"arguments\": {\"url\": \"www.mywebsite.com\"}}]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-065279","output":"[]","latency_s":0.5314857497500043,"error":null}
+{"id":"glaive-065421","output":"[]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-065683","output":"[{\"name\": \"add_to_shopping_list\", \"arguments\": {\"item\": \"apples\", \"quantity\": 5}}]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066029","output":"[]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066115","output":"[{\"name\": \"get_exchange_rate\", \"arguments\": {\"base_currency\": \"USD\", \"target_currency\": \"EUR\"}}]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066301","output":"[]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066484","output":"[]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066543","output":"[{\"name\": \"calculate_rental_cost\", \"arguments\": {\"rent\": 1500, \"duration\": 6, \"additional_costs\": [{\"name\": \"cleaning\", \"amount\": 200}, {\"name\": \"maintenance\", \"amount\": 100}]}}]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066635","output":"[]","latency_s":0.8721671345000175,"error":null}
+{"id":"glaive-066723","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\", \"mode\": \"driving\"}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-066982","output":"[{\"name\": \"get_quote\", \"arguments\": {\"category\": \"motivation\"}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067097","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"date\": \"2022-12-15\", \"passengers\": 4}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067111","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"FedEx\"}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067203","output":"[{\"name\": \"shuffle_array\", \"arguments\": {\"array\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067204","output":"[{\"name\": \"calculate_loan_emi\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"loan_term\": 60}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067239","output":"[]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067450","output":"[{\"name\": \"get_location_coordinates\", \"arguments\": {\"location\": \"Paris\"}}]","latency_s":0.7046431615000017,"error":null}
+{"id":"glaive-067498","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-067614","output":"[]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-067675","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-067742","output":"[]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-067923","output":"[{\"name\": \"check_ip_address\", \"arguments\": {\"ip_address\": \"192.168.1.1\"}}]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-068055","output":"[{\"name\": \"analyze_stock_market\", \"arguments\": {\"symbol\": \"AAPL\", \"start_date\": \"2021-01-01\", \"end_date\": \"2021-03-31\"}}]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-068087","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Miami\"]}}]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-068144","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_timestamp\": \"2022-03-01T10:00:00Z\", \"end_timestamp\": \"2022-03-01T12:00:00Z\"}}]","latency_s":0.7587247666250221,"error":null}
+{"id":"glaive-068173","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"budget\": 200}}]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-068209","output":"[{\"name\": \"find_hot_restaurants\", \"arguments\": {\"location\": \"New York\", \"cuisine\": \"Italian\"}}]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-068376","output":"[{\"name\": \"generate_report\", \"arguments\": {\"start_date\": \"2022-01-01\", \"end_date\": \"2022-03-31\", \"report_type\": \"sales\"}}]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-068394","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"departure_date\": \"2022-05-01\", \"return_date\": \"2022-05-10\", \"passenger_count\": 2}}]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-068992","output":"[{\"name\": \"delete_note\", \"arguments\": {\"note_id\": \"12345\"}}]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-069266","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"distance\": 500, \"fuel_efficiency\": 25}}]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-069381","output":"[]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-069565","output":"[]","latency_s":0.8828390252500071,"error":null}
+{"id":"glaive-069610","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\"}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070000","output":"[{\"name\": \"search_museums\", \"arguments\": {\"location\": \"London\", \"category\": \"art\", \"free_entry\": true}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070020","output":"[{\"name\": \"check_movie_showtimes\", \"arguments\": {\"location\": \"New York\", \"movie_title\": \"Inception\"}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070176","output":"[{\"name\": \"analyze_customer_feedback\", \"arguments\": {\"feedback\": \"I love the new update! The interface is much more user-friendly and the new features are great. However, the app crashes occasionally.\"}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070308","output":"[{\"name\": \"search_for_restaurants\", \"arguments\": {\"location\": \"New York\", \"cuisine\": \"Italian\"}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070410","output":"[{\"name\": \"find_movie_showtimes\", \"arguments\": {\"movie\": \"Inception\", \"location\": \"New York\"}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070424","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 75000, \"tax_rate\": 20}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070507","output":"[{\"name\": \"calculate_bmi_category\", \"arguments\": {\"height\": 1.75, \"weight\": 68}}]","latency_s":0.7294083526250006,"error":null}
+{"id":"glaive-070543","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"start_location\": \"New York\", \"end_location\": \"Los Angeles\", \"waypoints\": [\"Chicago\", \"Las Vegas\"]}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-070614","output":"[{\"name\": \"calculate_lcm\", \"arguments\": {\"numbers\": [4, 5, 10]}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-070669","output":"[]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-071119","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"topic\": \"environment\"}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-071315","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"current_location\": \"New York\", \"cuisine_type\": \"Italian\"}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-071714","output":"[{\"name\": \"get_user_details\", \"arguments\": {\"user_id\": \"12345\"}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-071828","output":"[{\"name\": \"retrieve_user_profile\", \"arguments\": {\"user_id\": \"12345\"}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-071950","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"limit\": 10}}]","latency_s":0.6297188014999904,"error":null}
+{"id":"glaive-071973","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"miles_driven\": 500, \"gallons_used\": 20}}]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-071980","output":"[{\"name\": \"calculate_discounted_total\", \"arguments\": {\"items\": [{\"name\": \"book\", \"price\": 20, \"discount\": 10}, {\"name\": \"shirt\", \"price\": 50, \"discount\": 20}, {\"name\": \"shoes\", \"price\": 100, \"discount\": 30}]}}]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-072169","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"website_url\": \"www.google.com\"}}]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-072175","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"New York, NY\"}}]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-072431","output":"[]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-072444","output":"[{\"name\": \"get_user_profile\", \"arguments\": {\"user_id\": \"12345\"}}]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-072656","output":"[]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-072803","output":"[]","latency_s":1.0481999283749985,"error":null}
+{"id":"glaive-073161","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"Los Angeles\", \"date\": \"tomorrow\", \"time\": \"8 AM\"}}]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073197","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 30}}]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073356","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"name\": \"Chill Vibes\", \"songs\": [\"Ocean Eyes\", \"Lovely\", \"Bellyache\"]}}]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073376","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"latitude\": 40.7128, \"longitude\": -74.006}}]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073471","output":"[{\"name\": \"get_quotes\", \"arguments\": {\"category\": \"motivational\"}}]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073601","output":"[{\"name\": \"check_word_anagram\", \"arguments\": {\"word1\": \"listen\", \"word2\": \"silent\"}}]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073757","output":"[]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073811","output":"[]","latency_s":0.5739517873749946,"error":null}
+{"id":"glaive-073887","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"Los Angeles\", \"Chicago\", \"Miami\"], \"start_location\": \"New York\"}}]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-073970","output":"[{\"name\": \"check_word_anagram\", \"arguments\": {\"word1\": \"listen\", \"word2\": \"silent\"}}]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074028","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I amm the bestt in the worldd.\", \"language\": \"English\"}}]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074055","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Chicago\"]}}]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074212","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"Paris\", \"date\": \"15th of next month\"}}]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074224","output":"[]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074236","output":"[{\"name\": \"check_movie_showtimes\", \"arguments\": {\"movie_title\": \"Inception\", \"location\": \"New York\"}}]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074360","output":"[]","latency_s":0.5513776776249983,"error":null}
+{"id":"glaive-074625","output":"[]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-074733","output":"[{\"name\": \"calculate_loan_emi\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"loan_term\": 60}}]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-074830","output":"[]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-074849","output":"[]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-074923","output":"[{\"name\": \"add_calendar_event\", \"arguments\": {\"title\": \"Team Meeting\", \"date\": \"2022-03-15\", \"start_time\": \"10:00\", \"end_time\": \"11:30\"}}]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-075167","output":"[]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-075367","output":"[{\"name\": \"get_conversion_rate\", \"arguments\": {\"from_currency\": \"USD\", \"to_currency\": \"EUR\"}}]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-075377","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Miami\"]}}]","latency_s":0.7569766480000055,"error":null}
+{"id":"glaive-075458","output":"[{\"name\": \"post_to_social_media\", \"arguments\": {\"message\": \"Hello World! #AI\", \"platform\": \"Twitter\"}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-075722","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"activity\": \"car journey\", \"distance\": 150}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-075877","output":"[{\"name\": \"get_contact_info\", \"arguments\": {\"name\": \"John Doe\"}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-076006","output":"[{\"name\": \"generate_nickname\", \"arguments\": {\"name\": \"John\"}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-076017","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"car_mileage\": 30, \"electricity_usage\": 500, \"meat_consumption\": 2}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-076223","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-076549","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Miami\", \"New York\"], \"mode\": \"driving\"}}]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-076604","output":"[]","latency_s":0.6411145742499968,"error":null}
+{"id":"glaive-077049","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"UPS\"}}]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-077098","output":"[{\"name\": \"get_exchange_rates\", \"arguments\": {\"base_currency\": \"USD\", \"target_currencies\": [\"EUR\", \"JPY\"]}}]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-077246","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\"}}]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-077249","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"1st May\", \"check_out_date\": \"7th May\", \"num_adults\": 2}}]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-077283","output":"[{\"name\": \"calculate_score\", \"arguments\": {\"criteria\": [\"efficiency\", \"accuracy\", \"speed\", \"creativity\"]}}]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-077484","output":"[]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-077893","output":"[]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-078021","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"route\": [\"New York\", \"Chicago\", \"Los Angeles\"]}}]","latency_s":0.7281583559999945,"error":null}
+{"id":"glaive-078073","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"start_location\": \"New York\", \"end_location\": \"Los Angeles\", \"mode_of_transport\": \"car\"}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-078278","output":"[{\"name\": \"check_website_availability\", \"arguments\": {\"website_url\": \"www.google.com\"}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-078391","output":"[{\"name\": \"find_sports_scores\", \"arguments\": {\"sport\": \"NBA\", \"date\": \"yesterday\"}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-078459","output":"[{\"name\": \"check_word_similarity\", \"arguments\": {\"word1\": \"happy\", \"word2\": \"joyful\"}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-078509","output":"[{\"name\": \"search_repositories\", \"arguments\": {\"query\": \"machine learning\", \"language\": \"Python\", \"sort_by\": \"stars\"}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-078769","output":"[{\"name\": \"add_note\", \"arguments\": {\"note\": \"Remember to buy milk tomorrow\"}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-078889","output":"[{\"name\": \"calculate_rental_cost\", \"arguments\": {\"rent\": 1500, \"duration\": 6, \"utilities\": 200}}]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-079206","output":"[]","latency_s":0.5740145186250061,"error":null}
+{"id":"glaive-079280","output":"[]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-079560","output":"[]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-079572","output":"[]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-079576","output":"[{\"name\": \"generate_random_date\", \"arguments\": {}}]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-079875","output":"[{\"name\": \"make_payment\", \"arguments\": {\"amount\": 500, \"recipient\": \"John Doe\"}}]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-079937","output":"[]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-080095","output":"[{\"name\": \"get_book_recommendations\", \"arguments\": {\"genre\": [\"mystery\", \"thriller\"], \"author\": \"Agatha Christie\"}}]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-080333","output":"[{\"name\": \"analyze_customer_feedback\", \"arguments\": {\"feedback\": \"The product is good but the delivery was late and the packaging was poor.\"}}]","latency_s":0.5515844167499893,"error":null}
+{"id":"glaive-080435","output":"[]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-080575","output":"[{\"name\": \"calculate_loan_emis\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"loan_term\": 60}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-080774","output":"[{\"name\": \"search_holidays\", \"arguments\": {\"location\": \"Spain\", \"start_date\": \"2022-06-01\", \"end_date\": \"2022-06-15\"}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-080830","output":"[{\"name\": \"get_public_transport_routes\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Boston\"}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-080890","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"destinations\": [\"Paris\", \"Rome\", \"London\"]}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-081087","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"The quick brown fox jummped over the lazy dog.\"}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-081184","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 20}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-081251","output":"[{\"name\": \"check_moon_phase\", \"arguments\": {}}]","latency_s":0.6635388290000037,"error":null}
+{"id":"glaive-081598","output":"[]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-081869","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_title\": \"Inception\"}}]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-082117","output":"[{\"name\": \"send_notification\", \"arguments\": {\"user_id\": \"John\", \"message\": \"Happy Birthday!\"}}]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-082247","output":"[]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-082351","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_time\": \"2022-01-01T00:00:00Z\", \"end_time\": \"2022-01-02T00:00:00Z\"}}]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-082744","output":"[]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-082745","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I have a pet dog. His naem is Max.\"}}]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-082993","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"electricity_consumption\": 500, \"gasoline_consumption\": 50, \"flight_distance\": 2000, \"meat_consumption\": 10}}]","latency_s":0.782789586375003,"error":null}
+{"id":"glaive-083086","output":"[{\"name\": \"get_recommended_books\", \"arguments\": {\"interests\": [\"history\", \"science fiction\"]}}]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083194","output":"[{\"name\": \"predict_stock_price\", \"arguments\": {\"symbol\": \"MSFT\", \"start_date\": \"2020-01-01\", \"end_date\": \"2021-01-01\"}}]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083330","output":"[]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083443","output":"[{\"name\": \"check_stock_availability\", \"arguments\": {\"product_id\": \"P1234\"}}]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083478","output":"[{\"name\": \"get_quotes\", \"arguments\": {\"number_of_quotes\": 3}}]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083522","output":"[{\"name\": \"find_hotel\", \"arguments\": {\"location\": \"New York\", \"price_range\": \"moderate\"}}]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083560","output":"[]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083819","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"New York\", \"date\": \"15th of next month\"}}]","latency_s":0.6888811576249907,"error":null}
+{"id":"glaive-083893","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumption\": 20}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-083978","output":"[{\"name\": \"get_synonyms\", \"arguments\": {\"word\": \"happy\"}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-084181","output":"[{\"name\": \"calculate_car_loan_payment\", \"arguments\": {\"car_price\": 25000, \"down_payment\": 5000, \"interest_rate\": 5, \"loan_term\": 5}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-084205","output":"[{\"name\": \"check_word_similarity\", \"arguments\": {\"word1\": \"happy\", \"word2\": \"joyful\"}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-084263","output":"[]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-084718","output":"[{\"name\": \"book_flight\", \"arguments\": {\"destination\": \"New York\", \"date\": \"2022-05-15\"}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-084937","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\"}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-085199","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"comedy\", \"rating\": 7}}]","latency_s":0.7066892333750161,"error":null}
+{"id":"glaive-085320","output":"[]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085448","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"Brooklyn\", \"destination\": \"JFK airport\", \"mode\": \"car\"}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085545","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 50000, \"tax_rate\": 20}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085563","output":"[{\"name\": \"send_notification\", \"arguments\": {\"user_id\": 123, \"message\": \"Your order has been dispatched\"}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085683","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_date\": \"2022-01-01\", \"end_date\": \"2022-03-01\"}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085766","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"name\": \"Chill Vibes\", \"songs\": [\"Ocean Eyes - Billie Eilish\", \"Stay - Rihanna\", \"Peaches - Justin Bieber\"]}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085881","output":"[{\"name\": \"get_tv_show_schedule\", \"arguments\": {\"show_name\": \"Friends\"}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-085968","output":"[{\"name\": \"get_poem\", \"arguments\": {\"author\": \"Robert Frost\", \"length\": \"short\"}}]","latency_s":0.6709424433749973,"error":null}
+{"id":"glaive-086049","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"electricity_usage\": 500, \"fuel_consumption\": 50, \"public_transport_usage\": 100, \"recycling_efforts\": true}}]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086144","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"Paris\", \"checkin_date\": \"2022-05-05\", \"checkout_date\": \"2022-05-10\"}}]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086349","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"locations\": [{\"latitude\": 40.7128, \"longitude\": -74.006}, {\"latitude\": 39.9526, \"longitude\": -75.1652}, {\"latitude\": 38.9072, \"longitude\": -77.0369}]}}]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086378","output":"[]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086480","output":"[{\"name\": \"calculate_loan_emi\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"loan_term\": 10}}]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086804","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"departure_date\": \"15th June\", \"return_date\": \"30th June\", \"passenger_count\": 2}}]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086849","output":"[]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-086979","output":"[]","latency_s":1.0040201277500103,"error":null}
+{"id":"glaive-087406","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"timestamp1\": \"2022-03-01T10:00:00Z\", \"timestamp2\": \"2022-03-01T12:30:00Z\"}}]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-087773","output":"[{\"name\": \"get_synonyms\", \"arguments\": {\"word\": \"happy\"}}]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-087864","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"JFK\", \"destination\": \"LAX\", \"date\": \"2022-12-25\"}}]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-087891","output":"[]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-088256","output":"[{\"name\": \"get_user_profile\", \"arguments\": {\"username\": \"JohnDoe\"}}]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-088352","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\"}}]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-088789","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 25}}]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-088938","output":"[]","latency_s":0.7551563583749896,"error":null}
+{"id":"glaive-089083","output":"[]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-089102","output":"[]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-089375","output":"[{\"name\": \"generate_anagram\", \"arguments\": {\"word\": \"listen\"}}]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-089464","output":"[]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-089651","output":"[{\"name\": \"calculate_discount_amount\", \"arguments\": {\"price\": 100, \"discount_percentage\": 20}}]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-090351","output":"[]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-090695","output":"[]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-090839","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Chicago\", \"New York\"], \"transport_mode\": \"car\"}}]","latency_s":0.5718963836249884,"error":null}
+{"id":"glaive-090880","output":"[{\"name\": \"find_prime_numbers\", \"arguments\": {\"start\": 10, \"end\": 50}}]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091408","output":"[{\"name\": \"get_movie_showtimes\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091441","output":"[{\"name\": \"calculate_lifespan\", \"arguments\": {\"age\": 30, \"life_expectancy\": 75}}]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091686","output":"[]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091720","output":"[]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091721","output":"[]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091786","output":"[]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091916","output":"[{\"name\": \"get_country_info\", \"arguments\": {\"country_name\": \"Japan\"}}]","latency_s":0.45555879012502487,"error":null}
+{"id":"glaive-091977","output":"[{\"name\": \"check_stock\", \"arguments\": {\"product\": \"Nintendo Switch\", \"location\": \"New York\"}}]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-092447","output":"[{\"name\": \"check_movie_showtimes\", \"arguments\": {\"movie_title\": \"Inception\", \"location\": \"New York City\", \"date\": \"2022-12-25\"}}]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-092488","output":"[]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-092580","output":"[]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-092743","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keyword\": \"climate change\", \"limit\": 5}}]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-093240","output":"[{\"name\": \"get_traffic_info\", \"arguments\": {\"location\": \"New York\"}}]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-093332","output":"[]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-093360","output":"[{\"name\": \"analyze_text_language\", \"arguments\": {\"text\": \"Je suis très heureux de vous rencontrer\"}}]","latency_s":0.6383994102500026,"error":null}
+{"id":"glaive-093621","output":"[{\"name\": \"analyze_stock_market\", \"arguments\": {\"company\": \"Apple\", \"date_range\": {\"start_date\": \"2020-01-01\", \"end_date\": \"2020-12-31\"}}}]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-093703","output":"[{\"name\": \"calculate_fahrenheit_to_celsius\", \"arguments\": {\"fahrenheit\": 98.6}}]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-093836","output":"[{\"name\": \"search_database\", \"arguments\": {\"database\": \"Eiffel Tower History\", \"query\": \"history\"}}]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-093869","output":"[{\"name\": \"analyze_sentiment_tone\", \"arguments\": {\"text\": \"I am feeling really down today. Nothing seems to be going right.\"}}]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-093980","output":"[{\"name\": \"get_definition_synonyms\", \"arguments\": {\"word\": \"serendipity\"}}]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-094078","output":"[]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-094151","output":"[{\"name\": \"make_appointment\", \"arguments\": {\"date\": \"15th March\", \"time\": \"10 AM\", \"description\": \"dental checkup\"}}]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-094172","output":"[]","latency_s":0.7112610612500134,"error":null}
+{"id":"glaive-094295","output":"[]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-094512","output":"[{\"name\": \"find_file\", \"arguments\": {\"directory\": \"documents\", \"filename\": \"project.docx\"}}]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-094554","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"destinations\": [\"New York\", \"Los Angeles\", \"Chicago\", \"Miami\"], \"mode_of_transport\": \"car\"}}]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-094698","output":"[{\"name\": \"calculate_time_difference\", \"arguments\": {\"start_time\": \"10:30\", \"end_time\": \"13:45\"}}]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-094729","output":"[{\"name\": \"calculate_fahrenheit_to_celsius\", \"arguments\": {\"fahrenheit\": 95}}]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-095019","output":"[{\"name\": \"calculate_savings\", \"arguments\": {\"income\": 5000, \"expenses\": 3000}}]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-095042","output":"[{\"name\": \"calculate_mean\", \"arguments\": {\"numbers\": [5, 10, 15, 20, 25]}}]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-095184","output":"[]","latency_s":0.6018747713750088,"error":null}
+{"id":"glaive-095277","output":"[{\"name\": \"check_word_similarity\", \"arguments\": {\"word1\": \"happy\", \"word2\": \"joyful\"}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-095302","output":"[]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-095316","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"checkin_date\": \"1st May\", \"checkout_date\": \"7th May\", \"num_guests\": 2}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-095482","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"source\": \"New York\", \"destination\": \"Boston\", \"mode\": \"driving\"}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-095520","output":"[{\"name\": \"generate_report\", \"arguments\": {\"criteria\": {\"start_date\": \"2022-01-01\", \"end_date\": \"2022-03-31\", \"category\": \"sales\"}}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-096065","output":"[{\"name\": \"analyze_sentences\", \"arguments\": {\"sentences\": [\"The quick brown fox jumps over the lazy dog.\", \"Despite the rain, we enjoyed the festival.\"]}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-096474","output":"[{\"name\": \"track_package\", \"arguments\": {\"tracking_number\": \"123456789\", \"carrier\": \"DHL\"}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-096561","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"genre\": \"rock\", \"mood\": \"energetic\", \"duration\": 60}}]","latency_s":0.6930022277499859,"error":null}
+{"id":"glaive-097186","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-097422","output":"[{\"name\": \"create_playlist\", \"arguments\": {\"name\": \"Chill Vibes\", \"songs\": [\"Ocean Eyes\", \"Stay\", \"Peaches\"]}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-097501","output":"[{\"name\": \"get_contact_info\", \"arguments\": {\"name\": \"John Doe\"}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-097617","output":"[{\"name\": \"calculate_route\", \"arguments\": {\"locations\": [\"New York\", \"Los Angeles\", \"Chicago\"]}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-097719","output":"[{\"name\": \"analyze_user_behavior\", \"arguments\": {\"user_id\": \"12345\"}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-098215","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_title\": \"Inception\", \"review_count\": 5}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-098267","output":"[]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-098451","output":"[{\"name\": \"execute_shell_command\", \"arguments\": {\"command\": \"date\"}}]","latency_s":0.5777433803750114,"error":null}
+{"id":"glaive-098531","output":"[{\"name\": \"calculate_car_lease_payment\", \"arguments\": {\"car_price\": 30000, \"lease_term\": 36, \"interest_rate\": 5}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-098860","output":"[{\"name\": \"get_recommended_books\", \"arguments\": {\"genre\": [\"mystery\", \"thriller\"]}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-098921","output":"[{\"name\": \"find_route\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"Los Angeles\", \"mode\": \"car\"}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-098997","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"distance\": 200, \"vehicle_type\": \"car\", \"fuel_efficiency\": 15}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-099606","output":"[{\"name\": \"find_hotel\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"2022-05-01\", \"check_out_date\": \"2022-05-07\", \"price_range\": {\"min\": 100, \"max\": 200}}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-099630","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-099722","output":"[{\"name\": \"search_in_database\", \"arguments\": {\"table_name\": \"employee\", \"search_query\": \"John Doe\"}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-099959","output":"[{\"name\": \"find_movie_recommendations\", \"arguments\": {\"genre\": \"action\", \"release_year\": 2000, \"actors\": [\"Tom Cruise\"]}}]","latency_s":0.926425726500014,"error":null}
+{"id":"glaive-100167","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"mileage\": 15, \"fuel_type\": \"diesel\", \"electricity_usage\": 500}}]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-100204","output":"[{\"name\": \"search_articles\", \"arguments\": {\"keywords\": [\"climate change\"], \"start_date\": \"2022-03-01\", \"end_date\": \"2022-03-31\"}}]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-100564","output":"[{\"name\": \"make_note\", \"arguments\": {\"title\": \"Grocery Shopping\", \"content\": \"Remember to buy groceries tomorrow\"}}]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-100841","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"distance\": 200, \"fuel_efficiency\": 5, \"fuel_type\": \"diesel\"}}]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-100844","output":"[]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-100965","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"The quick brown fox jummps over the lazy dog.\"}}]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-101077","output":"[{\"name\": \"calculate_fibonacci\", \"arguments\": {\"n\": 10}}]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-102036","output":"[]","latency_s":0.6866232671249861,"error":null}
+{"id":"glaive-102100","output":"[{\"name\": \"check_email_duplicate\", \"arguments\": {\"email\": \"john.doe@gmail.com\"}}]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102147","output":"[{\"name\": \"calculate_car_emissions\", \"arguments\": {\"car_type\": \"diesel\", \"distance\": 500}}]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102284","output":"[]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102469","output":"[{\"name\": \"check_word_anagram\", \"arguments\": {\"word1\": \"listen\", \"word2\": \"silent\"}}]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102502","output":"[]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102532","output":"[]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102582","output":"[]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102607","output":"[{\"name\": \"flip_coin\", \"arguments\": {}}]","latency_s":0.47376177612500214,"error":null}
+{"id":"glaive-102705","output":"[{\"name\": \"solve_equation\", \"arguments\": {\"equation\": \"2x + 3 = 7\"}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103305","output":"[{\"name\": \"calculate_tip_percentage\", \"arguments\": {\"bill_total\": 50, \"tip_amount\": 10}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103417","output":"[{\"name\": \"calculate_net_salary\", \"arguments\": {\"gross_salary\": 5000, \"income_tax\": 1000}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103524","output":"[{\"name\": \"identify_plants\", \"arguments\": {\"image\": \"image_url\", \"leaf_shape\": \"heart-shaped\", \"flower_color\": \"pink\"}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103702","output":"[{\"name\": \"shuffle_array\", \"arguments\": {\"array\": [1, 2, 3, 4, 5]}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103721","output":"[{\"name\": \"find_nearest_parking\", \"arguments\": {\"location\": \"Times Square\"}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103878","output":"[{\"name\": \"calculate_taxes\", \"arguments\": {\"income\": 75000, \"tax_rate\": 25}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-103924","output":"[{\"name\": \"check_spellings\", \"arguments\": {\"text\": \"I amm the bestt in the world.\"}}]","latency_s":0.5637808872500045,"error":null}
+{"id":"glaive-104015","output":"[{\"name\": \"analyze_customer_feedback\", \"arguments\": {\"feedback\": \"I love the new update! The interface is much more user-friendly and the new features are great.\"}}]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-104361","output":"[{\"name\": \"calculate_route_distance\", \"arguments\": {\"route\": [\"New York\", \"Chicago\", \"Denver\", \"Los Angeles\"]}}]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-104471","output":"[]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-104532","output":"[]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-104924","output":"[]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-105002","output":"[]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-105292","output":"[{\"name\": \"get_synonyms\", \"arguments\": {\"word\": \"happy\"}}]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-105455","output":"[{\"name\": \"get_calendar_events\", \"arguments\": {\"date\": \"2022-03-15\"}}]","latency_s":0.6060745382499988,"error":null}
+{"id":"glaive-105508","output":"[]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-105565","output":"[{\"name\": \"check_spelling\", \"arguments\": {\"text\": \"I love travling around the world.\"}}]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-105614","output":"[]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-105717","output":"[]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-106022","output":"[]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-106078","output":"[]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-106270","output":"[{\"name\": \"check_traffic\", \"arguments\": {\"location\": \"New York City\"}}]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-106673","output":"[{\"name\": \"check_stock\", \"arguments\": {\"product_name\": \"iPhone 13\"}}]","latency_s":0.44744785562500056,"error":null}
+{"id":"glaive-106802","output":"[{\"name\": \"find_hotels\", \"arguments\": {\"location\": \"New York\", \"check_in_date\": \"1st May\", \"check_out_date\": \"7th May\", \"guests\": 2}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-107330","output":"[{\"name\": \"calculate_loan_emi\", \"arguments\": {\"loan_amount\": 50000, \"interest_rate\": 5, \"tenure\": 60}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-107724","output":"[{\"name\": \"find_recipe\", \"arguments\": {\"ingredients\": [\"chicken\", \"broccoli\", \"cheese\"], \"dietary_restrictions\": [\"low-carb\"]}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-107741","output":"[]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-108007","output":"[{\"name\": \"calculate_discounted_price_with_tax\", \"arguments\": {\"original_price\": 100, \"discount_percentage\": 20, \"tax_rate\": 0.05}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-108304","output":"[{\"name\": \"get_song_recommendations\", \"arguments\": {\"genre\": \"pop\", \"mood\": \"calm\", \"activity\": \"studying\"}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-108540","output":"[{\"name\": \"play_tic_tac_toe\", \"arguments\": {}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-108728","output":"[{\"name\": \"get_movie_reviews\", \"arguments\": {\"movie_title\": \"Inception\", \"num_reviews\": 5}}]","latency_s":0.7242740321250096,"error":null}
+{"id":"glaive-109024","output":"[{\"name\": \"calculate_fuel_efficiency\", \"arguments\": {\"distance\": 500, \"fuel_consumed\": 20}}]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-109126","output":"[{\"name\": \"find_nearest_restaurant\", \"arguments\": {\"location\": \"New York\", \"cuisine\": \"Italian\"}}]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-109181","output":"[]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-109693","output":"[{\"name\": \"analyze_stock_market\", \"arguments\": {\"company_name\": \"Apple\", \"start_date\": \"2020-01-01\", \"end_date\": \"2021-12-31\"}}]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-109792","output":"[{\"name\": \"calculate_car_loan_payment\", \"arguments\": {\"car_price\": 25000, \"down_payment\": 5000, \"loan_term\": 60, \"interest_rate\": 3.5}}]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-110112","output":"[]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-110222","output":"[{\"name\": \"check_movie_showtimes\", \"arguments\": {\"movie_title\": \"Inception\", \"date\": \"2022-05-15\", \"location\": \"New York\"}}]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-110294","output":"[{\"name\": \"check_word_meaning\", \"arguments\": {\"word\": \"amour\", \"language\": \"English\"}}]","latency_s":0.726207772500004,"error":null}
+{"id":"glaive-110971","output":"[{\"name\": \"get_random_dog_image\", \"arguments\": {}}]","latency_s":1.5780993294285963,"error":null}
+{"id":"glaive-111205","output":"[{\"name\": \"score_evaluation\", \"arguments\": {\"team1_score\": 78, \"team2_score\": 85}}]","latency_s":1.5780993294285963,"error":null}
+{"id":"glaive-111754","output":"[{\"name\": \"generate_random_id\", \"arguments\": {}}]","latency_s":1.5780993294285963,"error":null}
+{"id":"glaive-111887","output":"[{\"name\": \"book_flight\", \"arguments\": {\"origin\": \"New York\", \"destination\": \"London\", \"departure_date\": \"2022-05-01\", \"return_date\": \"2022-05-10\", \"passengers\": 2}}]","latency_s":1.5780993294285963,"error":null}
+{"id":"glaive-112342","output":"[{\"name\": \"calculate_savings\", \"arguments\": {\"income\": 5000, \"expenses\": 3000, \"savings_rate\": 20}}]","latency_s":1.5780993294285963,"error":null}
+{"id":"glaive-112522","output":"[{\"name\": \"calculate_carbon_footprint\", \"arguments\": {\"energy_consumption\": 500}}]","latency_s":1.5780993294285963,"error":null}
+{"id":"glaive-112681","output":"[]","latency_s":1.5780993294285963,"error":null}
