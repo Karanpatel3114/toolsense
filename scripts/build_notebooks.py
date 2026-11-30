@@ -1049,7 +1049,7 @@ pairs (gold = chosen, its own answer = rejected). Train prompts only; dev and te
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
 - **Also:** re-evaluates the three rank-study adapters on dev and BFCL dev (D-038).
 - **Smoke mode (default):** 40 prompts and 20 answers per rank and split, about 15 minutes.
-  **Full mode:** 6,000 prompts plus the rank evaluation, about 1 hour 45 minutes.
+  **Full mode:** 6,000 prompts plus 3 x 1,077 rank answers, about 2 hours 30 minutes.
 """
     config = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True

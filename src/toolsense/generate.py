@@ -297,9 +297,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     cfg = load_config(args.config, EvalConfig)
     if args.adapter_repo is not None:
         # Loaded from the Hub, not the training session's folder (D-038).
+        # Repo name only: the owner is added back at load time and never written to results.
         spec = ModelSpec(
-            repo_id=args.adapter_repo,
+            repo_id=args.adapter_repo.rsplit("/", 1)[-1],
             revision=args.adapter_revision,
+            adapter=True,
             load_in_4bit=True,
             max_seq_length=2048,
         )
