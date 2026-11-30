@@ -119,15 +119,15 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [x] M8.4 `docs(eval): record the constrained-decoding and quantization results`
 
 ## M9: Hyperparameter study and MLflow registry (branch `m9-registry`)
-- [ ] M9.1 `chore(train): run LoRA rank 8, 16 and 32 on a fixed subset grouped in W&B` **(Kaggle, ~4h)**
+- [x] M9.1 `chore(train): run LoRA rank 8, 16 and 32 on a fixed subset grouped in W&B` **(Kaggle, ~4h)**
 - [x] M9.2 `feat(registry): add a local MLflow registry pointing to Hub revisions`
-- [ ] M9.3 `chore(registry): register every model version with metrics and promote the best`
-- [ ] M9.4 `docs(decisions): record the rank study and promotion reasons`
+- [x] M9.3 `chore(registry): register every model version with metrics and promote the best`
+- [x] M9.4 `docs(decisions): record the rank study and promotion reasons`
 
 ## M10: DPO on the model's own mistakes (branch `m10-dpo`)
-- [ ] M10.1 `feat(dpo): collect the SFT model's wrong calls on train prompts` **(Kaggle, ~1h)**
-- [ ] M10.2 `feat(dpo): build chosen and rejected pairs with a report`
-- [ ] M10.3 `feat(dpo): add the DPO training entry point and notebook`
+- [x] M10.1 `feat(dpo): collect the SFT model's wrong calls on train prompts` **(Kaggle, ~1h)**
+- [x] M10.2 `feat(dpo): build chosen and rejected pairs with a report`
+- [x] M10.3 `feat(dpo): add the DPO training entry point and notebook`
 - [ ] M10.4 `chore(dpo): train DPO and compare it with SFT on dev` **(Kaggle, ~2h)**
 - [ ] M10.5 `docs(decisions): record the DPO results and update the production model if better`
 

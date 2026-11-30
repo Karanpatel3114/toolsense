@@ -1119,7 +1119,7 @@ with SFT. Test is not touched.
   stopped run resumes), a W&B run, and prediction folders uploaded to `toolsense-results`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
 - **Smoke mode (default):** 32 pairs, 4 steps, 20 answers per split. About 15 minutes.
-  **Full mode:** one epoch over the pairs plus evaluation, about 1-2 hours.
+  **Full mode:** three epochs over the 256 pairs (48 steps) plus evaluation, about 1 hour.
 """
     config = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True
