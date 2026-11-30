@@ -142,5 +142,5 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [x] M12.1 `chore(eval): run the final test and full BFCL evaluation of the production model` **(Kaggle, ~2h)**
 - [x] M12.2 `docs: finalize the model card and dataset card`
 - [x] M12.3 `chore: secret-scan the history and make the Hub repos public`
-- [ ] M12.4 `docs: write the final README with results tables, demo GIF, architecture and limitations`
+- [x] M12.4 `docs: write the final README with results tables, demo GIF, architecture and limitations`
 - [ ] M12.5 `chore: release v1.0.0 with changelog`
