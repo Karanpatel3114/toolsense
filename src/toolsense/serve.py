@@ -254,7 +254,7 @@ class ToolCaller:
             RequestRecord(
                 input_chars=len(request.message),
                 n_tools=len(request.tools),
-                refusal=parsed.ok and not parsed.calls,
+                refusal=parsed.valid_json and not parsed.calls,
                 invalid_json=not parsed.valid_json,
                 hallucinated=bool(parsed.unknown_names),
                 latency_ms=latency_ms,

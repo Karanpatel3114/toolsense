@@ -123,9 +123,10 @@ executed.
   the Population Stability Index (thresholds in `configs/monitor.yaml`).
 - **Tracing (optional):** with Langfuse keys in `.env` and `uv sync --extra monitor`, the same
   record goes to Langfuse's free tier over its OpenTelemetry-based SDK.
-- **CI gate:** on every pull request, GitHub Actions runs the 50-request golden set through the
-  pinned 4-bit model and the API's own code, and fails below 86% exact match, 100% valid JSON
-  or any made-up tool name (`configs/gate.yaml`). Details: [M11 notes](docs/notes/m11.md).
+- **CI gate:** on pull requests that change prompting, parsing, serving or configs, GitHub
+  Actions runs the 50-request golden set through the pinned 4-bit model and the API's own
+  code, and fails below 86% exact match, 100% valid JSON or any made-up tool name
+  (`ci/thresholds.yaml`). It switches on when the model repo goes public at the v1.0 release. Details: [M11 notes](docs/notes/m11.md).
 
 ## Quickstart (development)
 

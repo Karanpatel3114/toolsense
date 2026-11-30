@@ -1,7 +1,7 @@
 """Langfuse tracing for answered requests (M11.1), over its OpenTelemetry-based SDK.
 
 Optional: active only when ``LANGFUSE_PUBLIC_KEY`` and ``LANGFUSE_SECRET_KEY`` are set (a
-local ``.env`` or Space secrets; ``LANGFUSE_HOST`` picks the region) and the ``monitor``
+local ``.env`` or Space secrets; ``LANGFUSE_BASE_URL`` picks the region) and the ``monitor``
 extra is installed. Privacy by construction: a trace carries only the
 :class:`~toolsense.monitor.RequestRecord` (lengths, counts, flags, latency), never the
 message, the tools or the answer, so there is nothing left to mask.
@@ -50,4 +50,8 @@ def tracer_from_env(model: str) -> LangfuseTracer | None:
     except ImportError:
         logger.warning("Langfuse keys are set but the 'monitor' extra isn't installed")
         return None
-    return LangfuseTracer(Langfuse(), model)
+    try:
+        return LangfuseTracer(Langfuse(), model)
+    except Exception:  # a bad key or host must not stop the app from starting
+        logger.exception("Langfuse could not start; tracing is off")
+        return None

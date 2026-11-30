@@ -1,7 +1,7 @@
 """The CI evaluation gate (M11.4)::
 
     TOOLSENSE_GGUF_REPO=<owner>/toolsense-phi4mini-gguf \\
-        uv run --no-sync python -m toolsense.gate --config configs/gate.yaml
+        uv run --no-sync python -m toolsense.gate --config ci/thresholds.yaml
 
 Runs the 50-example golden set (``ci/golden.jsonl``, drawn from dev) through the same
 service code as the API (``toolsense.serve.ToolCaller``, schema-constrained, the pinned
@@ -53,6 +53,8 @@ def score_golden(caller: ToolCaller, examples: Sequence[Example]) -> list[Exampl
 
 def verdict(scores: Sequence[ExampleScore], cfg: GateConfig) -> dict[str, Any]:
     n = len(scores)
+    if n == 0:
+        raise ValueError("the golden set is empty")
     exact = sum(s.exact_match for s in scores) / n
     valid = sum(s.valid_json for s in scores) / n
     unknown = sum(s.unknown_calls for s in scores)
@@ -77,7 +79,7 @@ def to_markdown(result: dict[str, Any], model: str) -> str:
 
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("configs/gate.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("ci/thresholds.yaml"))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO)
     cfg = load_config(args.config, GateConfig)

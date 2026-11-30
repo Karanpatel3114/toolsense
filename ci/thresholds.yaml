@@ -1,4 +1,5 @@
-# CI evaluation gate (M11.4), loaded into toolsense.gate.GateConfig.
+# CI evaluation gate (M11.4, .claude/rules/mlops.md), loaded into toolsense.gate.GateConfig.
+# Thresholds change only in a commit that explains why.
 golden: ci/golden.jsonl  # 50 dev examples (M3.7); never test
 serve_config: configs/serve.yaml  # the pinned Q4_K_M GGUF and the API's own settings
 # The fixed Q4_K_M export scored 46/50 exact, 50/50 valid JSON and 0 hallucinated calls on

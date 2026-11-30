@@ -5,15 +5,18 @@
 Each answered request becomes a :class:`RequestRecord` of lengths, counts and flags only,
 never the user's text. :class:`DriftMonitor` keeps the most recent records in memory and,
 on demand, compares them with the training data using the Population Stability Index (PSI):
-input length, tool count and refusal rate against the training set, invalid-JSON rate
-against the served model's dev evaluation. Bin edges and expected shares come from
-``configs/drift_reference.json``, built once from the private training set (aggregates only).
+input length, tool count and predicted refusals against the training set (gold refusal rate
+as the proxy), invalid-JSON rate against the served model's dev evaluation. Only
+schema-constrained requests (what the API serves) belong in it. Bin edges and expected
+shares come from ``configs/drift_reference.json``, built once from the private training set
+(aggregates only).
 """
 
 import argparse
 import json
 import logging
 import math
+import threading
 from bisect import bisect_right
 from collections import deque
 from collections.abc import Callable, Sequence
@@ -132,17 +135,20 @@ class DriftMonitor:
         self.cfg = cfg
         self.reference = reference
         self.records: deque[RequestRecord] = deque(maxlen=cfg.window)
+        self._lock = threading.Lock()  # requests arrive on several threads
 
     @classmethod
     def from_config(cls, cfg: MonitorConfig, root: Path) -> "DriftMonitor":
         return cls(cfg, json.loads((root / cfg.reference).read_text()))
 
     def add(self, record: RequestRecord) -> None:
-        self.records.append(record)
+        with self._lock:
+            self.records.append(record)
 
     def report(self) -> list[dict[str, Any]]:
         """One row per feature: PSI, status, and the recent vs training summary."""
-        recent = list(self.records)
+        with self._lock:
+            recent = list(self.records)
         enough = len(recent) >= self.cfg.min_samples
         rows = []
         for name in NUMERIC + FLAGS:

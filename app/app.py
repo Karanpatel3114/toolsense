@@ -30,9 +30,12 @@ CFG = load_config(
 MONITOR = DriftMonitor.from_config(load_config(ROOT / "configs/monitor.yaml", MonitorConfig), ROOT)
 ENGINE = load_engine(CFG)
 TRACER = tracer_from_env(ENGINE.name)
-OBSERVERS: list[Observer] = [MONITOR.add] + ([TRACER] if TRACER else [])
-CONSTRAINED = ToolCaller(ENGINE, CFG.model_copy(update={"constrained": True}), OBSERVERS)
-FREE = ToolCaller(ENGINE, CFG.model_copy(update={"constrained": False}), OBSERVERS)
+TRACING: list[Observer] = [TRACER] if TRACER else []
+CONSTRAINED = ToolCaller(
+    ENGINE, CFG.model_copy(update={"constrained": True}), [MONITOR.add, *TRACING]
+)
+# Free decoding is the demo's comparison mode; drift is measured on what the API serves.
+FREE = ToolCaller(ENGINE, CFG.model_copy(update={"constrained": False}), TRACING)
 
 INTRO = """
 # ToolSense: reliable tool calls from a small open model

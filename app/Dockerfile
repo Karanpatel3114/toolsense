@@ -29,7 +29,7 @@ RUN uv sync --frozen --no-dev --extra serve
 COPY --from=build /wheels /wheels
 RUN uv pip install --no-cache /wheels/*.whl && rm -rf /wheels
 COPY app/__init__.py app/api.py ./app/
-COPY configs/serve.yaml ./configs/serve.yaml
+COPY configs/serve.yaml configs/monitor.yaml configs/drift_reference.json ./configs/
 RUN useradd --create-home toolsense
 USER toolsense
 EXPOSE 8000

@@ -7,7 +7,7 @@ from toolsense.prompting import ChatMessage, target_text
 from toolsense.serve import ServeConfig, ToolCaller
 
 ROOT = Path(__file__).parents[1]
-CFG = load_config(ROOT / "configs" / "gate.yaml", GateConfig)
+CFG = load_config(ROOT / "ci" / "thresholds.yaml", GateConfig)
 SERVE = load_config(ROOT / CFG.serve_config, ServeConfig)
 GOLDEN = read_jsonl(ROOT / CFG.golden)
 

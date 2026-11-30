@@ -1,0 +1,64 @@
+# The golden-set evaluation gate (M11.4, .claude/rules/mlops.md). The pinned Q4_K_M GGUF
+# answers the 50 golden requests (dev) through the API's own code on the runner's CPU, and
+# the job fails below ci/thresholds.yaml. Free: public repository. It runs once the GGUF repo
+# is public and the repository variable TOOLSENSE_GGUF_REPO names it (M12.3).
+name: golden-gate
+
+on:
+  pull_request:
+    paths:
+      - "src/toolsense/prompting.py"
+      - "src/toolsense/parsing.py"
+      - "src/toolsense/serve.py"
+      - "src/toolsense/gate.py"
+      - "configs/**"
+      - "ci/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  golden-gate:
+    if: vars.TOOLSENSE_GGUF_REPO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20  # warm runs take about 10; the first run also builds llama.cpp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv (its cache keeps the built llama-cpp-python wheel)
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-suffix: golden-gate
+
+      - name: Install the project with the serving extra
+        run: uv sync --locked --python 3.12 --extra serve
+
+      - name: Install llama-cpp-python (same version as the Docker image)
+        run: uv pip install "llama-cpp-python==0.3.38"
+        env:
+          CMAKE_ARGS: -DGGML_NATIVE=OFF
+
+      - name: Restore the GGUF (keyed on the pinned revision in configs/serve.yaml)
+        id: gguf
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: gguf-${{ hashFiles('configs/serve.yaml') }}
+
+      - name: Run the golden-set gate
+        run: uv run --no-sync python -m toolsense.gate --config ci/thresholds.yaml
+        env:
+          TOOLSENSE_GGUF_REPO: ${{ vars.TOOLSENSE_GGUF_REPO }}
+
+      - name: Save the GGUF, even when the gate fails
+        if: always() && steps.gguf.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: gguf-${{ hashFiles('configs/serve.yaml') }}
