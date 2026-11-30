@@ -158,6 +158,9 @@ def test_tracing_is_off_without_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LANGFUSE_PUBLIC_KEY", raising=False)
     monkeypatch.delenv("LANGFUSE_SECRET_KEY", raising=False)
     assert tracer_from_env("fake") is None
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk-lf-dummy")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", "sk-lf-dummy")
+    assert tracer_from_env("fake") is None  # the .env.example placeholders
 
 
 def test_api_reports_drift() -> None:

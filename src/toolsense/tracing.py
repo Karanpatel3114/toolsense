@@ -42,7 +42,8 @@ class LangfuseTracer:
 
 def tracer_from_env(model: str) -> LangfuseTracer | None:
     """A tracer when Langfuse keys are configured, otherwise None (tracing off)."""
-    if not (os.environ.get("LANGFUSE_PUBLIC_KEY") and os.environ.get("LANGFUSE_SECRET_KEY")):
+    keys = [os.environ.get(k, "") for k in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")]
+    if not all(keys) or any("dummy" in k for k in keys):  # .env.example placeholders
         return None
     try:
         from langfuse import Langfuse
