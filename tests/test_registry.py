@@ -85,3 +85,9 @@ def test_study_runs_are_registered_but_never_promoted(tmp_path: Path) -> None:
     )
     summary = build(cfg, tmp_path)
     assert summary["production"] == "shipped" and set(summary["versions"]) == {"shipped", "study"}
+
+
+def test_a_full_tie_keeps_the_earliest_listed_version() -> None:
+    same = {"dev.exact_match": 0.9, "bfcl_dev.bfcl_ast_mean": 0.7}
+    scored = {"incumbent": dict(same), "challenger": dict(same)}
+    assert best_version(scored, "dev.exact_match", "bfcl_dev.bfcl_ast_mean", 0.01) == "incumbent"

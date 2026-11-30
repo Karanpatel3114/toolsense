@@ -268,6 +268,12 @@ def run(
     )
 
 
+def _hub_user() -> str:
+    from huggingface_hub import HfApi
+
+    return str(HfApi().whoami()["name"])
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/eval.yaml")
@@ -292,6 +298,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
     if (args.adapter_repo is None) != (args.adapter_revision is None):
         parser.error("--adapter-repo and --adapter-revision go together")
+    owner = (
+        args.adapter_repo.split("/")[0] if args.adapter_repo and "/" in args.adapter_repo else None
+    )
+    if owner is not None and owner != _hub_user():  # only the name is kept; the owner is re-added
+        parser.error("--adapter-repo must be one of your own repos (owner/name)")
     import unsloth  # noqa: F401  (first, so its patches apply before transformers loads)
 
     cfg = load_config(args.config, EvalConfig)
