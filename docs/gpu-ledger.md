@@ -28,4 +28,6 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-29 | M9.1 | 09_rank_study | smoke (interactive) | ~0.3 | ~12.9 h | Passed: three ranks, 20 steps each | 7a9f2dc |
 | 2026-11-30 | M9.1 | 09_rank_study | full (interactive) | ~3.4 | ~9.5 h | Three ranks trained 400 steps (48 min each); their scores garbled names and are discarded (D-038), re-scored in 10a | 7a9f2dc |
 | 2026-11-30 | M7.1 | 07_gguf | full (interactive) | ~0.65 | ~8.9 h | Fixed export (D-037), Hub revision 38a96ac: CPU sanity 30/30 exact; Q4_K_M dev 90.5% exact, 100% valid JSON constrained | 904a799 |
+| 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | smoke (interactive) | ~0.25 | ~8.65 h | Passed: 40 prompts, 0 errors; rank re-check 0 garbled names in 120 answers (D-038 fix confirmed) | e105661 |
+| 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | full (interactive) | ~2.4 | ~6.25 h | 6,000 train prompts, 0 errors: 5,744 exact, 256 DPO pairs; ranks 8/16/32 re-scored cleanly: dev 91.0 / 90.6 / 90.7%, 0% hallucinated names | e105661 |
 | | | | | | | | |

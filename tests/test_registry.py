@@ -62,3 +62,26 @@ def test_build_registers_versions_and_promotes_the_best(tmp_path: Path) -> None:
         "toolsense-test", "production"
     )
     assert version.source == "hf://repo-high@abcdef1"
+
+
+def test_study_runs_are_registered_but_never_promoted(tmp_path: Path) -> None:
+    def entry(n: str, exact: float, candidate: bool) -> VersionEntry:
+        return VersionEntry(
+            label=n,
+            hub_repo=f"repo-{n}",
+            revision="abcdef1",
+            description=n,
+            results=_results(tmp_path, n, exact, 0.5),
+            candidate=candidate,
+        )
+
+    cfg = RegistryConfig(
+        model_name="toolsense-test",
+        tracking_uri=f"sqlite:///{tmp_path / 'mlflow.db'}",
+        promote_metric="dev.exact_match",
+        tie_break_metric="bfcl_dev.bfcl_ast_mean",
+        tie_margin=0.01,
+        versions=[entry("shipped", 0.8, True), entry("study", 0.95, False)],
+    )
+    summary = build(cfg, tmp_path)
+    assert summary["production"] == "shipped" and set(summary["versions"]) == {"shipped", "study"}
