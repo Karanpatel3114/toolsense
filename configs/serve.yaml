@@ -13,4 +13,4 @@ requests_per_minute: 30  # per client in the API
 # The served model: the Q4_K_M export of the shipped adapter (D-035). The repo id comes from
 # the TOOLSENSE_GGUF_REPO environment variable, so no account name is written here.
 gguf_filename: toolsense-phi4mini-Q4_K_M.gguf
-gguf_revision: 2b197eab12b0d94268eb9561d6c7436e25c76def  # export of 2026-11-29 (4c50d5a)
+gguf_revision: 38a96ac62a4280c26bb43c0caaaf1fd9517b7f68  # fixed export of 2026-11-30 (904a799, D-037)

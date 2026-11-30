@@ -1,6 +1,7 @@
 # Local MLflow model registry (M9.2), loaded into toolsense.registry.RegistryConfig.
 # Weights live in private Hub repos; each version records its repo, revision and the scores
-# from its committed results folders. Rank-study and DPO versions are added as they finish.
+# from its committed results folders. Study runs are registered for comparison but aren't
+# release candidates (candidate: false): they trained on a subset by design (D-040).
 model_name: toolsense-phi4mini
 tracking_uri: sqlite:///mlflow.db  # gitignored; rebuilt from this file
 promote_metric: dev.exact_match  # dev only: test is scored once, in M12
@@ -23,3 +24,34 @@ versions:
     results:
       dev: eval/results/2026-11-29-b2381eb-sft_augmented-dev
       bfcl_dev: eval/results/2026-11-29-b2381eb-sft_augmented-bfcl_dev
+  - label: rank8
+    hub_repo: toolsense-phi4mini-rank8
+    revision: 954c88ead657efc3188b0edae8601e32c2c1a420
+    description: rank study, LoRA r8 alpha 16, 400 steps on a 6,400-example subset (M9.1)
+    candidate: false
+    results:
+      dev: eval/results/2026-11-30-e105661-rank8-dev
+      bfcl_dev: eval/results/2026-11-30-e105661-rank8-bfcl_dev
+  - label: rank16
+    hub_repo: toolsense-phi4mini-rank16
+    revision: ceaa735fe7e12992afc8174bca84b900de52343b
+    description: rank study, LoRA r16 alpha 32, 400 steps on a 6,400-example subset (M9.1)
+    candidate: false
+    results:
+      dev: eval/results/2026-11-30-e105661-rank16-dev
+      bfcl_dev: eval/results/2026-11-30-e105661-rank16-bfcl_dev
+  - label: rank32
+    hub_repo: toolsense-phi4mini-rank32
+    revision: a60abbf1adee2554e6a0d5f1223c402b9bd2dd5a
+    description: rank study, LoRA r32 alpha 64, 400 steps on a 6,400-example subset (M9.1)
+    candidate: false
+    results:
+      dev: eval/results/2026-11-30-e105661-rank32-dev
+      bfcl_dev: eval/results/2026-11-30-e105661-rank32-bfcl_dev
+  - label: dpo
+    hub_repo: toolsense-phi4mini-dpo
+    revision: eb89a425be8497d3f05ef49ca47f66bdd7913552
+    description: DPO on sft_plain's 256 mistakes on train prompts, 3 epochs, beta 0.1 (M10)
+    results:
+      dev: eval/results/2026-11-30-94d8276-dpo-dev
+      bfcl_dev: eval/results/2026-11-30-94d8276-dpo-bfcl_dev

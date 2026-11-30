@@ -113,23 +113,23 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 ## EXTRAS (start only after v0.1)
 
 ## M8: Constrained decoding and quantization (branch `m8-studies`)
-- [ ] M8.1 `feat(evaluate): add schema-constrained generation with llama.cpp to the evaluation entry point`
-- [ ] M8.2 `chore(eval): measure valid JSON and accuracy with and without constraints` **(Kaggle CPU)**
-- [ ] M8.3 `feat(notebooks): add the quantization study (fp16, Q8_0, Q4_K_M) for accuracy, latency and memory` **(Kaggle, ~1h GPU plus CPU)**
-- [ ] M8.4 `docs(eval): record the constrained-decoding and quantization results`
+- [x] M8.1 `feat(evaluate): add schema-constrained generation with llama.cpp to the evaluation entry point`
+- [x] M8.2 `chore(eval): measure valid JSON and accuracy with and without constraints` **(Kaggle CPU)**
+- [x] M8.3 `feat(notebooks): add the quantization study (fp16, Q8_0, Q4_K_M) for accuracy, latency and memory` **(Kaggle, ~1h GPU plus CPU)**
+- [x] M8.4 `docs(eval): record the constrained-decoding and quantization results`
 
 ## M9: Hyperparameter study and MLflow registry (branch `m9-registry`)
-- [ ] M9.1 `chore(train): run LoRA rank 8, 16 and 32 on a fixed subset grouped in W&B` **(Kaggle, ~4h)**
+- [x] M9.1 `chore(train): run LoRA rank 8, 16 and 32 on a fixed subset grouped in W&B` **(Kaggle, ~4h)**
 - [x] M9.2 `feat(registry): add a local MLflow registry pointing to Hub revisions`
-- [ ] M9.3 `chore(registry): register every model version with metrics and promote the best`
-- [ ] M9.4 `docs(decisions): record the rank study and promotion reasons`
+- [x] M9.3 `chore(registry): register every model version with metrics and promote the best`
+- [x] M9.4 `docs(decisions): record the rank study and promotion reasons`
 
 ## M10: DPO on the model's own mistakes (branch `m10-dpo`)
-- [ ] M10.1 `feat(dpo): collect the SFT model's wrong calls on train prompts` **(Kaggle, ~1h)**
-- [ ] M10.2 `feat(dpo): build chosen and rejected pairs with a report`
-- [ ] M10.3 `feat(dpo): add the DPO training entry point and notebook`
-- [ ] M10.4 `chore(dpo): train DPO and compare it with SFT on dev` **(Kaggle, ~2h)**
-- [ ] M10.5 `docs(decisions): record the DPO results and update the production model if better`
+- [x] M10.1 `feat(dpo): collect the SFT model's wrong calls on train prompts` **(Kaggle, ~1h)**
+- [x] M10.2 `feat(dpo): build chosen and rejected pairs with a report`
+- [x] M10.3 `feat(dpo): add the DPO training entry point and notebook`
+- [x] M10.4 `chore(dpo): train DPO and compare it with SFT on dev` **(Kaggle, ~2h)**
+- [x] M10.5 `docs(decisions): record the DPO results and update the production model if better`
 
 ## M11: Monitoring and the CI gate (branch `m11-mlops`)
 - [ ] M11.1 `feat(monitor): add Langfuse tracing through OpenTelemetry with masking`

@@ -1,0 +1,70 @@
+# Evaluation config (M3). Loaded into toolsense.evaluate.EvalConfig.
+bootstrap:
+  # 95% percentile bootstrap over examples for every headline number.
+  resamples: 1000
+  confidence: 0.95
+  seed: 20261130
+bfcl:
+  # Berkeley Function Calling Leaderboard (Apache 2.0), read from the pinned bfcl-eval wheel.
+  version: "2026.3.23"
+  wheel_url: https://files.pythonhosted.org/packages/ba/41/ed458527c770c50225b60bae3b0c3444b26804ee455fa2d8f187018d2cb2/bfcl_eval-2026.3.23-py3-none-any.whl
+  wheel_sha256: 3bb6dfa5f0c68ad403c9ec50b00db2bb3b4cc9b38ab1ff33f48fe30d853d3a0a
+  data_prefix: bfcl_eval/data
+  categories: [simple_python, multiple, parallel, parallel_multiple, irrelevance]
+  cache_dir: data/raw/bfcl
+  # Fixed tuning subset: 60 questions per category (300 in total), chosen with this seed.
+  dev_per_category: 60
+  dev_seed: 20261130
+# Processed splits (built on the Mac by toolsense.data.build) and where results are written.
+splits_dir: data/processed
+results_dir: eval/results
+golden:
+  # The CI gate's fixed 50 examples, drawn from dev only (never test) with this seed.
+  seed: 20261131
+  single_call: 30
+  call_with_distractor: 5  # dev has only 5 natural two-tool calls; dev is never augmented
+  refusal: 15
+  output: ci/golden.jsonl
+# Generation settings and models for the Kaggle evaluation notebooks (toolsense.generate).
+generation:
+  max_new_tokens: 256  # the longest gold answer is far shorter; long rambling counts as wrong
+  batch_size: 8
+  smoke_examples: 20
+models:
+  phi4mini_base:
+    repo_id: microsoft/Phi-4-mini-instruct  # MIT
+    revision: cfbefacb99257ffa30c83adab238a50856ac3083
+    load_in_4bit: true  # the same 4-bit base the adapters are trained on
+    max_seq_length: 2048
+  qwen3_8b:
+    repo_id: Qwen/Qwen3-8B  # Apache 2.0, evaluation-only reference
+    revision: b968826d9c46dd6066d109eabc6255188de91218
+    load_in_4bit: true
+    max_seq_length: 2048
+    template_kwargs:
+      enable_thinking: false  # answer directly, like the other models
+  # Trained adapters (M6), in the owner's private Hub repos, pinned to their final upload.
+  sft_plain:
+    repo_id: toolsense-phi4mini-sft-plain
+    revision: 250f9006a94536b5a75cd2e665d1191f931514e8
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
+  sft_augmented:
+    repo_id: toolsense-phi4mini-sft-augmented
+    revision: 65e4efe3aafd09a217b350d321bd0c728486cf9e
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
+data:
+  dev:
+    repo: toolsense-data  # the owner's private Hub dataset (M1.6)
+    revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3  # private dataset, republished 2026-11-28 with the D-033 label fix
+    filename: dev.jsonl
+  test:
+    repo: toolsense-data
+    revision: d80dd40dc1208cdf92f2988d868cce1fc6f11ab3
+    filename: test.jsonl
+# Private Hub dataset where notebooks upload their outputs (run.json, predictions), so the Mac
+# can download and score runs started with Run All in the Kaggle editor.
+results_repo: toolsense-results

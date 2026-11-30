@@ -22,4 +22,14 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-29 | M6.4 | 06_eval | full (interactive) | ~0.55 | ~16.4 h | Both adapters on dev and BFCL dev in fresh processes: dev exact match 90.0% (plain) and 90.5% (augmented), 0 garbled names on dev | b2381eb |
 | 2026-11-29 | M7.1 | 07_gguf | smoke (interactive) | ~0.2 | ~16.2 h | Passed in 10 min: Q4_K_M exported and uploaded to a private -smoke repo, 5/5 valid JSON | 4c50d5a |
 | 2026-11-29 | M7.1 | 07_gguf | full (interactive) | ~0.3 | ~15.9 h | Q4_K_M (2.49 GB) and Q8_0 (4.08 GB) in the private GGUF repo; Q4_K_M on CPU: 30/30 valid JSON, 25/30 exact, 0 garbled names, about 10 s per answer | 4c50d5a |
+| 2026-11-29 | M8.2, M8.3 | 08_studies | smoke (interactive, twice) | ~0.6 | ~15.3 h | First smoke failed a GPU check (llama.cpp b12373 no longer prints "offloaded"); switched to a GPU-memory check, second smoke passed | 61901d6 |
+| 2026-11-29 | M8.2, M8.3 | 08_studies | full (interactive) | ~1.7 | ~13.6 h | F16, Q8_0, Q4_K_M on dev and BFCL dev, free and constrained, plus CPU latency, 0 errors. Later found to be base-model GGUFs (D-037); relative findings kept | 61901d6 |
+| 2026-11-29 | M8 | 08b_merge_check | full (interactive) | ~0.35 | ~13.2 h | The fp16 merge itself is correct, which pointed at the export's file copy (D-037) | 5690ab6 |
+| 2026-11-29 | M9.1 | 09_rank_study | smoke (interactive) | ~0.3 | ~12.9 h | Passed: three ranks, 20 steps each | 7a9f2dc |
+| 2026-11-30 | M9.1 | 09_rank_study | full (interactive) | ~3.4 | ~9.5 h | Three ranks trained 400 steps (48 min each); their scores garbled names and are discarded (D-038), re-scored in 10a | 7a9f2dc |
+| 2026-11-30 | M7.1 | 07_gguf | full (interactive) | ~0.65 | ~8.9 h | Fixed export (D-037), Hub revision 38a96ac: CPU sanity 30/30 exact; Q4_K_M dev 90.5% exact, 100% valid JSON constrained | 904a799 |
+| 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | smoke (interactive) | ~0.25 | ~8.65 h | Passed: 40 prompts, 0 errors; rank re-check 0 garbled names in 120 answers (D-038 fix confirmed) | e105661 |
+| 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | full (interactive) | ~2.4 | ~6.25 h | 6,000 train prompts, 0 errors: 5,744 exact, 256 DPO pairs; ranks 8/16/32 re-scored cleanly: dev 91.0 / 90.6 / 90.7%, 0% hallucinated names | e105661 |
+| 2026-11-30 | M10.3 | 10b_dpo_train | smoke (interactive) | ~0.2 | ~6.05 h | Passed: 32 pairs, 4 steps, loss below 0.693; DPO adapter evaluated from the Hub, 0 garbled names | 94d8276 |
+| 2026-11-30 | M10.4 | 10b_dpo_train | full (interactive) | ~0.8 | ~5.25 h | 256 pairs, 3 epochs (48 steps, 19 min), loss 0.664; dev 89.96% and BFCL dev AST 70.42%, the same as SFT (D-041) | 94d8276 |
 | | | | | | | | |

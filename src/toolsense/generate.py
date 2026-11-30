@@ -268,6 +268,12 @@ def run(
     )
 
 
+def _hub_user() -> str:
+    from huggingface_hub import HfApi
+
+    return str(HfApi().whoami()["name"])
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/eval.yaml")
@@ -283,12 +289,34 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--adapter-dir", type=Path, help="evaluate a local adapter folder under --model's name"
     )
+    parser.add_argument(
+        "--adapter-repo",
+        help="evaluate a Hub adapter (owner/name) under --model's name; needs --adapter-revision",
+    )
+    parser.add_argument("--adapter-revision", help="the pinned commit of --adapter-repo")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
+    if (args.adapter_repo is None) != (args.adapter_revision is None):
+        parser.error("--adapter-repo and --adapter-revision go together")
+    owner = (
+        args.adapter_repo.split("/")[0] if args.adapter_repo and "/" in args.adapter_repo else None
+    )
+    if owner is not None and owner != _hub_user():  # only the name is kept; the owner is re-added
+        parser.error("--adapter-repo must be one of your own repos (owner/name)")
     import unsloth  # noqa: F401  (first, so its patches apply before transformers loads)
 
     cfg = load_config(args.config, EvalConfig)
-    if args.adapter_dir is not None:
+    if args.adapter_repo is not None:
+        # Loaded from the Hub, not the training session's folder (D-038).
+        # Repo name only: the owner is added back at load time and never written to results.
+        spec = ModelSpec(
+            repo_id=args.adapter_repo.rsplit("/", 1)[-1],
+            revision=args.adapter_revision,
+            adapter=True,
+            load_in_4bit=True,
+            max_seq_length=2048,
+        )
+    elif args.adapter_dir is not None:
         spec = ModelSpec(
             repo_id=str(args.adapter_dir), revision="main", load_in_4bit=True, max_seq_length=2048
         )

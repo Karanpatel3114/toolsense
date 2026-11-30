@@ -209,6 +209,46 @@ One entry per choice with real alternatives. Newest at the bottom. Format: conte
 - **Alternatives:** wait about a month to tag (the project sits unfinished for no technical reason); pay for Hugging Face PRO (breaks golden rule 1); host the demo elsewhere (free hosts have about 1 GB of RAM, too small, see D-018).
 - **Consequences:** the README says the live demo is pending and how to run it locally. M7.6 stays open in docs/PLAN.md.
 
+## D-037: The GGUF export shipped the base model's weights
+- **Context:** `copy_base_files` in `toolsense.export` copied the tokenizer and config files from the base model's snapshot into the merged folder, but its file patterns also matched the base model's weight shards, which overwrote the merged weights. Every GGUF built at 4c50d5a (the M7 release files, the demo, and the M8 studies) was the base Phi-4-mini, not ToolSense. The 08b merge check showed the merge itself was correct, which pointed at the copy step.
+- **Decision:** never copy weight files (`*.safetensors`, `*.bin`, `*.pt`, weight index files) from the base snapshot; a test covers it. Re-export with 07_gguf, which also re-checks Q4_K_M on dev and BFCL dev, then pin the new revision in `configs/serve.yaml` and `configs/studies.yaml`.
+- **Alternatives:** export through Unsloth's own GGUF saver (a second, untested path for one bug in one function).
+- **Consequences:** the M7 GGUF numbers (README, m7 notes) are base-model numbers and are replaced by the re-export's (904a799, Hub revision 38a96ac): Q4_K_M 90.5% dev exact match, 0% hallucinated names, 100% valid JSON constrained, 30 of 30 exact on the CPU sanity set. The M8 comparisons are relative (constrained vs free decoding, Q4_K_M vs Q8_0 vs F16 of the same model) and stand as a study of the base model's GGUFs; the absolute numbers come from the re-export.
+
+## D-038: Evaluate adapters from the Hub in a session that never trained
+- **Context:** 09_rank_study trained rank 8, 16 and 32 adapters and evaluated each through `python -m toolsense.generate --adapter-dir <local folder>`, a fresh process as D-034 asks, but started from the notebook kernel that had just trained with Unsloth. About 30% of names came out garbled again (`calculate_fuel__cost`, `post_ social_media_status`), with hallucinated-name rates of 27% to 39% on dev and BFCL dev, while the base model and the shipped adapters score 0%. The local adapter is byte-identical to the Hub upload (same sha256), and the tokenizer files differ only in `padding_side`, which generation sets anyway. What the bad runs share is the session: 04 (in-process) and 09 (a child process of the training kernel, which inherits its environment and working folder) garble; 05 and 06, run from kernels that never trained, don't.
+- **Decision:** adapters are evaluated from their pinned Hub revision, from a kernel that hasn't trained. The rank adapters are re-evaluated inside 10a (whose kernel only starts child processes), so no extra session is needed. 10b loads the DPO adapter from the Hub at the revision its training pushed (`--adapter-repo`, `--adapter-revision`), from a kernel that only starts child processes.
+- **Alternatives:** find the exact variable or cache Unsloth leaves behind (more GPU time for a cause the fix already avoids); retrain the ranks (about 2.5 GPU hours for weights that are fine).
+- **Consequences:** the 7a9f2dc rank-study scores are discarded and not committed; the training runs and adapters stand. D-034's diagnosis is narrowed: the cause is the training session, not the process alone.
+
+## D-039: Train DPO for 3 epochs over the 256 pairs
+- **Context:** the shipped SFT adapter answered 5,744 of 6,000 seeded training prompts exactly right (10a, e105661), so only 256 pairs remain (170 wrong arguments, 72 missed refusals, 14 false refusals; `docs/notes/m10-dpo-pairs.md`). At an effective batch of 16, one epoch is 16 optimizer steps at a learning rate of 5e-6, too few for DPO to move the policy measurably.
+- **Decision:** 3 epochs (48 steps), chosen from the pair count before any DPO run or dev result; the rest of the recipe is unchanged (beta 0.1, lr 5e-6, the SFT adapter as the frozen reference).
+- **Alternatives:** collect more prompts for more pairs (another hour of GPU for about 40 more pairs per 1,000 prompts); a higher learning rate (more risk of drifting from SFT on 256 examples).
+- **Consequences:** about 10 more GPU minutes. Overfitting to 256 pairs is the risk; the dev and BFCL dev comparison with SFT decides whether DPO ships (M10.5).
+
+## D-040: LoRA rank doesn't matter at this scale
+- **Context:** the rank study (M9.1) trained rank 8, 16 and 32 (alpha = 2 x rank) for 400 steps on the same 6,400-example subset and seed, and scored them from their Hub revisions in a clean session (D-038): dev exact match 91.0% [88.8, 92.9] (r8), 90.6% [88.4, 92.7] (r16), 90.7% [88.7, 92.7] (r32); BFCL dev AST mean 73.3%, 71.7%, 74.2%; 0% hallucinated names on dev for all three.
+- **Decision:** keep rank 16 for the shipped adapter; the three ranks are tied within their 95% intervals on every metric, and none beats the shipped SFT plain adapter (1,000 steps on the full set: 90.0% dev, 70.4% BFCL dev AST) by more than noise.
+- **Alternatives:** switch to rank 8 (half the adapter size, same quality) for the release; re-train the full run at another rank (no evidence it would help).
+- **Consequences:** a 400-step run on 38% of the data already matches the full run, so the task saturates early; more SFT data or steps is not where the next gain is. Parallel calls (absent from Glaive) remain the main gap.
+
+## D-041: DPO ties SFT; the SFT adapter stays in production
+- **Context:** DPO (D-039: 256 pairs from the SFT adapter's own mistakes, 3 epochs, 48 steps, beta 0.1, the SFT adapter as the frozen reference) trained cleanly: loss from 0.693 (no preference) to 0.655 at the last logged step (mean 0.664 over the run), with 80% reward accuracy and a positive margin. Scored from its Hub revision in a clean session (D-038) on dev (777) and the BFCL dev subset (300):
+
+  | | SFT plain | SFT + DPO |
+  |---|---|---|
+  | Dev exact match | 89.96% [87.8, 92.0] | 89.96% [87.8, 91.9] |
+  | Correct calls (574) / correct `[]` (203) | 88.9% / 93.1% | 88.3% / 94.6% |
+  | False refusals | 0.9% | 1.7% |
+  | Valid JSON / hallucinated names | 99.9% / 0% | 100% / 0% |
+  | BFCL dev AST mean | 70.42% | 70.42% |
+  | BFCL irrelevance | 78.3% | 83.3% |
+
+- **Decision:** keep sft_plain in production. Both promotion metrics are exactly equal (699 of 777 dev answers right for each, the same BFCL dev AST), so the registry's rule keeps the incumbent. DPO moved the model toward refusing (more correct `[]`, slightly more false refusals and fewer correct calls), a trade, not a gain.
+- **Alternatives:** ship DPO for its better irrelevance score (a 5-point gain on 60 questions is inside the noise, and it would need a new GGUF export and re-check, about 1 GPU hour); a second DPO round with more pairs (the SFT model was already right on 96% of train prompts, so pairs are scarce).
+- **Consequences:** the final evaluation (M12.1) still scores DPO on the test split, so the comparison is reported in full. The reading: on this data, SFT already learned what the preference pairs teach; DPO needs harder or more varied mistakes than 256 single-call examples provide.
+
 ---
 
 ## Run log
@@ -218,4 +258,5 @@ Every Kaggle failure and its fix, so it never happens twice (see the `kaggle-deb
 |---|---|---|---|
 | 2026-11-28 | 01_preflight | "Save & Run All" background run stayed QUEUED for about an hour (no reason shown by Kaggle) | Cancelled it and used Run All in the editor, which started at once; prefer interactive runs for short jobs when the queue is long |
 | 2026-11-29 | 04_sft | Adapters evaluated in the training process garbled about 30% of names (the weights were fine) | Evaluate in a fresh process (D-034, ad108b8) |
+| 2026-11-30 | 09_rank_study | Rank adapters evaluated from a child process of the training kernel garbled names again (the weights were fine) | Re-evaluate from the Hub in 10a; 10b evaluates from the Hub (D-038) |
 | | | | |

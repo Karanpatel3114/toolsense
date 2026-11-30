@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from toolsense.config import load_config
 from toolsense.data.build import write_jsonl
 from toolsense.eval_config import EvalConfig
@@ -184,3 +186,33 @@ def test_upload_results_requires_a_private_repo(monkeypatch, tmp_path: Path) -> 
     with pytest.raises(hub.PublicRepoError):
         hub.upload_results(tmp_path, "toolsense-results", "abc/run")
     assert calls[-1] == "create someone/toolsense-results private=True"
+
+
+def test_adapter_repo_needs_a_revision() -> None:
+    import pytest
+
+    from toolsense.generate import main
+
+    with pytest.raises(SystemExit):
+        main(["--model", "dpo", "--splits", "dev", "--commit", "c", "--adapter-repo", "o/r"])
+
+
+def test_adapter_repo_must_belong_to_the_owner(monkeypatch: pytest.MonkeyPatch) -> None:
+    import toolsense.generate as gen
+
+    monkeypatch.setattr(gen, "_hub_user", lambda: "me")
+    with pytest.raises(SystemExit):
+        gen.main(
+            [
+                "--model",
+                "dpo",
+                "--splits",
+                "dev",
+                "--commit",
+                "c",
+                "--adapter-repo",
+                "someone-else/r",
+                "--adapter-revision",
+                "abc1234",
+            ]
+        )

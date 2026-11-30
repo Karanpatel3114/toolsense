@@ -1,0 +1,73 @@
+{
+  "metrics": {
+    "exact_match": {
+      "value": 0.7335907335907336,
+      "low": 0.7027027027027027,
+      "high": 0.7631917631917632,
+      "n": 777
+    },
+    "exact_match_calls": {
+      "value": 0.8815331010452961,
+      "low": 0.8520499108734403,
+      "high": 0.9061946902654867,
+      "n": 574
+    },
+    "refusal_accuracy": {
+      "value": 0.31527093596059114,
+      "low": 0.25,
+      "high": 0.3787878787878788,
+      "n": 203
+    },
+    "false_refusal_rate": {
+      "value": 0.02264808362369338,
+      "low": 0.010714285714285714,
+      "high": 0.03496503496503497,
+      "n": 574
+    },
+    "valid_json": {
+      "value": 0.9897039897039897,
+      "low": 0.9819819819819819,
+      "high": 0.9961389961389961,
+      "n": 777
+    },
+    "hallucinated_name_rate": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "n": 692
+    }
+  },
+  "errors": {
+    "correct": 570,
+    "missed_refusal": 136,
+    "wrong_arguments": 50,
+    "invalid_output": 8,
+    "false_refusal": 13
+  },
+  "n": 777,
+  "latency": {
+    "mean_s": 1.5615967368816122,
+    "p50_s": 1.5123480380007095,
+    "p90_s": 2.3480855940006222,
+    "n": 777.0
+  },
+  "run": {
+    "model": "gguf_q4_k_m_free",
+    "model_revision": "2b197eab12b0d94268eb9561d6c7436e25c76def",
+    "split": "dev",
+    "git_commit": "61901d6b68bca77cebe4048f263af07f6a1fdec1",
+    "date": "2026-11-29",
+    "smoke": false,
+    "hardware": "Kaggle T4, llama.cpp CUDA, 4 slots",
+    "model_repo": "toolsense-phi4mini-gguf",
+    "gguf_file": "toolsense-phi4mini-Q4_K_M.gguf",
+    "quantization": "Q4_K_M",
+    "constrained": false,
+    "prompt_version": "v1",
+    "do_sample": false,
+    "max_new_tokens": 256,
+    "adapter": "sft_plain",
+    "data_revision": "d80dd40dc1208cdf92f2988d868cce1fc6f11ab3",
+    "data_sha256": "a9c9f5a58d87cd216352a6e0fcef309f1847f6976448c16bbd69d93ff3da95ec"
+  }
+}

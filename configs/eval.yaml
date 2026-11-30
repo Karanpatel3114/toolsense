@@ -56,6 +56,32 @@ models:
     adapter: true
     load_in_4bit: true
     max_seq_length: 2048
+  # DPO on the SFT adapter's own mistakes (M10.4), pinned to its final upload.
+  dpo:
+    repo_id: toolsense-phi4mini-dpo
+    revision: eb89a425be8497d3f05ef49ca47f66bdd7913552
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
+  # Rank study (M9.1): 400 steps on a 6,400-example subset each, pinned to the final upload.
+  rank8:
+    repo_id: toolsense-phi4mini-rank8
+    revision: 954c88ead657efc3188b0edae8601e32c2c1a420
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
+  rank16:
+    repo_id: toolsense-phi4mini-rank16
+    revision: ceaa735fe7e12992afc8174bca84b900de52343b
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
+  rank32:
+    repo_id: toolsense-phi4mini-rank32
+    revision: a60abbf1adee2554e6a0d5f1223c402b9bd2dd5a
+    adapter: true
+    load_in_4bit: true
+    max_seq_length: 2048
 data:
   dev:
     repo: toolsense-data  # the owner's private Hub dataset (M1.6)

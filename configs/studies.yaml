@@ -1,6 +1,6 @@
 # Constrained-decoding and quantization study (M8), loaded into toolsense.studies.StudiesConfig.
 release_config: configs/release.yaml  # the shipped adapter, the GGUF repo and llama.cpp pins
-gguf_revision: 2b197eab12b0d94268eb9561d6c7436e25c76def  # same export as configs/serve.yaml
+gguf_revision: 38a96ac62a4280c26bb43c0caaaf1fd9517b7f68  # same export as configs/serve.yaml
 quantizations: [F16, Q8_0, Q4_K_M]  # F16 is rebuilt from the adapter (not stored on the Hub)
 splits: [dev, bfcl_dev]  # tuning sets only; test waits for M12
 # llama.cpp b12373 (same build as the export) for CUDA 12.8, which Kaggle's CUDA 13 driver runs.

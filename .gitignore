@@ -27,3 +27,6 @@ eval/results/tmp/
 .streamlit/secrets.toml
 .ipynb_checkpoints/
 .DS_Store
+
+# DPO pairs built from the private training set (published to the private Hub dataset)
+data/dpo/

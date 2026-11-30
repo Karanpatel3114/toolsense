@@ -681,8 +681,17 @@ print("DIAGNOSE DONE" + (" (smoke)" if SMOKE else ""))
     )
 
 
-def eval_notebook(commit: str, libs: list[str]) -> dict[str, object]:
-    header = """
+def eval_notebook(
+    commit: str,
+    libs: list[str],
+    header: str | None = None,
+    config: str | None = None,
+    results_name: str = "06_eval",
+    done_text: str = "EVAL DONE",
+) -> dict[str, object]:
+    header = (
+        header
+        or """
 # 06 Evaluate trained adapters (M6.4)
 
 **Purpose:** score the trained adapters on dev and the BFCL dev subset, each model in its own
@@ -697,21 +706,25 @@ Test is not touched.
 - **Smoke mode:** 20 answers per split and model, about 8 minutes. **Full mode:** 777 dev + 300
   BFCL answers per model, about 35 minutes.
 """
-    config = """# Config: run smoke mode first for a new notebook; set SMOKE = False after it passes.
+    )
+    config = (
+        config
+        or """# Config: run smoke mode first for a new notebook; set SMOKE = False after it passes.
 SMOKE = True
-MODELS = ["sft_plain", "sft_augmented"]
-EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+PLAN = {model: ["dev", "bfcl_dev"] for model in ["sft_plain", "sft_augmented"]}  # no test here
+EXTRA_ARGS = []
 """
+    )
     work = """# Each model runs in its own process (D-034).
 import json, subprocess, sys, time
 from pathlib import Path
 out_root = Path("/kaggle/working/outputs")
 results, failures = {}, {}
 t0 = time.time()
-for model in MODELS:
-    print("evaluating", model, "...", flush=True)
+for model, splits in PLAN.items():
+    print("evaluating", model, "on", splits, "...", flush=True)
     cmd = [sys.executable, "-m", "toolsense.generate", "--model", model, "--commit", COMMIT,
-           "--splits", *EVAL_SPLITS] + (["--smoke"] if SMOKE else [])
+           "--splits", *splits, *EXTRA_ARGS] + (["--smoke"] if SMOKE else [])
     proc = subprocess.run(cmd, capture_output=True, text=True)
     out_root.mkdir(parents=True, exist_ok=True)
     (out_root / f"{model}.log").write_text(proc.stdout + proc.stderr)
@@ -744,12 +757,13 @@ for model, dirs in results.items():
     summary["models"][model] = entry
 (out_root / "eval_summary.json").write_text(json.dumps(summary, indent=2))
 print(json.dumps(summary, indent=2))
-path = f"{COMMIT[:7]}/06_eval{'-smoke' if SMOKE else ''}"
+path = f"{COMMIT[:7]}/__RESULTS__{'-smoke' if SMOKE else ''}"
 upload_results(out_root, cfg.results_repo, path)
 print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
 assert not failures, f"These models failed: {sorted(failures)}; report this output."
-print("EVAL DONE" + (" (smoke)" if SMOKE else ""))
+print("__DONE__" + (" (smoke)" if SMOKE else ""))
 """
+    summary = summary.replace("__RESULTS__", results_name).replace("__DONE__", done_text)
     return notebook(
         [
             markdown(header),
@@ -768,6 +782,32 @@ print("EVAL DONE" + (" (smoke)" if SMOKE else ""))
             code(summary),
         ]
     )
+
+
+FINAL_HEADER = """
+# 11 Final evaluation on the held-out sets (M12.1)
+
+**Purpose:** the one-time final evaluation (the test split was last touched at the M5
+baseline). Every trained model answers the grouped test split; the production model also
+answers the full BFCL set. Base Phi-4-mini and Qwen3-8B already have both from M5. Each model
+runs in its own fresh process from a kernel that never trains, loaded from its pinned Hub
+revision (D-034, D-038).
+
+- **Inputs:** adapters pinned in `configs/eval.yaml`, the private test split, BFCL.
+- **Outputs:** one prediction folder per model and split, uploaded to `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Smoke mode (default):** 20 answers per split and model, about 10 minutes. **Full mode:**
+  test for each of the three models (about 14 minutes each) and full BFCL (1,240 answers,
+  about 35 minutes) for the production model, about 1 hour 20 minutes.
+"""
+
+FINAL_CONFIG = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+PRODUCTION = "sft_plain"  # the registry's production model (configs/registry.yaml)
+TRAINED = ["sft_plain", "sft_augmented", "dpo"]  # every trained system in the comparison
+PLAN = {m: ["test", "bfcl_full"] if m == PRODUCTION else ["test"] for m in TRAINED}
+EXTRA_ARGS = ["--allow-test"]  # M12 only (docs/eval-plan.md)
+"""
 
 
 def gguf_notebook(commit: str, libs: list[str]) -> dict[str, object]:
@@ -995,6 +1035,143 @@ print("MERGE CHECK DONE")
     )
 
 
+def dpo_collect_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 10a DPO: collect the SFT model's answers on train prompts (M10.1)
+
+**Purpose:** the shipped SFT adapter answers a seeded sample of 6,000 training prompts with the
+same prompt and greedy decoding as every evaluation. The Mac turns its wrong answers into DPO
+pairs (gold = chosen, its own answer = rejected). Train prompts only; dev and test are not used.
+
+- **Inputs:** the adapter pinned in `configs/eval.yaml`, the private training set.
+- **Outputs:** `dpo_collect/predictions.jsonl` and `collect.json`, uploaded to the private
+  dataset `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
+- **Also:** re-evaluates the three rank-study adapters on dev and BFCL dev (D-038).
+- **Smoke mode (default):** 40 prompts and 20 answers per rank and split, about 15 minutes.
+  **Full mode:** 6,000 prompts plus 3 x 1,077 rank answers, about 2 hours 30 minutes.
+"""
+    config = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+"""
+    work = """# Collect in a fresh process (D-034).
+!python -m toolsense.dpo.collect --config configs/dpo.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
+collect_exit_code = _exit_code
+"""
+    rank_eval = """# Rank study re-evaluation (D-038): the three rank adapters, pinned in configs/eval.yaml,
+# on dev and BFCL dev, each in its own fresh process. This kernel never trains, unlike 09's.
+rank_exit_codes = {}
+for rank in ["rank8", "rank16", "rank32"]:
+    !python -m toolsense.generate --model {rank} --commit {COMMIT} --splits dev bfcl_dev {"--smoke" if SMOKE else ""}
+    rank_exit_codes[rank] = _exit_code
+print(rank_exit_codes)
+"""
+    summary = """# Summary: report this back to Claude.
+import json
+from pathlib import Path
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+out = Path("/kaggle/working/outputs")
+meta = out / "dpo_collect" / "collect.json"
+if meta.is_file():
+    print(meta.read_text())
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/10a_dpo_collect{'-smoke' if SMOKE else ''}"
+upload_results(out, cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert collect_exit_code == 0, "Collection failed; report the error above."
+assert not any(rank_exit_codes.values()), f"A rank evaluation failed: {rank_exit_codes}"
+print("DPO COLLECT DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN"],
+                    need_dataset=True,
+                    min_disk_gb=10,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(rank_eval),
+            code(summary),
+        ]
+    )
+
+
+def dpo_train_notebook(commit: str, libs: list[str]) -> dict[str, object]:
+    header = """
+# 10b DPO: train on the SFT model's mistakes and compare on dev (M10.3, M10.4)
+
+**Purpose:** DPO starting from the shipped SFT adapter, with the same adapter frozen as the
+reference, on the pairs built from its own wrong answers (gold = chosen, its answer = rejected).
+Then the DPO adapter answers dev and the BFCL dev subset in a fresh process (D-034), to compare
+with SFT. Test is not touched.
+
+- **Inputs:** the SFT adapter (pinned), the private DPO pairs (pinned in `configs/dpo.yaml`).
+- **Outputs:** the adapter in the private repo `toolsense-phi4mini-dpo` (checkpoints pushed, so a
+  stopped run resumes), a W&B run, and prediction folders uploaded to `toolsense-results`.
+- **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secrets `HF_TOKEN` and `WANDB_API_KEY` attached.
+- **Smoke mode (default):** 32 pairs, 4 steps, 20 answers per split. About 15 minutes.
+  **Full mode:** three epochs over the 256 pairs (48 steps) plus evaluation, about 1 hour.
+"""
+    config = """# Config: run smoke mode first; set SMOKE = False after it passes.
+SMOKE = True
+EVAL_SPLITS = ["dev", "bfcl_dev"]  # tuning sets only; test waits for the final evaluation
+"""
+    work = """# Train in one fresh process, evaluate in another (D-034).
+import json
+from pathlib import Path
+!python -m toolsense.dpo.train --config configs/dpo.yaml --commit {COMMIT} {"--smoke" if SMOKE else ""}
+train_exit_code = _exit_code
+eval_exit_code = None
+if train_exit_code == 0:
+    # From the Hub at the pushed revision, never the training folder (D-038).
+    trained = json.loads(Path("/kaggle/working/outputs/dpo_train.json").read_text())
+    REPO, REV = trained["hub_repo"], trained["hub_revision"]
+    !python -m toolsense.generate --model dpo --commit {COMMIT} --adapter-repo {REPO} --adapter-revision {REV} --splits {" ".join(EVAL_SPLITS)} {"--smoke" if SMOKE else ""}
+    eval_exit_code = _exit_code
+"""
+    summary = """# Summary: report this back to Claude.
+from toolsense.config import load_config
+from toolsense.eval_config import EvalConfig
+from toolsense.hub import upload_results
+out = Path("/kaggle/working/outputs")
+if (out / "dpo_train.json").is_file():
+    print((out / "dpo_train.json").read_text())
+cfg = load_config("configs/eval.yaml", EvalConfig)
+path = f"{COMMIT[:7]}/10b_dpo_train{'-smoke' if SMOKE else ''}"
+upload_results(out, cfg.results_repo, path)
+print("uploaded outputs to the private dataset", cfg.results_repo, "at", path)
+assert train_exit_code == 0 and eval_exit_code == 0, "Training or evaluation failed; report the error above."
+print("DPO DONE" + (" (smoke)" if SMOKE else ""))
+"""
+    return notebook(
+        [
+            markdown(header),
+            code(
+                preflight(
+                    ["HF_TOKEN", "WANDB_API_KEY"],
+                    need_dataset=True,
+                    min_disk_gb=20,
+                    min_cache_gb=20,
+                    check_image_pins=True,
+                )
+            ),
+            code(clone_install(commit, libs)),
+            code(config),
+            code(work),
+            code(summary),
+        ]
+    )
+
+
 # Library versions proven on a Kaggle T4 (configs/pins.yaml, the single source of truth).
 PINS = yaml.safe_load((ROOT / "configs" / "pins.yaml").read_text())
 PROVEN_LIBS = [f"{name}=={version}" for name, version in PINS["install"].items()]
@@ -1010,9 +1187,14 @@ BUILDERS = {
     ),
     "05_diagnose": lambda commit: diagnose_notebook(commit, PROVEN_LIBS),
     "06_eval": lambda commit: eval_notebook(commit, PROVEN_LIBS),
+    "11_final_eval": lambda commit: eval_notebook(
+        commit, PROVEN_LIBS, FINAL_HEADER, FINAL_CONFIG, "11_final_eval", "FINAL EVAL DONE"
+    ),
     "07_gguf": lambda commit: gguf_notebook(commit, PROVEN_LIBS),
     "08_studies": lambda commit: studies_notebook(commit, PROVEN_LIBS),
     "08b_merge_check": lambda commit: merge_check_notebook(commit, PROVEN_LIBS),
+    "10a_dpo_collect": lambda commit: dpo_collect_notebook(commit, PROVEN_LIBS),
+    "10b_dpo_train": lambda commit: dpo_train_notebook(commit, PROVEN_LIBS),
 }
 
 
