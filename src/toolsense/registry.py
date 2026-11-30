@@ -62,6 +62,8 @@ def best_version(
         raise ValueError(f"no version has {metric}")
     top = max(s[metric] for s in eligible.values())
     tied = {label: s for label, s in eligible.items() if top - s[metric] <= tie_margin}
+    # A full tie keeps the earliest-listed version (max returns the first maximum), so a new
+    # version must beat the incumbent to replace it.
     return max(tied, key=lambda label: (tied[label].get(tie_break, 0.0), tied[label][metric]))
 
 

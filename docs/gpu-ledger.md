@@ -30,4 +30,6 @@ Every Kaggle run gets one line, added right after it ends. Everything here is fr
 | 2026-11-30 | M7.1 | 07_gguf | full (interactive) | ~0.65 | ~8.9 h | Fixed export (D-037), Hub revision 38a96ac: CPU sanity 30/30 exact; Q4_K_M dev 90.5% exact, 100% valid JSON constrained | 904a799 |
 | 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | smoke (interactive) | ~0.25 | ~8.65 h | Passed: 40 prompts, 0 errors; rank re-check 0 garbled names in 120 answers (D-038 fix confirmed) | e105661 |
 | 2026-11-30 | M10.1, M9.1 | 10a_dpo_collect | full (interactive) | ~2.4 | ~6.25 h | 6,000 train prompts, 0 errors: 5,744 exact, 256 DPO pairs; ranks 8/16/32 re-scored cleanly: dev 91.0 / 90.6 / 90.7%, 0% hallucinated names | e105661 |
+| 2026-11-30 | M10.3 | 10b_dpo_train | smoke (interactive) | ~0.2 | ~6.05 h | Passed: 32 pairs, 4 steps, loss below 0.693; DPO adapter evaluated from the Hub, 0 garbled names | 94d8276 |
+| 2026-11-30 | M10.4 | 10b_dpo_train | full (interactive) | ~0.8 | ~5.25 h | 256 pairs, 3 epochs (48 steps, 19 min), loss 0.664; dev 89.96% and BFCL dev AST 70.42%, the same as SFT (D-041) | 94d8276 |
 | | | | | | | | |
