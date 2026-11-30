@@ -128,8 +128,8 @@ Done when: the live demo runs the fine-tuned model with validated, schema-constr
 - [x] M10.1 `feat(dpo): collect the SFT model's wrong calls on train prompts` **(Kaggle, ~1h)**
 - [x] M10.2 `feat(dpo): build chosen and rejected pairs with a report`
 - [x] M10.3 `feat(dpo): add the DPO training entry point and notebook`
-- [ ] M10.4 `chore(dpo): train DPO and compare it with SFT on dev` **(Kaggle, ~2h)**
-- [ ] M10.5 `docs(decisions): record the DPO results and update the production model if better`
+- [x] M10.4 `chore(dpo): train DPO and compare it with SFT on dev` **(Kaggle, ~2h)**
+- [x] M10.5 `docs(decisions): record the DPO results and update the production model if better`
 
 ## M11: Monitoring and the CI gate (branch `m11-mlops`)
 - [ ] M11.1 `feat(monitor): add Langfuse tracing through OpenTelemetry with masking`

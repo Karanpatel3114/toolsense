@@ -48,3 +48,10 @@ versions:
     results:
       dev: eval/results/2026-11-30-e105661-rank32-dev
       bfcl_dev: eval/results/2026-11-30-e105661-rank32-bfcl_dev
+  - label: dpo
+    hub_repo: toolsense-phi4mini-dpo
+    revision: eb89a425be8497d3f05ef49ca47f66bdd7913552
+    description: DPO on sft_plain's 256 mistakes on train prompts, 3 epochs, beta 0.1 (M10)
+    results:
+      dev: eval/results/2026-11-30-94d8276-dpo-dev
+      bfcl_dev: eval/results/2026-11-30-94d8276-dpo-bfcl_dev

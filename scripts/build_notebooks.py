@@ -797,14 +797,14 @@ revision (D-034, D-038).
 - **Outputs:** one prediction folder per model and split, uploaded to `toolsense-results`.
 - **Settings:** Accelerator *GPU T4 x2*, Internet *on*, secret `HF_TOKEN` attached.
 - **Smoke mode (default):** 20 answers per split and model, about 10 minutes. **Full mode:**
-  test for each model (about 14 minutes each) and full BFCL (1,240 answers, about 35 minutes)
-  for the production model, about 1 hour 15 minutes.
+  test for each of the three models (about 14 minutes each) and full BFCL (1,240 answers,
+  about 35 minutes) for the production model, about 1 hour 20 minutes.
 """
 
 FINAL_CONFIG = """# Config: run smoke mode first; set SMOKE = False after it passes.
 SMOKE = True
 PRODUCTION = "sft_plain"  # the registry's production model (configs/registry.yaml)
-TRAINED = ["sft_plain", "sft_augmented"]  # every trained system in the comparison
+TRAINED = ["sft_plain", "sft_augmented", "dpo"]  # every trained system in the comparison
 PLAN = {m: ["test", "bfcl_full"] if m == PRODUCTION else ["test"] for m in TRAINED}
 EXTRA_ARGS = ["--allow-test"]  # M12 only (docs/eval-plan.md)
 """
